@@ -415,3 +415,62 @@ dialog .actions {
     margin-bottom: 10px;
   }
 }
+.bag-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+}
+.bag-tools label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  flex: 1;
+  min-width: 140px;
+}
+select {
+  font: inherit;
+  color: inherit;
+  background: #252633;
+  border: 1px solid #555365;
+  border-radius: 6px;
+  padding: 10px;
+  min-height: 44px;
+  width: 100%;
+}
+button {
+  min-height: 44px;
+}
+.bag-note {
+  padding: 0 16px 12px;
+  line-height: 1.8;
+}
+.save-tools {
+  padding: 16px;
+  margin-top: 18px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.save-tools p {
+  flex-basis: 100%;
+  line-height: 1.8;
+}
+.comparison {
+  font-variant-numeric: tabular-nums;
+}
+dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+dialog .actions button {
+  flex: 1;
+  min-width: 80px;
+}
+.negative {
+  color: #f39ca6;
+}
+.positive {
+  color: #9bddb2;
+}
