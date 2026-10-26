@@ -1,0 +1,417 @@
+:root {
+  font-family: "Noto Sans TC", sans-serif;
+  color: #e3dfd4;
+  background: #0b0e14;
+  font-synthesis: none;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #232334, #0b0e14 65%);
+  min-height: 100vh;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  border: 1px solid #444452;
+  background: #252633;
+  padding: 10px 14px;
+  border-radius: 6px;
+  touch-action: manipulation;
+}
+button:hover {
+  background: #37394a;
+  border-color: #c4a570;
+}
+button:focus-visible {
+  outline: 2px solid #dfbd80;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1180px;
+  margin: auto;
+  padding: 24px 22px;
+  border-bottom: 1px solid #34313a;
+}
+.brand {
+  letter-spacing: 5px;
+  font-size: 23px;
+  font-weight: 800;
+}
+.brand small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #9a8e7e;
+  margin-top: 6px;
+}
+.sigil {
+  color: #d3ac6b;
+  margin-right: 12px;
+}
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 24px 22px;
+}
+.topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+h1 {
+  font-size: 20px;
+  margin: 0 0 5px;
+}
+p {
+  color: #9c9ca9;
+  font-size: 12px;
+  margin: 0;
+}
+.status {
+  font-size: 11px;
+  color: #8ac6a1;
+}
+.dot {
+  display: inline-block;
+  background: #83c59b;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  gap: 18px;
+}
+.panel {
+  background: #151821;
+  border: 1px solid #32323d;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.panel-head {
+  padding: 15px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #30313b;
+  font-size: 13px;
+}
+.label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #a89c85;
+}
+.gold {
+  color: #e1bb72;
+}
+#stage {
+  aspect-ratio: 640/320;
+  width: 100%;
+  background: #14151f;
+}
+canvas {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  image-rendering: pixelated;
+}
+.battle-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 18px;
+  background: #11141c;
+}
+.battle-info > div {
+  flex: 1;
+  min-width: 0;
+}
+.battle-info strong {
+  font-size: 12px;
+}
+.bar {
+  height: 5px;
+  background: #30313d;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: #85bd9a;
+  transition: width 0.2s;
+}
+.enemy .bar i {
+  background: #bd6e77;
+}
+.tiny {
+  font-size: 10px;
+  color: #9a9aa9;
+}
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  gap: 10px;
+}
+.primary {
+  background: #aa8751;
+  color: #10121a;
+  border-color: #cfac70;
+  font-weight: 800;
+}
+.journal {
+  height: 134px;
+  overflow: auto;
+  padding: 12px 18px;
+  border-top: 1px solid #30313b;
+}
+.journal div {
+  font-size: 11px;
+  color: #9296a6;
+  padding: 5px 0;
+}
+.journal div:first-child {
+  color: #d4c7a9;
+}
+.character {
+  padding: 18px;
+}
+.portrait {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.avatar {
+  font-size: 30px;
+  background: #272a35;
+  border: 1px solid #5c5360;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  color: #d6bb8a;
+}
+.portrait h2 {
+  font-size: 17px;
+  margin: 0 0 5px;
+}
+.statgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+.stat {
+  padding: 10px;
+  background: #1d202b;
+  border: 1px solid #2c303c;
+  border-radius: 5px;
+}
+.stat span {
+  display: block;
+  font-size: 10px;
+  color: #9a9aa9;
+  margin-bottom: 5px;
+}
+.stat strong {
+  font-size: 17px;
+}
+.equipment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.equipment button {
+  font-size: 11px;
+  min-height: 64px;
+  padding: 7px 4px;
+}
+.equipment small {
+  display: block;
+  color: #9994a0;
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+.section-title {
+  font-size: 12px;
+  margin: 20px 0 12px;
+}
+.inventory {
+  margin-top: 18px;
+}
+.items {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 16px;
+  max-height: 350px;
+  overflow: auto;
+}
+.item {
+  text-align: left;
+  min-height: 86px;
+  font-size: 12px;
+  background: #1c1f29;
+  border-left: 3px solid var(--quality);
+}
+.item small {
+  display: block;
+  color: #9395a5;
+  font-size: 10px;
+  margin-top: 7px;
+}
+.q0 {
+  --quality: #b3b5be;
+  color: #b3b5be;
+}
+.q1 {
+  --quality: #85bd9a;
+  color: #85bd9a;
+}
+.q2 {
+  --quality: #79a9e4;
+  color: #79a9e4;
+}
+.q3 {
+  --quality: #bd91e0;
+  color: #bd91e0;
+}
+.q4 {
+  --quality: #e5b960;
+  color: #e5b960;
+}
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 28px;
+  color: #8b8b9b;
+  font-size: 12px;
+}
+footer {
+  text-align: center;
+  font-size: 10px;
+  color: #6e7181;
+  padding: 25px;
+}
+dialog {
+  background: #1b1e29;
+  border: 1px solid #756344;
+  border-radius: 10px;
+  color: #dfdfdf;
+  width: min(420px, 92vw);
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #05060bcc;
+}
+dialog h2 {
+  font-size: 19px;
+}
+dialog p {
+  line-height: 1.9;
+}
+dialog .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.comparison {
+  font-size: 12px;
+  line-height: 2.2;
+  margin-top: 15px;
+}
+.positive {
+  color: #8cd5a4;
+}
+.negative {
+  color: #dd8992;
+}
+.toast {
+  color: #d7b880;
+  font-size: 11px;
+  min-height: 18px;
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  header {
+    padding: 17px 16px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  main {
+    padding: 18px 12px;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .topline {
+    align-items: flex-start;
+  }
+  h1 {
+    font-size: 18px;
+  }
+  .status {
+    font-size: 10px;
+  }
+  .character {
+    padding: 15px;
+  }
+  .statgrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat strong {
+    font-size: 15px;
+  }
+  .items {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 10px;
+  }
+  .journal {
+    height: 105px;
+  }
+  .equipment {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .controls {
+    padding: 12px;
+    font-size: 11px;
+  }
+  .topline p {
+    max-width: 210px;
+    font-size: 10px;
+  }
+  header > span {
+    font-size: 10px;
+  }
+  .panel-head {
+    padding: 13px;
+  }
+  .battle-info {
+    padding: 12px;
+  }
+  .portrait {
+    margin-bottom: 10px;
+  }
+}
