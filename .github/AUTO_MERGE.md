@@ -33,7 +33,7 @@ GITHUB_TOKEN 的合併不會觸發一般 push workflow，因此 Pages 在 `Safe 
 2. Settings → Branches → classic branch protection，保護 main：Require status checks to pass，指定 GitHub Actions 的 `Required validation`；Require branches to be up to date；Do not allow bypassing / Include administrators。禁止 force push 和 branch deletion。若只設定 Rulesets，本實作會保守拒絕，須另行人工審核擴充 API 驗證。
 3. 如組織要求人工 review，請保留；它會使低風險 PR 也等待必要 review，不得為了自動合併移除既有安全要求。
 4. Settings → General → Pull Requests：允許 squash merge、Allow auto-merge。此設定作為顯式授權開關；控制器本身使用指定 SHA 的受保護 merge API。
-5. Settings → Actions → General：允許這些 GitHub 官方 Actions 與工作流程所需的個別 job permissions。預設 token 保持 read-only；workflow 內僅合併 job 要求 contents/pull-requests write、checks/statuses/actions read。沒有新增管理員權杖。若組織限制拒絕該權限，保留人工流程，不繞過。
+5. Settings → Actions → General：允許這些 GitHub 官方 Actions 與工作流程所需的個別 job permissions。預設 token 保持 read-only；workflow 內僅合併 job 要求 contents write、pull-requests/checks/statuses/actions read。沒有新增管理員權杖。若組織限制拒絕該權限，保留人工流程，不繞過。
 6. 確認 Pages Source = GitHub Actions（網址 `/endless-abyss/` 不變）。
 7. **最後，經使用者確認後**，Settings → Secrets and variables → Actions → Variables 設定 `SAFE_AUTO_MERGE_ENABLED=true`。本 PR 不會建立該變數或修改 Repository 設定。
 8. 新建只改允許文案的小 PR，觀察 CI → 自動政策 → 合併 → Pages 成功；再測試修改核心檔案必須被拒絕。受限環境若讀不到保護規則，即使 CI 通過仍拒絕合併，請人工處理，不添加 PAT 作為繞過。
