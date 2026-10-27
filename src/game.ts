@@ -177,11 +177,18 @@ export function win(s: State, rng = Math.random) {
   s.progress = { floor: s.floor, battle: s.battle };
   return item;
 }
+// Offline exploration safely farms ordinary monsters on the selected floor in
+// either mode. Never repeat the saved encounter (which may be a Boss), nor win
+// battles or mutate frontier/cycle state. A pending Boss remains pending.
+export function offlineEncounter(s: State): State {
+  return { ...s, battle: 1 };
+}
 export function offline(s: State, now = Date.now()) {
   const seconds = Math.max(0, Math.min(B.offlineMax, (now - s.savedAt) / 1000));
   if (seconds < 60) return null;
-  const capability = capacity(s),
-    m = monster(s);
+  const target = offlineEncounter(s);
+  const capability = capacity(target),
+    m = monster(target);
   const fights = capability.safe
     ? Math.floor(
         (seconds / Math.max(B.offlineMinSeconds, capability.seconds)) *

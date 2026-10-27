@@ -56,10 +56,28 @@ try {
           level: 1,
         },
       ];
+      s.version = 2;
+      delete s.mode;
+      delete s.progress;
+      delete s.fallback;
       localStorage.setItem("endless-abyss-v1", JSON.stringify(s));
     }, saved);
     await page.reload();
     await page.getByRole("button", { name: "繼續冒險", exact: true }).click();
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("endless-abyss-v1")).version,
+      ),
+      3,
+    );
+    assert.equal(
+      await page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem("endless-abyss-v1-before-v03"))
+            .version,
+      ),
+      2,
+    );
     assert.ok((await page.locator("#gold").textContent()).length > 0);
     await page.getByRole("button", { name: "暫停探索" }).click();
     await page.locator('[data-item="test-sword"]').click();
@@ -154,13 +172,11 @@ try {
       stats: { hp: 0, atk: 5, def: 0, crit: 0, critDmg: 0 },
     });
     page.once("dialog", (d) => d.accept());
-    await page
-      .locator("#save-file")
-      .setInputFiles({
-        name: "v3.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(v3)),
-      });
+    await page.locator("#save-file").setInputFiles({
+      name: "v3.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(v3)),
+    });
     await page.waitForFunction(() =>
       document.querySelector("#floor").textContent.includes("10"),
     );
