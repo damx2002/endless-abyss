@@ -118,7 +118,7 @@ Auth Emulator 能啟動，但真實 SDK popup 仍需 `apis.google.com/js/api.js`
 
 ### 避免兩個登入方式產生兩份角色
 
-- **上線前必須在 Firebase Authentication 啟用 Email/Password，同時保留 Google，並設定一個電子郵件地址只使用一個帳號（one account per email address）。** 後端是否已啟用目前未能在受限環境查證；不能只靠前端保證該專案設定。
+- **本專案使用者已確認啟用 Email/Password、Google，並選擇「連結使用相同電子郵件地址的帳戶」。** 這是避免同信箱多 UID 的後端前提，設定來源為使用者 Console 確認，並非本環境已成功讀取遠端設定。
 - 不會用 email 字串自行合併帳號或存檔，也不會在遇到 provider collision 時自動建立另一個帳號。登入錯誤提示先使用既有方式登入，再明確選擇連結。
 - 已登入且驗證信箱後，可使用「連結 Google 至目前帳號」或「為目前帳號連結密碼登入」。兩者都要求確認，使用 Firebase `linkWithPopup`／`linkWithCredential`，並檢查返回 UID 不變；密碼只能連結目前帳號同一信箱。Google 連結保留既有暱稱，避免無意替換遊戲身份。
 - 若 provider 已屬於另一個 UID，拒絕連結並保留原角色；不刪除、遷移或自動合併兩個既存 UID。Firebase 後端對同信箱可信 provider 的登入／連結政策由專案設定與 SDK 決定，APP 不儲存 pending OAuth credential 來偷偷連結。
@@ -139,4 +139,8 @@ npm exec --cache /workspace/.npm --yes --package firebase-tools@15.34.1 -- \
 
 該測試自行啟停 localhost 的獨立 Vite DEV 伺服器，僅在確認 demo-endless-abyss Emulator 模式後操作。桌機和 Pixel 7 Android Chrome 模擬均已通過：註冊／暱稱、重寄與消費驗證代碼、忘記密碼／重設／新密碼登入、重載保持登入、兩個獨立瀏覽器同 UID、密碼欄位清空及 localStorage 無明文密碼。驗證／重設代碼由本機 Emulator 的測試 API 取得，不代表正式寄信或郵件送達已通過。
 
-正式 Email/Password provider 設定、one-account-per-email、真實郵件送達、Google 連結與 Android 實機，仍需在使用者專案與可連線環境驗收；Google API／Firestore 外部網路限制仍適用，不能將 Auth Emulator 通過當作線上 Google／Firestore 已通過。
+正式 Email/Password、Google 與 one-account-per-email 已由使用者確認；真實郵件送達、Google 連結與 Android 實機，仍需在使用者專案與可連線環境驗收；Google API／Firestore 外部網路限制仍適用，不能將 Auth Emulator 通過當作線上 Google／Firestore 已通過。
+
+## 正式上線條件追蹤
+
+使用者已確認正式專案啟用 Email/Password、Google，以及「連結使用相同電子郵件地址的帳戶」。這三項不再列為未提供。授權網域、資料庫 ID、規則差異、未合併 PR 的測試方式與網路草稿，見 [正式驗收清單](cloud-production-readiness.md)。現有 client 讀寫／revision／備份保護保持原狀，較嚴格的參考規則僅將 read 收斂為實際需要的 get，未部署。
