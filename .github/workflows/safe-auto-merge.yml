@@ -1,0 +1,29 @@
+name: Safe auto merge
+on:
+  workflow_run:
+    workflows: [PR validation]
+    types: [completed]
+permissions: {}
+concurrency:
+  group: safe-auto-merge
+  cancel-in-progress: false
+jobs:
+  merge:
+    if: vars.SAFE_AUTO_MERGE_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: read
+      checks: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Enforce trusted policy and merge exact SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/auto-merge.mjs
