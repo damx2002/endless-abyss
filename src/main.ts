@@ -1,3 +1,4 @@
+import { mountCloudUI } from "./cloud-ui";
 import { BALANCE as B } from "./balance";
 import Phaser from "phaser";
 import { createRareDropNotice } from "./rare-drop";
@@ -628,3 +629,33 @@ $("fallback").onchange = () => {
   state.fallback = $<HTMLSelectElement>("fallback").value === "farm";
   save();
 };
+
+const cloudRoot = document.createElement("section");
+cloudRoot.className = "panel cloud-panel";
+document
+  .querySelector("main")!
+  .insertBefore(cloudRoot, document.querySelector("footer"));
+mountCloudUI(
+  cloudRoot,
+  () => {
+    if (blocked) throw Error("cloud/local-save-protected");
+    return state;
+  },
+  (candidate) => {
+    if (blocked) throw Error("cloud/local-save-protected");
+    // Both writes must succeed before changing the running character. Never skip backup.
+    const copy = parseSave(JSON.stringify(candidate));
+    copy.savedAt = Date.now();
+    localStorage.setItem(KEY + "-before-cloud", JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify(copy));
+    state = copy;
+    heroHP = stats(state).hp;
+    foeHP = monster(state).hp;
+    recovery = 0;
+    encounter++;
+    closeModal();
+    render();
+    save();
+    log("已備份本機並載入雲端進度；雲端讀檔不重複發放離線收益。");
+  },
+);

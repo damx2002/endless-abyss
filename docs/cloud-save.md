@@ -1,0 +1,80 @@
+# Firebase 跨裝置存檔
+
+基礎：main 的 V0.3，localStorage key `endless-abyss-v1`、角色資料 version 3 不變。Firebase Web SDK 的 Google Authentication + Cloud Firestore，沒有管理員金鑰，不修改 Pages URL、base 或部署工作流程。
+
+## 提供公開 Web App 設定
+
+尚未收到實際專案設定，`src/firebase-config.json` 預設空白。缺設定時不初始化 Firebase，原本遊戲與 JSON 備份照常可用。
+
+兩種方式擇一：
+
+1. 為了沿用現有 Pages build、不更改 Actions，將 Firebase Console → Project settings → Your apps → Web app 的公開 `apiKey`、`authDomain`、`projectId`、`appId` 寫入 `src/firebase-config.json`。這些是瀏覽器公開識別資訊，不是管理員私鑰。此功能不需要 Storage 或 Messaging 設定。
+2. 本機複製 `.env.example` 為 `.env.local`，填入四個 `VITE_FIREBASE_*` 變數，優先於 JSON。Vite 在建置時嵌入設定；Repository secrets 不會自動進入現有 Actions 的環境。因此只在本機設定 `.env.local` 不代表 Pages 已設定好，正式 build 仍建議使用方式 1。
+
+不得放入 service-account JSON、私鑰、Google 密碼。真實專案還需啟用 Google provider、授權 `damx2002.github.io`；本機登入測試另授權 localhost。authDomain 使用 Firebase 提供的值，不應任意改成 GitHub Pages 域名。
+
+## 操作與安全邊界
+
+Google 登入使用 `signInWithPopup`，直接從點擊呼叫，沒有先 await 其他網路請求。登出不清除角色。首次登入（包括每次重開頁面／重登入）皆先從伺服器讀取並比較，玩家明確選擇本機／雲端，空雲端也不自動上傳。
+
+- 保留本機：使用選擇當下的最新本機角色，經 transaction 上傳。
+- 保留雲端：重新讀取 revision 防止在選擇期間雲端變更；先將本機存入 `endless-abyss-v1-before-cloud`，兩次 localStorage 寫入皆成功才換角色。備份失敗則拒絕替換。另有下載本機備份按鈕。
+- 雲端載入不額外發放離線獎勵，以免多裝置重複領取；會以載入時間更新本機 savedAt。原有 localStorage 的啟動／返回分頁離線結算維持原流程。本機已發放獎勵若選雲端會被所選資料取代，覆蓋前備份仍保留。此限制在選擇前明示。
+- 不嘗試把兩份角色合併。衝突先停止自動上傳、顯示兩份資料，由玩家重新選擇。
+- 每分鐘只檢查本機指紋（忽略純 savedAt 更新），沒有角色變更時不發雲端讀寫。上傳最少間隔 15 秒，傳輸失敗自動重試間隔 30 秒起、最高 5 分鐘；網路恢復可重試。立即同步在無變更時讀取伺服器 revision，讓玩家檢查其他裝置的新進度。
+- 傳輸中繼續遊玩的新變更不會被當成已上傳；下次再傳。登出或切換帳號後，舊請求結果不套用到新 session。
+- 離線沒有排隊的盲寫：使用 server read 與 transaction，不用離線 setDoc 佇列；不能連線就保留本機。
+
+若 popup 被擋，顯示 `auth/popup-blocked`、允許彈出視窗的說明及明確的「整頁跳轉登入」替代按鈕，不自動 redirect。GitHub Pages 與 firebaseapp.com 不同 origin；現代瀏覽器限制第三方儲存時，redirect 可能無法完成。替代首選是允許本站 popup／使用可開啟 popup 的一般 Chrome，不宣稱 redirect 在所有 Android／內嵌瀏覽器都可靠。若要全面支援受限環境的 redirect，需要另評估 Firebase 官方同源 auth helper／託管方案，這次不更改 Pages 網址。
+
+## Firestore 文件合約與規則
+
+固定 default 資料庫文件路徑：`users/{登入者 uid}/saves/main`。
+
+```text
+schema: 1                          // 雲端包裝格式，與角色 version 分開
+revision: 1, 2, 3, ...             // transaction 內比對與遞增
+payload: "{...version:3...}"       // 原有格式的 JSON 字串
+updatedAt: Firestore Timestamp     // serverTimestamp()
+```
+
+每次寫入 transaction 先讀取同一文件，檢查 revision 等於本機基準；不同則提供衝突畫面。指定預期 null 時只能建立不存在的文件。SDK 自動重試也會重新做版本比較，不能把舊角色直接寫入較新的 revision。
+
+JSON 字串存放避免大量裝備 Map 的欄位／索引膨脹。上傳前同時驗證原有存檔格式及 UTF-8 payload ≤750,000 bytes，為 Firestore 1 MiB 文件上限預留 >250 KiB 的欄位／路徑開銷。超過時保留本機，顯示整理背包／下載 JSON 備份，不截斷裝備。
+
+`firebase/firestore.rules` 是與以上合約一致的**參考規則**，不是從使用者線上專案下載的規則，也沒有部署。僅允許 owner 讀寫指定 main 文件、建立 revision 1、更新 revision +1、伺服器時間戳與明確欄位；不允許刪除或存取其他玩家／其他文件。Firestore Rules 不能解析 JSON 角色語意，因此原有角色驗證也在 client 執行；此為單人遊戲，不是防作弊的權威後端。
+
+**仍需要取得使用者實際已發布規則**，對照上述路徑、欄位、建立／更新允許條件與資料庫 `(default)`。未讀到線上規則、未做真實 owner／non-owner 存取測試前，不能宣稱線上安全規則已驗證。
+
+## 測試命令與證據範圍
+
+```sh
+npm test
+npm run build
+# 另開 terminal：npm run preview -- --port 4173
+npm run test:browser
+# 下列測試會自行啟停獨立 Vite 測試伺服器
+npm run test:cloud-browser
+```
+
+`test:cloud-browser` 對實際 app／CloudSync 操作，但透過 Playwright route 模擬 Firebase 傳輸與登入事件；包括桌機、Pixel 7 Android Chrome UA／觸控模擬、首次選擇、跨裝置載入、衝突、備份、失敗恢復、登出與 popup-blocked 替代流程。**不是實體 Android、真實 Google OAuth、Firestore 規則／SDK transaction 的端到端通過證明。**
+
+實際 SDK transaction 與參考規則測試另提供：
+
+```sh
+XDG_CONFIG_HOME=/workspace/.firebase-config XDG_CACHE_HOME=/workspace/.cache \
+FIREBASE_EMULATORS_PATH=/workspace/.cache/firebase-emulators \
+npm exec --cache /workspace/.npm --yes --package firebase-tools@15.34.1 -- \
+ firebase emulators:exec --project demo-endless-abyss \
+ --config firebase/emulator.json --only firestore 'npm run test:firestore'
+```
+
+需要 Java 21+ 及能下載 Google 官方 emulator jar。本次下載 `storage.googleapis.com/firebase-preview-drop/...` 被環境代理 403 拒絕，故此項未執行成功。測試檔保留，涵蓋真實 SDK 同 uid 雙 client transaction、僅一方成功、舊版衝突、匿名／跨 uid／錯誤路徑／錯誤 revision／時間戳／超大資料／刪除拒絕。
+
+Auth Emulator 能啟動，但真實 SDK popup 仍需 `apis.google.com/js/api.js`，本環境網路拒絕該請求，登入回報 auth/internal-error。本機進度保留的錯誤處理已觀察到，**沒有完成真實 popup 登入**。
+
+本機 emulator 模式僅限 Vite DEV + localhost/127.0.0.1 + `VITE_FIREBASE_EMULATORS=true`；正式 build 不會連接 emulator，測試帳號也不應用在真實專案。
+
+## 上線前待驗收
+
+提供公開 Firebase 設定與已發布規則；確認預設資料庫和規則文件合約相符。再使用兩台實際裝置的同一 Google 帳號測試首次選擇、revision 衝突、登入／登出、離線後恢復，另用不同 uid 驗證不能讀寫對方文件。Android Chrome 實機測 popup 與被擋情況。未完成前 PR 應保留人工審核，不視為雲端服務已可正式使用。
