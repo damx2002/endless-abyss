@@ -97,3 +97,46 @@ Auth Emulator 能啟動，但真實 SDK popup 仍需 `apis.google.com/js/api.js`
 ## 上線前待驗收
 
 公開設定及使用者提供的目前規則文字均已取得；規則已做靜態相容性核對。仍須確認預設資料庫及實際發布狀態，並在可連線環境做權限測試。再使用兩台實際裝置的同一 Google 帳號測試首次選擇、revision 衝突、登入／登出、離線後恢復，另用不同 uid 驗證不能讀寫對方文件。Android Chrome 實機測 popup 與被擋情況。未完成前 PR 應保留人工審核，不視為雲端服務已可正式使用。
+
+## 玩家帳號：電子郵件、暱稱與登入方式連結
+
+本功能整合在同一個雲端存檔 PR。除了 Google，新增 Firebase Authentication 的電子郵件／密碼註冊與登入。暱稱 1～20 Unicode 字元，儲存在 Firebase Auth `displayName`，可在遊戲中修改並顯示於角色名；不增加 Firestore 玩家資料集合或更改既有角色 JSON。
+
+密碼只從密碼欄位暫存於函式呼叫並交給 Firebase Auth SDK，提交後清空欄位，不寫入 Firestore、角色 JSON、localStorage、URL 或應用程式日誌。保持登入由 SDK `browserLocalPersistence` 保存登入 token／使用者 metadata（不含明文密碼）；不使用自行保存密碼的「記住我」。Google popup 前已完成 persistence 初始化，點擊不先等待網路準備，以保留手機使用者觸發條件。
+
+### 註冊、驗證與角色綁定
+
+註冊建立 Firebase UID，設定暱稱後寄驗證信；寄信失敗時帳號仍存在，提供重寄。電子郵件密碼帳號未驗證時可以繼續訪客本機遊玩，但 APP 不連接／上傳角色，直到驗證並重新確認狀態。這是 client 的綁定保護，並非宣稱現有 owner-only Firestore 規則已強制 email_verified。
+
+完成驗證後沿用首次登入的雙存檔選擇，不自動覆蓋或綁定目前角色。改用另一帳號、登出後重登入，也重新選擇。不同裝置登入同 UID 時使用相同 `users/{uid}/saves/main`，transaction、revision、衝突停止上傳與本機備份機制保持不變。
+
+### 忘記與重設密碼
+
+遊戲可輸入信箱寄送 Firebase 密碼重設信；回覆採通用措辭，避免透露信箱是否註冊。驗證與重設預設由 Firebase 信件的託管操作頁完成。遊戲亦支援 `mode=resetPassword`／`mode=verifyEmail` 的 `oobCode` 連結：先檢查有效性，顯示信箱並要求使用者提交新密碼或確認驗證，處理過期／已使用代碼，密碼重設後登出、要求新密碼登入。
+
+若要信件直接開啟遊戲內的操作表單，需由專案擁有者在 Firebase Console 的驗證信／重設信範本設定 Custom action URL 為 `https://damx2002.github.io/endless-abyss/`。本 PR 不修改 Console 或遊戲網址；未設定自訂 URL 時，Firebase 預設託管流程仍可使用。操作代碼只保存在當頁記憶體，立即從可見 URL 移除，不保存於本機或角色存檔。不支援的 mode 不自動執行其他帳號操作。
+
+### 避免兩個登入方式產生兩份角色
+
+- **上線前必須在 Firebase Authentication 啟用 Email/Password，同時保留 Google，並設定一個電子郵件地址只使用一個帳號（one account per email address）。** 後端是否已啟用目前未能在受限環境查證；不能只靠前端保證該專案設定。
+- 不會用 email 字串自行合併帳號或存檔，也不會在遇到 provider collision 時自動建立另一個帳號。登入錯誤提示先使用既有方式登入，再明確選擇連結。
+- 已登入且驗證信箱後，可使用「連結 Google 至目前帳號」或「為目前帳號連結密碼登入」。兩者都要求確認，使用 Firebase `linkWithPopup`／`linkWithCredential`，並檢查返回 UID 不變；密碼只能連結目前帳號同一信箱。Google 連結保留既有暱稱，避免無意替換遊戲身份。
+- 若 provider 已屬於另一個 UID，拒絕連結並保留原角色；不刪除、遷移或自動合併兩個既存 UID。Firebase 後端對同信箱可信 provider 的登入／連結政策由專案設定與 SDK 決定，APP 不儲存 pending OAuth credential 來偷偷連結。
+- 敏感操作需要重新登入時顯示指示，不要求將密碼交給任何其他服務。沒有新增 unlink、刪除帳號或角色功能。
+
+### 新增測試與驗證範圍
+
+`npm test` 增加暱稱、密碼確認、驗證綁定資格與 provider collision 訊息測試。`npm run test:cloud-browser` 增加註冊未驗證不綁定、驗證後再選擇、兩種顯式連結、取消連結不執行及不寫密碼測試；此組 Firebase 傳輸／provider linking 為 mock。
+
+**實際 Firebase Auth SDK + Authentication Emulator 測試**（不需 Firestore jar，不建立真實帳號）：
+
+```sh
+XDG_CONFIG_HOME=/workspace/.firebase-config XDG_CACHE_HOME=/workspace/.cache \
+npm exec --cache /workspace/.npm --yes --package firebase-tools@15.34.1 -- \
+ firebase emulators:exec --project demo-endless-abyss \
+ --config firebase/emulator.json --only auth 'npm run test:account-browser'
+```
+
+該測試自行啟停 localhost 的獨立 Vite DEV 伺服器，僅在確認 demo-endless-abyss Emulator 模式後操作。桌機和 Pixel 7 Android Chrome 模擬均已通過：註冊／暱稱、重寄與消費驗證代碼、忘記密碼／重設／新密碼登入、重載保持登入、兩個獨立瀏覽器同 UID、密碼欄位清空及 localStorage 無明文密碼。驗證／重設代碼由本機 Emulator 的測試 API 取得，不代表正式寄信或郵件送達已通過。
+
+正式 Email/Password provider 設定、one-account-per-email、真實郵件送達、Google 連結與 Android 實機，仍需在使用者專案與可連線環境驗收；Google API／Firestore 外部網路限制仍適用，不能將 Auth Emulator 通過當作線上 Google／Firestore 已通過。

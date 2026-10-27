@@ -1,3 +1,5 @@
+import { mountAccountUI } from "./account-ui";
+import { canSyncAccount, accountMessage } from "./account-policy";
 import { CloudSync, errorCode, type SyncView } from "./cloud-sync";
 import { configured, startFirebase } from "./firebase";
 import { parseSave, type State } from "./game";
@@ -5,8 +7,9 @@ export function mountCloudUI(
   root: HTMLElement,
   local: () => State,
   replace: (s: State) => void,
+  identity: (name: string) => void = () => {},
 ) {
-  root.innerHTML = `<div class="cloud-heading"><strong>跨裝置雲端存檔</strong><span id="cloud-user">未登入</span></div><div class="cloud-actions"><button id="cloud-login">Google 登入</button><button id="cloud-redirect" hidden>改用整頁跳轉登入</button><button id="cloud-logout" hidden>登出</button><button id="cloud-sync" disabled>立即同步／重試</button></div><p id="cloud-status" role="status"></p><p id="cloud-time"></p><div id="cloud-choice" hidden><p id="cloud-compare"></p><p>選擇本機將嘗試取代雲端；選擇雲端將先備份本機，再載入雲端。不會自動合併角色。載入雲端不重複發放離線獎勵；本機已結算的獎勵也會被所選雲端進度取代。</p><button id="keep-local">保留本機並上傳</button><button id="keep-cloud">保留雲端並載入</button><button id="cloud-backup">下載目前本機備份</button></div><p class="tiny">未登入或離線仍可遊玩。自動同步每分鐘檢查一次，只上傳有變更的角色資料；首次登入與衝突需手動選擇。</p>`;
+  root.innerHTML = `<div class="cloud-heading"><strong>跨裝置雲端存檔</strong><span id="cloud-user">未登入</span></div><div class="cloud-actions"><button id="cloud-login">Google 登入</button><button id="cloud-redirect" hidden>改用整頁跳轉登入</button><button id="cloud-logout" hidden>登出</button><button id="cloud-sync" disabled>立即同步／重試</button></div><div id="account-root"></div><p id="cloud-status" role="status"></p><p id="cloud-time"></p><div id="cloud-choice" hidden><p id="cloud-compare"></p><p>選擇本機將嘗試取代雲端；選擇雲端將先備份本機，再載入雲端。不會自動合併角色。載入雲端不重複發放離線獎勵；本機已結算的獎勵也會被所選雲端進度取代。</p><button id="keep-local">保留本機並上傳</button><button id="keep-cloud">保留雲端並載入</button><button id="cloud-backup">下載目前本機備份</button></div><p class="tiny">未登入或離線仍可遊玩。自動同步每分鐘檢查一次，只上傳有變更的角色資料；首次登入與衝突需手動選擇。</p>`;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
     root.querySelector<T>("#" + id)!;
   const summary = (s: State) =>
@@ -61,20 +64,52 @@ export function mountCloudUI(
     return sync;
   }
   try {
+    let connectedUid: string | null = null;
+    $<HTMLButtonElement>("cloud-login").disabled = true;
     const firebase = startFirebase((user) => {
       $("cloud-user").textContent =
         user?.displayName ?? (user ? "已登入" : "未登入");
       $("cloud-login").hidden = !!user;
       $("cloud-logout").hidden = !user;
-      $<HTMLButtonElement>("cloud-sync").disabled = !user;
+      const eligible =
+        !!user &&
+        canSyncAccount({
+          ...user,
+          providerData: user.providerData ?? [],
+          isAnonymous: !!user.isAnonymous,
+        });
+      $<HTMLButtonElement>("cloud-sync").disabled = !eligible;
+      accounts.show(user);
+      identity(user?.displayName || "流浪騎士");
       $("cloud-redirect").hidden = true;
-      if (user) void sync.connect(firebase.port(user.uid));
-      else sync.disconnect();
+      if (user && eligible) {
+        if (connectedUid !== user.uid) {
+          connectedUid = user.uid;
+          void sync.connect(firebase.port(user.uid));
+        }
+      } else {
+        connectedUid = null;
+        sync.disconnect();
+        if (user)
+          $("cloud-status").textContent =
+            "電子郵件尚未驗證，本機角色保留；驗證後才會選擇綁定進度。";
+      }
+    });
+    const accounts = mountAccountUI($("account-root"), firebase, (busy) => {
+      for (const id of ["cloud-login", "cloud-redirect", "cloud-logout"])
+        $<HTMLButtonElement>(id).disabled = busy;
     });
     const authError = (e: unknown) => {
       const code = errorCode(e);
       $("cloud-status").textContent =
         "登入／登出失敗（" + code + "）。本機進度保留。";
+      if (
+        [
+          "auth/account-exists-with-different-credential",
+          "auth/credential-already-in-use",
+        ].includes(code)
+      )
+        $("cloud-status").textContent += " " + accountMessage(e);
       if (code === "auth/unauthorized-domain")
         $("cloud-status").textContent +=
           " 請在 Firebase Authentication 授權 damx2002.github.io（本機測試另需 localhost）。";
@@ -94,7 +129,9 @@ export function mountCloudUI(
       }
     };
     $("cloud-login").onclick = () => {
-      void firebase.login().catch(authError);
+      void accounts.run(async () => {
+        await firebase.login().catch(authError);
+      });
     };
     $("cloud-redirect").onclick = () => {
       if (
@@ -102,18 +139,29 @@ export function mountCloudUI(
           "將離開遊戲進入 Google 登入。若跨網站儲存受限，請返回並改用 popup 登入。",
         )
       )
-        void firebase.redirect().catch(authError);
+        void accounts.run(async () => {
+          await firebase.redirect().catch(authError);
+        });
     };
     $("cloud-logout").onclick = () => {
-      sync.disconnect();
-      void firebase.logout().catch((e) => {
-        authError(e);
-        const user = firebase.current();
-        if (user) void sync.connect(firebase.port(user.uid));
+      void accounts.run(async () => {
+        sync.disconnect();
+        await firebase.logout().catch((e) => {
+          authError(e);
+          const user = firebase.current();
+          if (user) void sync.connect(firebase.port(user.uid));
+        });
       });
     };
-    firebase.observe();
-    void firebase.redirectResult().catch(authError);
+    void firebase
+      .ready()
+      .then(async () => {
+        await accounts.enable();
+        firebase.observe();
+        $<HTMLButtonElement>("cloud-login").disabled = false;
+        void firebase.redirectResult().catch(authError);
+      })
+      .catch(authError);
     setInterval(() => {
       if (navigator.onLine) void sync.sync();
     }, 60_000);

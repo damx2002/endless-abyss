@@ -10,7 +10,8 @@
     "test": "tsx --test tests/*.test.ts",
     "test:browser": "node tests/browser.mjs",
     "test:firestore": "node --import tsx --test tests/firestore.emulator.mjs",
-    "test:cloud-browser": "node tests/cloud-browser.mjs"
+    "test:cloud-browser": "node tests/cloud-browser.mjs",
+    "test:account-browser": "node tests/account-emulator-browser.mjs"
   },
   "dependencies": {
     "firebase": "^13.1.0",

@@ -45,9 +45,15 @@ let remote = null,
 
 const adapter = `import {RevisionConflict} from '/endless-abyss/src/cloud-sync.ts';
 export const configured=true;
-export function startFirebase(changed){const user={uid:'test-owner',displayName:'測試冒險者'};let current=null;
+export function startFirebase(changed){const user={uid:'test-owner',email:'owner@example.test',displayName:'測試冒險者',emailVerified:true,isAnonymous:false,providerData:[{providerId:'google.com'}]};let current=null;
  async function request(method,body){const r=await fetch('/__cloud_test',{method,body:body?JSON.stringify(body):undefined});const v=await r.json();if(r.status===409)throw new RevisionConflict(v);if(!r.ok)throw Object.assign(new Error('unavailable'),{code:'unavailable'});return v}
- return {observe:()=>queueMicrotask(()=>changed(null)),current:()=>current,redirectResult:async()=>{},login:async()=>{if(sessionStorage.getItem('popup-blocked'))throw {code:'auth/popup-blocked'};current=user;changed(user)},logout:async()=>{current=null;changed(null)},redirect:async()=>{sessionStorage.setItem('redirect-attempt','1')},port:()=>({read:()=>request('GET'),write:(payload,expected)=>request('POST',{payload,expected})})}}
+ return {
+ register:async(email,password,name)=>{user.email=email;user.displayName=name;user.emailVerified=false;user.providerData=[{providerId:'password'}];current=user;changed(user)},
+ emailLogin:async()=>{current=user;changed(user)},verifyEmail:async()=>{sessionStorage.setItem('verification-sent','1')},refresh:async()=>{user.emailVerified=true;changed(user)},
+ resetEmail:async()=>{},rename:async name=>{user.displayName=name;changed(user)},
+ linkPassword:async()=>{user.providerData.push({providerId:'password'});sessionStorage.setItem('password-linked','1');changed(user)},
+ linkGoogle:async()=>{if(sessionStorage.getItem('credential-collision'))throw {code:'auth/credential-already-in-use'};user.providerData.push({providerId:'google.com'});sessionStorage.setItem('google-linked','1');changed(user)},
+ ready:async()=>{},observe:()=>queueMicrotask(()=>changed(null)),current:()=>current,redirectResult:async()=>{},login:async()=>{if(sessionStorage.getItem('popup-blocked'))throw {code:'auth/popup-blocked'};current=user;changed(user)},logout:async()=>{current=null;changed(null)},redirect:async()=>{sessionStorage.setItem('redirect-attempt','1')},port:()=>({read:()=>request('GET'),write:(payload,expected)=>request('POST',{payload,expected})})}}
 `;
 async function pageFor(options = {}) {
   const c = await browser.newContext(options);
@@ -164,8 +170,91 @@ try {
     "1",
   );
   assert.deepEqual(blocked.errors, []);
+  const linked = await pageFor({ ...devices["Pixel 7"] });
+  await linked.p.locator("#cloud-login").click();
+  await status(linked.p, "請選擇");
+  await linked.p.locator("#keep-cloud").click();
+  await status(linked.p, "已載入");
+  const linkUid = await linked.p.locator("#account-uid").textContent();
+  await linked.p.locator("#password-link summary").click();
+  const linkForm = linked.p.locator("#link-password");
+  await linkForm.locator("[name=password]").fill("Fixture-link-123!");
+  await linkForm.locator("[name=confirm]").fill("Fixture-link-123!");
+  linked.p.removeAllListeners("dialog");
+  linked.p.once("dialog", (d) => d.dismiss());
+  await linkForm.locator("button").click();
+  assert.equal(
+    await linked.p.evaluate(() => sessionStorage.getItem("password-linked")),
+    null,
+  );
+  linked.p.on("dialog", (d) => d.accept());
+  await linkForm.locator("[name=password]").fill("Fixture-link-123!");
+  await linkForm.locator("[name=confirm]").fill("Fixture-link-123!");
+  await linkForm.locator("button").click();
+  await linked.p
+    .locator("#account-message")
+    .getByText("密碼登入已連結", { exact: false })
+    .waitFor();
+  assert.equal(await linked.p.locator("#account-uid").textContent(), linkUid);
+  assert.equal(await linked.p.locator("#cloud-choice").isHidden(), true);
+  assert.equal(
+    await linked.p.evaluate(() =>
+      Object.values(localStorage).some((v) => v.includes("Fixture-link-123!")),
+    ),
+    false,
+  );
+  const registered = await pageFor({ ...devices["Pixel 7"] });
+  const oldRevision = remote.revision;
+  await registered.p.locator("#account-guest details summary").click();
+  const registerForm = registered.p.locator("#email-register");
+  await registerForm.locator("[name=nickname]").fill("註冊測試騎士");
+  await registerForm.locator("[name=email]").fill("registered@example.test");
+  await registerForm.locator("[name=password]").fill("Fixture-register-123!");
+  await registerForm.locator("[name=confirm]").fill("Fixture-register-123!");
+  await registerForm.locator("button").click();
+  await registered.p
+    .locator("#account-message")
+    .getByText("驗證信已寄出", { exact: false })
+    .waitFor();
+  assert.equal(remote.revision, oldRevision);
+  assert.equal(await registered.p.locator("#cloud-sync").isDisabled(), true);
+  assert.equal(await registered.p.locator("#cloud-choice").isHidden(), true);
+  await registered.p.locator("#check-verification").click();
+  await status(registered.p, "請選擇");
+  const registeredUid = await registered.p
+    .locator("#account-uid")
+    .textContent();
+  await registered.p.evaluate(() =>
+    sessionStorage.setItem("credential-collision", "1"),
+  );
+  await registered.p.locator("#link-google").click();
+  await registered.p
+    .locator("#account-message")
+    .getByText("不會自動合併", { exact: false })
+    .waitFor();
+  assert.equal(
+    await registered.p.locator("#account-uid").textContent(),
+    registeredUid,
+  );
+  assert.equal(remote.revision, oldRevision);
+  await registered.p.evaluate(() =>
+    sessionStorage.removeItem("credential-collision"),
+  );
+  await registered.p.locator("#link-google").click();
+  await registered.p
+    .locator("#account-message")
+    .getByText("Google 已連結", { exact: false })
+    .waitFor();
+  assert.equal(
+    await registered.p.locator("#account-uid").textContent(),
+    registeredUid,
+  );
+  assert.equal(remote.revision, oldRevision);
+  assert.equal(await registered.p.locator("#cloud-choice").isVisible(), true);
+  assert.deepEqual(linked.errors, []);
+  assert.deepEqual(registered.errors, []);
   console.log(
-    "PASS desktop + Android Chrome emulation: explicit first choice, cross-device load, conflict, backup, offline recovery, logout, popup-blocked fallback (Firebase transport mocked)",
+    "PASS desktop + Android Chrome emulation: explicit first choice, cross-device load, conflict, backup, offline recovery, logout, popup-blocked fallback, email verification gate, explicit provider linking/cancellation (Firebase transport mocked)",
   );
 } finally {
   await browser.close();
