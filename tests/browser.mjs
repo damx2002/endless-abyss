@@ -42,7 +42,7 @@ try {
     );
     // Seed deterministic loot and eight hours absence, then test UI, persistence and claim.
     await page.addInitScript((s) => {
-      if(sessionStorage.getItem("test-seeded")) return;
+      if (sessionStorage.getItem("test-seeded")) return;
       sessionStorage.setItem("test-seeded", "1");
       s.savedAt = Date.now() - 9 * 3600000;
       s.bag = [
@@ -77,6 +77,69 @@ try {
         "測試長劍",
       ),
     );
+    await page.locator("#quality").selectOption("4");
+    assert.ok((await page.locator("#items .item:not(.q4)").count()) === 0);
+    await page.locator("#sort").selectOption("level");
+    await page.locator("#auto-sell").selectOption("2");
+    await page.reload();
+    assert.equal(await page.locator("#auto-sell").inputValue(), "2");
+    const before = await page.evaluate(() =>
+      localStorage.getItem("endless-abyss-v1"),
+    );
+    await page
+      .locator("#save-file")
+      .setInputFiles({
+        name: "invalid.json",
+        mimeType: "application/json",
+        buffer: Buffer.from("{}"),
+      });
+    await page.getByText("匯入失敗：", { exact: false }).waitFor();
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("endless-abyss-v1")).autoSell,
+      ),
+      2,
+    );
+    const imported = JSON.parse(before);
+    imported.gold = 98765;
+    imported.savedAt = Date.now();
+    page.once("dialog", (d) => d.dismiss());
+    await page
+      .locator("#save-file")
+      .setInputFiles({
+        name: "backup.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(imported)),
+      });
+    await page.waitForTimeout(200);
+    assert.notEqual(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("endless-abyss-v1")).gold,
+      ),
+      98765,
+    );
+    page.once("dialog", (d) => d.accept());
+    await page
+      .locator("#save-file")
+      .setInputFiles({
+        name: "backup.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(imported)),
+      });
+    await page.getByText("匯入成功。", { exact: false }).waitFor();
+    assert.ok(
+      await page.evaluate(
+        () => !!localStorage.getItem("endless-abyss-v1-before-import"),
+      ),
+    );
+    const downloading = page.waitForEvent("download");
+    await page.locator("#export").click();
+    const download = await downloading;
+    const exported = JSON.parse(
+      await fs.readFile(await download.path(), "utf8"),
+    );
+    assert.equal(exported.version, 2);
+    assert.equal(exported.autoSell, 2);
     await page.screenshot({ path: `.local/${name}.png`, fullPage: true });
     assert.deepEqual(errors, []);
     assert.deepEqual(responses, []);

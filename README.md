@@ -41,3 +41,11 @@ CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 推送 `main` 後 `.github/workflows/deploy.yml` 自動建置並部署。Repository Settings → Pages → Source 必須是 GitHub Actions。
 
 部署成功後： https://damx2002.github.io/endless-abyss/
+
+## V0.2 存檔與裝備管理
+
+沿用 `endless-abyss-v1` 儲存鍵，舊 version 1 存檔會升級到 version 2，保留角色、裝備和進度；自動出售預設關閉。遇到無法辨識或未來版本存檔時，停止自動覆寫，可先匯出原始資料。
+
+匯出下載 JSON；匯入上限 2 MB，通過結構、版本、數值與裝備驗證後，仍需確認才覆蓋。覆蓋前備份存在 `endless-abyss-v1-before-import`。建議玩家仍自行下載備份；瀏覽器儲存不是雲端備份。
+
+品質篩選與排序不改變實際取得順序。自動出售僅作用於新掉落，可選普通或普通＋優良，包含離線掉落；不出售現有背包內容或已裝備物品。史詩與傳說不自動出售，滿包時先替換低品質物品，否則保留於溢出背包。裝備估值為生命×0.2＋攻擊×3＋防禦×2＋暴擊率×150＋暴擊傷害×50，僅供比較，不自動換裝。

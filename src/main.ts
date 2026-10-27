@@ -2,7 +2,10 @@ import Phaser from "phaser";
 import "./style.css";
 import {
   fresh,
-  load,
+  parseSave,
+  inventory,
+  power,
+  type SortOrder,
   stats,
   monster,
   win,
@@ -16,13 +19,19 @@ import {
 const KEY = "endless-abyss-v1";
 let state = fresh();
 let storageOK = true;
+let blocked = false;
+let originalRaw: string | null = null;
+let filterQuality = -1;
+let sortOrder: SortOrder = "acquired";
 try {
-  state = load(localStorage.getItem(KEY));
+  originalRaw = localStorage.getItem(KEY);
+  if (originalRaw) state = parseSave(originalRaw);
 } catch {
   storageOK = false;
+  blocked = true;
 }
 const reward = offline(state);
-let paused = false;
+let paused = blocked;
 let heroHP = stats(state).hp;
 let foeHP = monster(state).hp;
 let recovery = 0;
@@ -38,7 +47,7 @@ const escape = (s: string) =>
       ]!,
   );
 $("app").innerHTML =
-  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">放置冒險 · 第一章</span></header><main><div class="topline"><div><h1>深入黑暗，尋找微光。</h1><p>三十層地下迷宮。無數次戰鬥。屬於你的傳說。</p></div><span class="status" id="save-status"><span class="dot"></span>自動存檔已啟用</span></div><div class="layout"><section class="panel"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div id="stage" role="img" aria-label="像素地下城自動戰鬥場景"></div><div class="battle-info"><div><strong>流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character"><div class="portrait"><div class="avatar">♜</div><div><h2>流浪騎士 <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="items" id="items"></div></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
+  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">放置冒險 · 第一章</span></header><main><div class="topline"><div><h1>深入黑暗，尋找微光。</h1><p>三十層地下迷宮。無數次戰鬥。屬於你的傳說。</p></div><span class="status" id="save-status"><span class="dot"></span>自動存檔已啟用</span></div><div class="layout"><section class="panel"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div id="stage" role="img" aria-label="像素地下城自動戰鬥場景"></div><div class="battle-info"><div><strong>流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character"><div class="portrait"><div class="avatar">♜</div><div><h2>流浪騎士 <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q, i) => `<option value="${i}">${q}</option>`).join("")}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動出售<select id="auto-sell"><option value="0">關閉</option><option value="1">普通</option><option value="2">普通＋優良</option></select></label></div><p class="tiny bag-note">史詩／傳說永不自動出售；滿包時優先替換低品質裝備，無空位則保留於溢出背包。</p><div class="items" id="items"></div></section><section class="panel save-tools"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">V0.2 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
 function log(message: string) {
   const row = document.createElement("div");
   row.textContent = `${new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" })}　${message}`;
@@ -46,6 +55,10 @@ function log(message: string) {
   while ($("journal").children.length > 30) $("journal").lastChild?.remove();
 }
 function save() {
+  if (blocked) {
+    $("save-status").textContent = "⚠ 原存檔受保護，請先匯出備份";
+    return;
+  }
   state.savedAt = Date.now();
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
@@ -93,10 +106,10 @@ function render() {
       return `<button data-slot="${slot}" class="${item ? "q" + item.quality : ""}"><small>${slot}</small>${item ? escape(item.name) : "— 空置 —"}</button>`;
     })
     .join("");
-  $("items").innerHTML = state.bag.length
-    ? state.bag
-        .slice()
-        .reverse()
+  $<HTMLSelectElement>("auto-sell").value = String(state.autoSell);
+  const visible = inventory(state.bag, filterQuality, sortOrder);
+  $("items").innerHTML = visible.length
+    ? visible
         .map(
           (i) =>
             `<button class="item q${i.quality}" data-item="${escape(i.id)}">${escape(i.name)}<small>${qualities[i.quality]} · ${i.slot} · 地下 ${i.level} 層</small><small>${Object.entries(
@@ -110,7 +123,7 @@ function render() {
               .join(" / ")}</small></button>`,
         )
         .join("")
-    : '<div class="empty">背包空空如也。繼續探索，戰利品就在前方。</div>';
+    : '<div class="empty">沒有符合條件的裝備。繼續探索或調整篩選。</div>';
   updateBars();
 }
 function updateBars() {
@@ -131,12 +144,12 @@ function showItem(item: Item, equipped = false) {
   selected = item;
   const old = state.gear[item.slot];
   $("modal-body").innerHTML =
-    `<p class="label">${equipped ? "目前裝備" : "戰利品比較"} · ${item.slot}</p><h2 class="q${item.quality}">${escape(item.name)}</h2><p>${qualities[item.quality]} · ${item.affixes.map(escape).join(" / ")}</p>${!equipped ? `<p>目前：${old ? escape(old.name) : "未裝備"}</p>` : ""}<div class="comparison">${(
+    `<p class="label">${equipped ? "目前裝備" : "戰利品比較"} · ${item.slot}</p><h2 class="q${item.quality}">${escape(item.name)}</h2><p>${qualities[item.quality]} · ${item.affixes.map(escape).join(" / ")}</p>${!equipped ? `<p>目前：${old ? escape(old.name) : "未裝備"}</p>` : ""}<p>戰力參考：${power(old)} → ${power(item)}（僅供參考，請自行選擇）</p><div class="comparison">${(
       Object.keys(names) as (keyof Stats)[]
     )
       .map((k) => {
         const diff = item.stats[k] - (old?.stats[k] ?? 0);
-        return `<div>${names[k]}：+${format(k, item.stats[k])}${!equipped ? ` <span class="${diff >= 0 ? "positive" : "negative"}">（${diff >= 0 ? "+" : ""}${format(k, diff)}）</span>` : ""}</div>`;
+        return `<div>${names[k]}：${format(k, old?.stats[k] ?? 0)} → ${format(k, item.stats[k])}${!equipped ? ` <span class="${diff >= 0 ? "positive" : "negative"}">（${diff >= 0 ? "+" : ""}${format(k, diff)}）</span>` : ""}</div>`;
       })
       .join("")}</div>`;
   $("modal-actions").innerHTML =
@@ -403,7 +416,7 @@ class Dungeon extends Phaser.Scene {
         }
         if (item)
           log(
-            `擊敗${m.name}，發現【${qualities[item.quality]}】${item.name}${state.bag.some((i) => i.id === item.id) ? "" : "（背包已滿，自動出售）"}`,
+            `擊敗${m.name}，發現【${qualities[item.quality]}】${item.name}${state.bag.some((i) => i.id === item.id) ? "" : "（已自動出售）"}`,
           );
         else log(`擊敗${m.name}，經驗 +${m.xp} / 金幣 +${m.gold}`);
         if (state.floor !== oldFloor)
@@ -473,3 +486,77 @@ document.addEventListener("visibilitychange", () => {
     }
   }
 });
+
+$("quality").onchange = () => {
+  filterQuality = Number($<HTMLSelectElement>("quality").value);
+  render();
+};
+$("sort").onchange = () => {
+  sortOrder = $<HTMLSelectElement>("sort").value as SortOrder;
+  render();
+};
+$("auto-sell").onchange = () => {
+  state.autoSell = Number($<HTMLSelectElement>("auto-sell").value) as 0 | 1 | 2;
+  save();
+};
+function download(raw: string) {
+  const url = URL.createObjectURL(
+    new Blob([raw], { type: "application/json" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `endless-abyss-${new Date().toISOString().replace(/:/g, "-")}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("export").onclick = () => {
+  if (blocked && originalRaw) {
+    download(originalRaw);
+    return;
+  }
+  save();
+  download(JSON.stringify(state, null, 2));
+};
+$("import").onclick = () => $<HTMLInputElement>("save-file").click();
+$("save-file").onchange = async () => {
+  const input = $<HTMLInputElement>("save-file"),
+    file = input.files?.[0];
+  if (!file) return;
+  try {
+    if (file.size > 2_000_000) throw new Error("檔案超過 2 MB");
+    const candidate = parseSave(await file.text());
+    if (
+      !window.confirm(
+        `匯入 Lv.${candidate.level}、地下 ${candidate.floor} 層的存檔？這將覆蓋目前進度。建議先匯出存檔。`,
+      )
+    )
+      return;
+    // Commit to storage before touching runtime state; quota errors leave current progress intact.
+    const previous = blocked
+      ? localStorage.getItem(KEY)
+      : JSON.stringify({ ...state, savedAt: Date.now() });
+    if (previous) localStorage.setItem(KEY + "-before-import", previous);
+    localStorage.setItem(KEY, JSON.stringify(candidate));
+    state = candidate;
+    blocked = false;
+    heroHP = stats(state).hp;
+    foeHP = monster(state).hp;
+    recovery = 0;
+    closeModal();
+    const r = offline(state);
+    if (r) log(`匯入離線收益：經驗 +${r.xp}、金幣 +${r.gold}`);
+    save();
+    render();
+    $("save-message").textContent = "匯入成功。覆蓋前備份已保存在此瀏覽器。";
+  } catch {
+    $("save-message").textContent =
+      "匯入失敗：格式、版本或資料無效，或儲存空間不足。原進度未被覆蓋。";
+  } finally {
+    input.value = "";
+  }
+};
+if (blocked) {
+  $("save-message").textContent =
+    "原存檔無法安全讀取，已停止自動存檔以避免覆蓋。請先匯出備份。";
+  save();
+}

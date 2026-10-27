@@ -18,7 +18,8 @@ export interface Item {
   level: number;
 }
 export interface State {
-  version: 1;
+  version: 2;
+  autoSell: 0 | 1 | 2;
   level: number;
   xp: number;
   gold: number;
@@ -38,7 +39,8 @@ export const emptyStats = (): Stats => ({
   critDmg: 0,
 });
 export const fresh = (): State => ({
-  version: 1,
+  version: 2,
+  autoSell: 0,
   level: 1,
   xp: 0,
   gold: 0,
@@ -137,8 +139,7 @@ export function win(s: State, rng = Math.random) {
   let item: Item | undefined;
   if (m.boss || rng() < 0.4) {
     item = loot(s.floor, rng);
-    if (s.bag.length < 120) s.bag.push(item);
-    else s.gold += 10 * (item.quality + 1);
+    receiveItem(s, item);
   }
   s.battle++;
   if (s.battle > 5) {
@@ -160,55 +161,134 @@ export function offline(s: State, now = Date.now()) {
   const gold = fights * m.gold;
   addXp(s, xp);
   s.gold += gold;
-  const items = Math.min(20, Math.floor(fights / 5), 120 - s.bag.length);
-  for (let i = 0; i < items; i++) s.bag.push(loot(s.floor));
+  const items = Math.min(
+    20,
+    Math.floor(fights / 5),
+    Math.max(0, 120 - s.bag.length),
+  );
+  let retained = 0;
+  for (let i = 0; i < items; i++) if (receiveItem(s, loot(s.floor))) retained++;
   s.savedAt = now;
-  return { seconds, fights, xp, gold, items };
+  return { seconds, fights, xp, gold, items: retained };
 }
+export function parseSave(raw: string): State {
+  if (raw.length > 2_000_000) throw new Error("存檔過大");
+  const s = JSON.parse(raw);
+  if (
+    ![1, 2].includes(s.version) ||
+    !Number.isInteger(s.level) ||
+    s.level < 1 ||
+    s.level > 100000 ||
+    s.xp >= xpNeeded(s.level) ||
+    !Number.isInteger(s.floor) ||
+    s.floor < 1 ||
+    s.floor > 30 ||
+    !Number.isInteger(s.battle) ||
+    s.battle < 1 ||
+    s.battle > 5 ||
+    !Array.isArray(s.bag) ||
+    s.bag.length > 10000 ||
+    !s.gear ||
+    typeof s.gear !== "object" || Array.isArray(s.gear) ||
+    !["xp", "gold", "clears", "kills", "savedAt"].every(
+      (k) => Number.isSafeInteger(s[k]) && s[k] >= 0,
+    )
+  )
+    throw new Error("存檔格式無效或版本尚未支援");
+  const valid = (i: Item) =>
+    i &&
+    slots.includes(i.slot) &&
+    Number.isInteger(i.quality) &&
+    i.quality >= 0 &&
+    i.quality < 5 &&
+    typeof i.id === "string" &&
+    typeof i.name === "string" &&
+    Array.isArray(i.affixes) &&
+    Object.keys(emptyStats()).every(
+      (k) =>
+        Number.isFinite(i.stats?.[k as keyof Stats]) &&
+        i.stats[k as keyof Stats] >= 0 &&
+        i.stats[k as keyof Stats] <= 1e9,
+    );
+  if (
+    !s.bag.every(valid) ||
+    !Object.values(s.gear).every((i) => valid(i as Item))
+  )
+    throw new Error("存檔格式無效或版本尚未支援");
+  if (s.version === 1) {
+    s.version = 2;
+    s.autoSell = 0;
+  }
+  if (![0, 1, 2].includes(s.autoSell)) throw new Error("自動出售設定無效");
+  const all: Item[] = [...s.bag, ...(Object.values(s.gear) as Item[])];
+  if (
+    new Set(all.map((i) => i.id)).size !== all.length ||
+    !all.every(
+      (i) =>
+        i.id.length > 0 &&
+        i.name.length <= 200 &&
+        Number.isInteger(i.level) &&
+        i.level >= 1 &&
+        i.level <= 30 &&
+        i.affixes.every((a) => typeof a === "string" && a.length <= 100),
+    ) ||
+    !Object.entries(s.gear).every(
+      ([slot, i]) => slots.includes(slot as Slot) && (i as Item).slot === slot,
+    )
+  )
+    throw new Error("裝備資料無效");
+  return s;
+}
+// Legacy API for callers that intentionally need a new-game fallback; startup uses strict parsing.
 export function load(raw: string | null): State {
   if (!raw) return fresh();
   try {
-    const s = JSON.parse(raw);
-    if (
-      s.version !== 1 ||
-      !Number.isInteger(s.level) ||
-      s.level < 1 ||
-      s.level > 100000 ||
-      !Number.isInteger(s.floor) ||
-      s.floor < 1 ||
-      s.floor > 30 ||
-      !Number.isInteger(s.battle) ||
-      s.battle < 1 ||
-      s.battle > 5 ||
-      !Array.isArray(s.bag) ||
-      s.bag.length > 120 ||
-      !s.gear ||
-      !["xp", "gold", "clears", "kills", "savedAt"].every(
-        (k) => Number.isFinite(s[k]) && s[k] >= 0,
-      )
-    )
-      return fresh();
-    const valid = (i: Item) =>
-      i &&
-      slots.includes(i.slot) &&
-      Number.isInteger(i.quality) &&
-      i.quality >= 0 &&
-      i.quality < 5 &&
-      typeof i.id === "string" &&
-      typeof i.name === "string" &&
-      Array.isArray(i.affixes) &&
-      Object.keys(emptyStats()).every(
-        (k) =>
-          Number.isFinite(i.stats?.[k as keyof Stats]) &&
-          i.stats[k as keyof Stats] >= 0,
-      );
-    if (
-      !s.bag.every(valid) ||
-      !Object.values(s.gear).every((i) => valid(i as Item))
-    )
-      return fresh();
-    return s;
+    return parseSave(raw);
   } catch {
     return fresh();
   }
+}
+export function receiveItem(s: State, item: Item): boolean {
+  if ((item.quality < 2 && item.quality < s.autoSell) || s.bag.length >= 120) {
+    // Never automatically sell epic or legendary drops, even at capacity.
+    if (item.quality >= 3) {
+      const at = s.bag.findIndex((i) => i.quality < 3);
+      if (at >= 0) {
+        const [old] = s.bag.splice(at, 1);
+        s.gold += 10 * (old.quality + 1);
+      }
+      s.bag.push(item);
+      return true;
+    }
+    s.gold += 10 * (item.quality + 1);
+    return false;
+  }
+  s.bag.push(item);
+  return true;
+}
+export type SortOrder = "quality" | "level" | "acquired";
+export function inventory(
+  items: Item[],
+  quality: number,
+  order: SortOrder,
+): Item[] {
+  return items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => quality < 0 || item.quality === quality)
+    .sort(
+      (a, b) =>
+        (order === "quality"
+          ? b.item.quality - a.item.quality
+          : order === "level"
+            ? b.item.level - a.item.level
+            : 0) || b.index - a.index,
+    )
+    .map(({ item }) => item);
+}
+export function power(item: Item | undefined): number {
+  if (!item) return 0;
+  const v = item.stats;
+  return Math.round(
+    v.hp * 0.2 + v.atk * 3 + v.def * 2 + v.crit * 150 + v.critDmg * 50,
+  );
 }
