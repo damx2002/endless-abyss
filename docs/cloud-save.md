@@ -144,3 +144,9 @@ npm exec --cache /workspace/.npm --yes --package firebase-tools@15.34.1 -- \
 ## 正式上線條件追蹤
 
 使用者已確認正式專案啟用 Email/Password、Google，以及「連結使用相同電子郵件地址的帳戶」。這三項不再列為未提供。授權網域、資料庫 ID、規則差異、未合併 PR 的測試方式與網路草稿，見 [正式驗收清單](cloud-production-readiness.md)。現有 client 讀寫／revision／備份保護保持原狀，較嚴格的參考規則僅將 read 收斂為實際需要的 get，未部署。
+
+## 最新驗收進展（2026-10-27）
+
+先前網路阻擋的紀錄保留作為診斷歷史；最新結果以 [正式驗收紀錄](validation/README.md) 與 [上線條件](cloud-production-readiness.md) 為準：正式 Auth public config 已讀回四個授權網域，正式 `(default)` Firestore 的 16 項 backend 檢查及兩份規則的 Emulator 測試都通過。Google helper 仍缺 www.googleapis.com 的環境網路權限，已追加草稿，完整真人登入／郵件／實體裝置流程尚未完成。
+
+為保留既有 Node 22 部署流程，固定 Firebase SDK 12.19.0／rules-unit-testing 5.0.2 並去除重複 core registry；clean install --engine-strict、Node 22 測試與 build 已驗證。Adapter 針對嚴格規則的並行 permission-denied 僅在重新授權讀取證實 revision 已改時才分類為衝突，其他權限拒絕保持原錯誤，不放寬安全規則。本機資料與備份格式不變。較早記錄的「尚未成功執行 Firestore Emulator」現在已由成功紀錄取代，不代表完整正式玩家 UI 已通過。

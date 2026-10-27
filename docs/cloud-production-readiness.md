@@ -4,20 +4,20 @@
 
 ## 目前狀態
 
-| 條件 | 狀態／證據 |
+| 條件 | 最新狀態／證據 |
 | --- | --- |
-| Email/Password 啟用 | 使用者已確認 |
-| Google 啟用 | 使用者已確認 |
-| 相同信箱連結帳戶 | 使用者已確認選擇「連結使用相同電子郵件地址的帳戶」 |
-| 公開 Web App 設定 | 已套用 endless-abyss-game；authDomain 為 endless-abyss-game.firebaseapp.com |
-| GitHub Pages 授權網域 | 使用者先前回報已完成；應為 damx2002.github.io，環境無法遠端讀回清單複核 |
-| Firestore 資料庫 | 使用者已建立 Standard 資料庫；SDK 使用 `(default)`，尚需核對實際資料庫 ID |
-| 已提供規則與 SDK 路徑 | 靜態相容：users/{uid}/saves/main、owner get/create/update；不使用 list/delete |
-| 規則的伺服器端 revision／格式限制 | 目前提供的 owner-only 規則未限制；建議人工審核較嚴格參考版本 |
-| 本機與衝突保護 | 程式與既有測試保留；不因帳號 metadata 更新重設同步基準 |
-| Auth SDK | 真實 SDK + 本機 Auth Emulator 的 Email 流程已通過；不是正式寄信／Google 驗收 |
-| 雲端操作 UI | 桌機與 Android 模擬通過，Firebase transport／provider linking 為 mock |
-| 真實 Firestore transaction、規則與雙裝置 | 尚未通過；外部服務及 emulator jar 均被環境代理 CONNECT 403 阻擋 |
+| Email/Password、Google、同信箱連結 | 使用者已確認；正式 QA Email/Password API 亦成功 |
+| 授權網域 | 正式 public config HTTP 200，四個 hostname 與使用者提供內容一致 |
+| `(default)` 資料庫與 owner 讀寫 | 正式 SDK 建立／讀取／並行更新已通過 |
+| 角色隔離、禁止刪除／list／其他路徑 | 正式規則拒絕對應請求，16 項後端檢查通過 |
+| reference 與 user-provided 規則 | Firestore Emulator 真實 SDK 兩份規則＋權限回歸共 3 項通過，含 create/update 競態 |
+| Node 22 相容性 | 固定 Firebase 12.19.0、rules-unit-testing 5.0.2；Node 22.23.4 clean install --engine-strict、36 項測試及 build 成功 |
+| 本機／備份／衝突 | 協定保持原狀；修正嚴格規則將競態回報 permission-denied 時的錯誤分類，只有 server read 證明 revision 改變才改為衝突 |
+| Email 帳號流程 | 真實 Auth SDK + Emulator 的桌機／Android 模擬已再次通過；正式郵件收件仍待驗收 |
+| Google popup | 可開到 Firebase helper；後續 www.googleapis.com 仍遭代理阻擋，已追加環境草稿 |
+| 完整玩家流程／實體 Android | 尚未完成，不合併／發布 |
+
+正式測試使用新建 QA UID 的 backend adapter，不是既有玩家，也不是已驗證 Email／Google 的完整遊戲 UI。結果與清理資訊見 [驗收紀錄](validation/README.md)。
 
 ## Firebase Console：請只補缺少的項目
 
@@ -29,11 +29,11 @@
 - 保留專案原有 `endless-abyss-game.firebaseapp.com` 及其他仍需使用的既有網域；不必重建 provider。
 - 若要在自己電腦驗收尚未合併的 PR，才額外確認 `localhost` 已加入。測試完成後可依需要移除這項測試授權。
 
-先前已回報 Pages 授權完成，這是核對清單，不是判定現有設定錯誤。公開 authDomain 不需要改成 GitHub Pages hostname。
+四個網域現在亦已從正式 public config 讀回確認，無須再次新增。上列為後續維護核對清單。公開 authDomain 不需要改成 GitHub Pages hostname。
 
 ### 2. 確認資料庫 ID
 
-進入 **Build → Firestore Database → Data**，查看資料庫選擇器／ID 是否為 **`(default)`**。程式 `getFirestore(app)` 使用此資料庫，文件為 `users/{Firebase Auth UID}/saves/main`。
+使用者已確認 **`(default)`**，正式 SDK 也已在該資料庫成功建立、讀取及更新 QA 文件；目前不需要再建立資料庫。後續可在 **Build → Firestore Database → Data** 查看選擇器／ID。程式 `getFirestore(app)` 使用此資料庫，文件為 `users/{Firebase Auth UID}/saves/main`。
 
 如果只建立了自訂名稱資料庫，請提供資料庫 ID，再調整 SDK 明確選擇；不要為了測試移動、清空或覆蓋既有資料。
 
@@ -43,7 +43,7 @@
 
 目前規則對正常 APP 的 revision transaction 相容，但同一 UID 的其他 client 仍可直接寫入錯誤欄位或跳號。**建議正式上線前檢閱 `firebase/firestore.rules` 的加強版本**：只授權 get/create/update，限定 schema/revision/payload/updatedAt、建立 revision=1、更新 revision=舊值+1、serverTimestamp 與 payload 大小。此檔不是已發布狀態，本 PR 沒有部署規則。
 
-若決定採用，先在可連線環境執行 Firestore Emulator 驗證，再到 **Firestore Database → Rules** 對正確資料庫貼上、審閱並 Publish。一般功能的 owner-only 規則已相容，不需為了排除目前的環境代理錯誤而放寬權限。
+參考版本與使用者原稿的 Emulator 測試現在都已通過。若決定採用已驗證的參考版本，請審閱後到 **Firestore Database → Rules** 對正確資料庫貼上、審閱並 Publish。一般功能的 owner-only 規則已相容，不需為了排除目前的環境代理錯誤而放寬權限。
 
 亦可用 Console Rules Playground 檢查目前規則的基本隔離：
 
@@ -89,23 +89,21 @@ npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 7. 驗證 Google／密碼連結：先用既有方式登入，明確連結另一方式，再在另一裝置用另一方式登入。畫面與 Console Users 應為同一 UID，只有同一路徑存檔。若另一登入方式已屬於不同 UID，應拒絕而非自動合併。
 8. 測試寄驗證信、重設信、舊密碼拒絕／新密碼登入，以及 Android Chrome popup。若手機限制 popup，可先允許該站 popup；也可在可登入的桌機明確連結密碼方式，再於手機使用同 UID 的密碼登入。redirect 的跨網站儲存限制仍適用。
 
-## 目前環境的網路阻擋與草稿
+## 目前環境的網路與剩餘阻擋
 
-已重新對 Authentication public project config、Firestore 匿名唯讀探測、Google popup helper、專案 Firebase auth helper 與官方 emulator jar 做只讀檢查，結果皆為 **代理 CONNECT 403**，尚未到達 Firebase。沒有取得 authorizedDomains 清單，也沒有建立／修改任何線上存檔。
+先前所有 Firebase 端點遭代理 CONNECT 403；本次已能下載官方 Emulator jar，並成功存取 Auth／Firestore 正式 API。Chromium 原本另有 ERR_CERT_AUTHORITY_INVALID，已獲准在既有 NSS trust store 匯入環境提供的公共代理 CA，保持 TLS 與主機名稱驗證，未使用 ignore-certificate-errors。
 
-讀取到的環境設定草稿為 restricted、package_managers preset，自訂清單只有 api.github.com／damx2002.github.io。已保留原項目並存入新增網域草稿：
+runtime status 的 network_policy.state 仍回報 unknown，不能宣稱控制平面已回報 enforced；本文件的可連線／交易證據來自實際操作，而不是把草稿當作 runtime。
 
-- identitytoolkit.googleapis.com
-- securetoken.googleapis.com
-- firestore.googleapis.com
-- apis.google.com
-- endless-abyss-game.firebaseapp.com
-- accounts.google.com
-- www.gstatic.com
-- storage.googleapis.com（官方 Emulator 下載）
+Google helper 還會呼叫 `www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig`。該 hostname 不在先前清單，實際 popup 與獨立請求仍出現代理 CONNECT 403。已保留原有項目，僅追加 **www.googleapis.com** 到環境網路草稿；需在環境設定檢閱、儲存並發布後重試。這是雲端執行環境設定，不是 Firebase Console，也不會合併 main 或發布 GitHub Pages。
 
-**這是雲端執行環境設定，不是 Firebase Console。** 需在環境設定檢閱、儲存並發布後，才可重試受影響操作；草稿保存本身不會套用到目前網路。既有網域、套件 preset、安裝與啟動指令均保留。
+需要保留的服務 hostname 為 identitytoolkit.googleapis.com、securetoken.googleapis.com、firestore.googleapis.com、apis.google.com、www.googleapis.com、endless-abyss-game.firebaseapp.com、accounts.google.com、www.gstatic.com，以及 Emulator 下載的 storage.googleapis.com。
 
-能連線後，先執行 `npm run test:firestore` 對 reference 與 user-provided 兩份規則做實際 SDK 驗證。測試會清空 demo-endless-abyss Emulator 內的測試資料，不對正式專案操作。其案例涵蓋 owner／其他 UID／匿名隔離、get／list／delete、兩 client 同 revision 只准一方成功，以及兩份規則對直接跳號／格式的不同結果。此組目前**尚未執行成功**，不能把準備好的測試當成驗收證據。
+## 接下來要做的事
 
-Firebase Console 三項登入設定已由使用者確認；下一步是核對資料庫 ID／授權網域與可連線環境的真實讀寫。這些完成前，PR #4 保持草稿。
+1. 套用上述新增 www.googleapis.com 的環境草稿，重試 Google popup。沒有要求重建已正確的 Console provider、授權網域或資料庫。
+2. 使用自己的已驗證帳號，在可連線環境依前述順序完成真人 Google／郵件送達／實體 Android 與完整遊戲 UI 的跨裝置驗收。測試密碼與 token 不交給聊天。
+3. Console 可選擇發布已經 Emulator 驗證的較嚴格參考規則；本 PR 不會自行修改已發布規則。
+4. Console 僅清理兩個 QA main 文件；兩個 QA Authentication 帳號已刪除。完整路徑在 [驗收紀錄](validation/README.md)，不刪除 users 集合或其他玩家資料。
+
+本次正式 SDK 16 項後端檢查、Firestore Emulator 3 項、Node 22 clean install／36 項／build 及手機／桌機／Auth Emulator 回歸均已通過。完整真人流程仍有上列條件，因此 PR #4 保持草稿。

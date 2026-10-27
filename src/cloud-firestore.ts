@@ -31,21 +31,38 @@ export function createCloudPort(db: Firestore, uid: string): CloudPort {
     read: async () => decode(await getDocFromServer(ref)),
     write: async (payload, expected) => {
       payload = payloadFor(parseSave(payload));
-      return runTransaction(db, async (tx) => {
-        const current = decode(await tx.get(ref));
-        if ((current?.revision ?? null) !== expected)
-          throw new RevisionConflict(current);
-        const revision = (expected ?? 0) + 1;
-        if (!Number.isSafeInteger(revision))
-          throw Error("cloud/revision-overflow");
-        tx.set(ref, {
-          schema: 1,
-          revision,
-          payload,
-          updatedAt: serverTimestamp(),
+      try {
+        return await runTransaction(db, async (tx) => {
+          const current = decode(await tx.get(ref));
+          if ((current?.revision ?? null) !== expected)
+            throw new RevisionConflict(current);
+          const revision = (expected ?? 0) + 1;
+          if (!Number.isSafeInteger(revision))
+            throw Error("cloud/revision-overflow");
+          tx.set(ref, {
+            schema: 1,
+            revision,
+            payload,
+            updatedAt: serverTimestamp(),
+          });
+          return { revision, payload, updatedAt: Date.now() };
         });
-        return { revision, payload, updatedAt: Date.now() };
-      });
+      } catch (error) {
+        // Strict revision rules can reject a racing write before the SDK retries
+        // the optimistic transaction. Only report a conflict after a fresh,
+        // authorized read confirms the expected revision is stale.
+        if ((error as { code?: string })?.code === "permission-denied") {
+          let latest: CloudRecord | null;
+          try {
+            latest = decode(await getDocFromServer(ref));
+          } catch {
+            throw error;
+          }
+          if ((latest?.revision ?? null) !== expected)
+            throw new RevisionConflict(latest);
+        }
+        throw error;
+      }
     },
   };
 }

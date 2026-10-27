@@ -1,3 +1,5 @@
+// rules-unit-testing v5 uses compat contexts; register the official Firestore adapter.
+import "firebase/compat/firestore";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -39,7 +41,15 @@ for (const [label, rulesFile, strict] of [
         b = createCloudPort(alice2, "alice");
       const payload = payloadFor(fresh());
       assert.equal(await a.read(), null);
-      await a.write(payload, null);
+      const creation = await Promise.allSettled([
+        a.write(payload, null),
+        b.write(payload, null),
+      ]);
+      assert.equal(creation.filter((r) => r.status === "fulfilled").length, 1);
+      assert.ok(
+        creation.find((r) => r.status === "rejected").reason instanceof
+          RevisionConflict,
+      );
       assert.equal((await b.read()).revision, 1);
       const results = await Promise.allSettled([
         a.write(payload, 1),
@@ -47,9 +57,17 @@ for (const [label, rulesFile, strict] of [
       ]);
       assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
       const rejected = results.find((r) => r.status === "rejected");
-      assert.ok(rejected.reason instanceof RevisionConflict);
+      assert.ok(
+        rejected.reason instanceof RevisionConflict,
+        `unexpected error: ${rejected.reason?.code ?? rejected.reason?.name}`,
+      );
       assert.equal((await a.read()).revision, 2);
       await assertFails(getDoc(doc(bob, "users/alice/saves/main")));
+      await assert.rejects(
+        () => createCloudPort(bob, "alice").write(payload, 2),
+        (e) =>
+          e.code === "permission-denied" && !(e instanceof RevisionConflict),
+      );
       await assertFails(getDoc(doc(anon, "users/alice/saves/main")));
       await assertFails(
         setDoc(doc(bob, "users/alice/saves/main"), {
@@ -103,3 +121,37 @@ for (const [label, rulesFile, strict] of [
       await env.cleanup();
     }
   });
+
+test("readable but non-writable document preserves permission-denied when revision is unchanged", async () => {
+  if (!process.env.FIRESTORE_EMULATOR_HOST)
+    throw Error("Start the Firestore emulator first");
+  const env = await initializeTestEnvironment({
+    projectId: "demo-endless-abyss",
+    firestore: {
+      rules: `rules_version = '2'; service cloud.firestore { match /databases/{db}/documents { match /users/{uid}/saves/main { allow get: if request.auth != null && request.auth.uid == uid; allow write: if false; } } }`,
+    },
+  });
+  try {
+    await env.clearFirestore();
+    const payload = payloadFor(fresh());
+    await env.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "users/alice/saves/main"), {
+        schema: 1,
+        revision: 1,
+        payload,
+        updatedAt: serverTimestamp(),
+      });
+    });
+    const port = createCloudPort(
+      env.authenticatedContext("alice").firestore(),
+      "alice",
+    );
+    await assert.rejects(
+      () => port.write(payload, 1),
+      (e) => e.code === "permission-denied" && !(e instanceof RevisionConflict),
+    );
+    assert.equal((await port.read()).revision, 1);
+  } finally {
+    await env.cleanup();
+  }
+});
