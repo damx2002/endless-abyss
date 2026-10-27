@@ -44,7 +44,20 @@ JSON 字串存放避免大量裝備 Map 的欄位／索引膨脹。上傳前同�
 
 `firebase/firestore.rules` 是與以上合約一致的**參考規則**，不是從使用者線上專案下載的規則，也沒有部署。僅允許 owner 讀寫指定 main 文件、建立 revision 1、更新 revision +1、伺服器時間戳與明確欄位；不允許刪除或存取其他玩家／其他文件。Firestore Rules 不能解析 JSON 角色語意，因此原有角色驗證也在 client 執行；此為單人遊戲，不是防作弊的權威後端。
 
-**仍需要取得使用者實際已發布規則**，對照上述路徑、欄位、建立／更新允許條件與資料庫 `(default)`。未讀到線上規則、未做真實 owner／non-owner 存取測試前，不能宣稱線上安全規則已驗證。
+已收到使用者提供的目前規則文字，快照保存在 `firebase/user-provided.rules`，與較嚴格的 `firebase/firestore.rules` 參考建議分開保留；沒有部署或替換線上規則，也沒有改變 emulator 預設所用的參考規則。
+
+| 實際 SDK 操作 | 使用者提供的規則 | 靜態核對 |
+| --- | --- | --- |
+| `doc(db, 'users', uid, 'saves', 'main')` | `/users/{userId}/saves/main` | 路徑相符，變數名稱差異不影響匹配 |
+| `getDocFromServer(ref)`、transaction 的 `tx.get(ref)` | owner 的 `allow get` | 相容；不需要 list 權限 |
+| transaction 的 `tx.set` 建立／更新 | owner 的 `allow create, update` | 相容；不限制欄位，因此接受 schema／revision／payload／updatedAt |
+| 刪除 | `allow delete: if false` | 相容；本功能沒有刪除操作 |
+| 匿名／其他 uid | 不滿足 auth／uid 條件 | 就所提供完整規則而言不允許 |
+| 集合查詢 list、其他文件路徑 | 沒有 allow | 就所提供完整規則而言不允許，本功能不使用 |
+
+這份規則可支援目前 SDK 的交易讀寫與帳號隔離，但**不會在伺服器驗證 revision +1、payload 大小／型別、schema 或 updatedAt**。目前程式仍會在 transaction 內檢查預期 revision，保護遵循此流程的兩台裝置；同一帳號若以其他程式直接 setDoc，現有規則不會阻止跳號、錯誤資料或繞過版本檢查。建議需要這些伺服器保護時，人工檢閱較嚴格的參考規則後再由專案擁有者發布，PR 不會自行變更線上安全設定。
+
+以上是對使用者貼上文字與程式的**靜態相容性核對**，不是從 Firebase 下載的部署狀態或實際權限測試。尚未確認 `(default)` 資料庫及真實 owner／non-owner 存取測試，不能宣稱線上安全規則已實測通過。
 
 ## 測試命令與證據範圍
 
@@ -83,4 +96,4 @@ Auth Emulator 能啟動，但真實 SDK popup 仍需 `apis.google.com/js/api.js`
 
 ## 上線前待驗收
 
-公開設定已提供；仍需取得已發布規則；確認預設資料庫和規則文件合約相符。再使用兩台實際裝置的同一 Google 帳號測試首次選擇、revision 衝突、登入／登出、離線後恢復，另用不同 uid 驗證不能讀寫對方文件。Android Chrome 實機測 popup 與被擋情況。未完成前 PR 應保留人工審核，不視為雲端服務已可正式使用。
+公開設定及使用者提供的目前規則文字均已取得；規則已做靜態相容性核對。仍須確認預設資料庫及實際發布狀態，並在可連線環境做權限測試。再使用兩台實際裝置的同一 Google 帳號測試首次選擇、revision 衝突、登入／登出、離線後恢復，另用不同 uid 驗證不能讀寫對方文件。Android Chrome 實機測 popup 與被擋情況。未完成前 PR 應保留人工審核，不視為雲端服務已可正式使用。

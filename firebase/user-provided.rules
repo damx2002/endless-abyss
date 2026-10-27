@@ -1,0 +1,14 @@
+// Snapshot supplied by the user; not fetched from Firebase or deployed by this PR.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/saves/main {
+      allow get: if request.auth != null
+        && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId;
+      allow delete: if false;
+    }
+  }
+}
