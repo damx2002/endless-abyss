@@ -1,7 +1,12 @@
+import { BALANCE as B } from "./balance";
 import Phaser from "phaser";
 import "./style.css";
 import {
   fresh,
+  setMode,
+  onDefeat,
+  sellItem,
+  capacity,
   parseSave,
   inventory,
   power,
@@ -25,7 +30,14 @@ let filterQuality = -1;
 let sortOrder: SortOrder = "acquired";
 try {
   originalRaw = localStorage.getItem(KEY);
-  if (originalRaw) state = parseSave(originalRaw);
+  if (originalRaw) {
+    state = parseSave(originalRaw);
+    if (
+      JSON.parse(originalRaw).version < 3 &&
+      !localStorage.getItem(KEY + "-before-v03")
+    )
+      localStorage.setItem(KEY + "-before-v03", originalRaw);
+  }
 } catch {
   storageOK = false;
   blocked = true;
@@ -35,6 +47,7 @@ let paused = blocked;
 let heroHP = stats(state).hp;
 let foeHP = monster(state).hp;
 let recovery = 0;
+let encounter = 0;
 let selected: Item | undefined;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -47,7 +60,7 @@ const escape = (s: string) =>
       ]!,
   );
 $("app").innerHTML =
-  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">放置冒險 · 第一章</span></header><main><div class="topline"><div><h1>深入黑暗，尋找微光。</h1><p>三十層地下迷宮。無數次戰鬥。屬於你的傳說。</p></div><span class="status" id="save-status"><span class="dot"></span>自動存檔已啟用</span></div><div class="layout"><section class="panel"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div id="stage" role="img" aria-label="像素地下城自動戰鬥場景"></div><div class="battle-info"><div><strong>流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character"><div class="portrait"><div class="avatar">♜</div><div><h2>流浪騎士 <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q, i) => `<option value="${i}">${q}</option>`).join("")}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動出售<select id="auto-sell"><option value="0">關閉</option><option value="1">普通</option><option value="2">普通＋優良</option></select></label></div><p class="tiny bag-note">史詩／傳說永不自動出售；滿包時優先替換低品質裝備，無空位則保留於溢出背包。</p><div class="items" id="items"></div></section><section class="panel save-tools"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">V0.2 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
+  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">放置冒險 · 第一章</span></header><main><div class="topline"><div><h1>深入黑暗，尋找微光。</h1><p>三十層地下迷宮。無數次戰鬥。屬於你的傳說。</p></div><span class="status" id="save-status"><span class="dot"></span>自動存檔已啟用</span></div><div class="layout"><section class="panel"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div id="rare-drop" role="status" hidden></div><div id="stage" role="img" aria-label="像素地下城自動戰鬥場景"></div><div class="battle-info"><div><strong>流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character"><div class="portrait"><div class="avatar">♜</div><div><h2>流浪騎士 <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q, i) => `<option value="${i}">${q}</option>`).join("")}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動出售<select id="auto-sell"><option value="0">關閉</option><option value="1">普通</option><option value="2">普通＋優良</option></select></label></div><p class="tiny bag-note">史詩／傳說永不自動出售；滿包時優先替換低品質裝備，無空位則保留於溢出背包。</p><div class="items" id="items"></div></section><section class="panel save-tools"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">V0.3 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
 function log(message: string) {
   const row = document.createElement("div");
   row.textContent = `${new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" })}　${message}`;
@@ -82,6 +95,17 @@ const format = (key: keyof Stats, n: number) =>
     ? `${Math.round(n * 100)}%`
     : `${Math.round(n)}`;
 function render() {
+  $<HTMLSelectElement>("mode").value = state.mode;
+  $<HTMLSelectElement>("farm-floor").innerHTML = Array.from(
+    { length: state.progress.floor },
+    (_, i) => `<option value="${i + 1}">地下 ${i + 1} 層</option>`,
+  ).join("");
+  $<HTMLSelectElement>("farm-floor").value = String(state.floor);
+  $<HTMLSelectElement>("farm-floor").disabled = state.mode !== "farm";
+  $<HTMLSelectElement>("fallback").value = state.fallback ? "farm" : "stay";
+  $("explore-info").textContent =
+    `${state.mode === "farm" ? "定點刷裝" : "自動推進"} · 推進記錄 ${state.progress.floor} 層 ${state.progress.battle}/5 · ${capacity(state).safe ? "離線可狩獵" : "目前戰力不足，離線無收益"}（離線不推進）`;
+
   const v = stats(state),
     m = monster(state);
   $("floor").textContent =
@@ -112,7 +136,7 @@ function render() {
     ? visible
         .map(
           (i) =>
-            `<button class="item q${i.quality}" data-item="${escape(i.id)}">${escape(i.name)}<small>${qualities[i.quality]} · ${i.slot} · 地下 ${i.level} 層</small><small>${Object.entries(
+            `<button class="item q${i.quality}" data-item="${escape(i.id)}">${i.locked ? "🔒 " : ""}${escape(i.name)}<small>${qualities[i.quality]} · ${i.slot} · 地下 ${i.level} 層</small><small>${Object.entries(
               i.stats,
             )
               .filter(([, n]) => n > 0)
@@ -144,7 +168,7 @@ function showItem(item: Item, equipped = false) {
   selected = item;
   const old = state.gear[item.slot];
   $("modal-body").innerHTML =
-    `<p class="label">${equipped ? "目前裝備" : "戰利品比較"} · ${item.slot}</p><h2 class="q${item.quality}">${escape(item.name)}</h2><p>${qualities[item.quality]} · ${item.affixes.map(escape).join(" / ")}</p>${!equipped ? `<p>目前：${old ? escape(old.name) : "未裝備"}</p>` : ""}<p>戰力參考：${power(old)} → ${power(item)}（僅供參考，請自行選擇）</p><div class="comparison">${(
+    `<p class="label">${equipped ? "目前裝備" : "戰利品比較"} · ${item.slot}</p><h2 class="q${item.quality}">${escape(item.name)}</h2><p>${qualities[item.quality]} · ${item.rolls ? item.rolls.map((r) => `${names[r.key]} +${format(r.key, r.value)}`).join(" / ") : item.affixes.map(escape).join(" / ") + "（舊版裝備，總加成見下方）"}</p>${!equipped ? `<p>目前：${old ? escape(old.name) : "未裝備"}</p>` : ""}<p>戰力參考：${power(old)} → ${power(item)}（僅供參考，請自行選擇）</p><div class="comparison">${(
       Object.keys(names) as (keyof Stats)[]
     )
       .map((k) => {
@@ -153,8 +177,15 @@ function showItem(item: Item, equipped = false) {
       })
       .join("")}</div>`;
   $("modal-actions").innerHTML =
-    `${equipped ? "" : '<button id="equip" class="primary">裝備</button><button id="sell-item">出售</button>'}<button id="close-modal">關閉</button>`;
+    `${equipped ? "" : '<button id="equip" class="primary">裝備</button><button id="sell-item">出售</button>'}<button id="lock-item">${item.locked ? "解除鎖定" : "鎖定裝備"}</button><button id="close-modal">關閉</button>`;
+  $("lock-item").onclick = () => {
+    item.locked = !item.locked;
+    save();
+    render();
+    showItem(item, equipped);
+  };
   if (!equipped) {
+    $<HTMLButtonElement>("sell-item").disabled = !!item.locked;
     $("equip").onclick = () => {
       if (!selected) return;
       const item = selected;
@@ -174,8 +205,7 @@ function showItem(item: Item, equipped = false) {
       closeModal();
     };
     $("sell-item").onclick = () => {
-      state.bag = state.bag.filter((i) => i.id !== item.id);
-      state.gold += 10 * (item.quality + 1);
+      if (!sellItem(state, item.id)) return;
       save();
       render();
       closeModal();
@@ -209,8 +239,8 @@ $("pause").onclick = () => {
   save();
 };
 $("sell").onclick = () => {
-  const count = state.bag.filter((i) => i.quality === 0).length;
-  state.bag = state.bag.filter((i) => i.quality !== 0);
+  const count = state.bag.filter((i) => i.quality === 0 && !i.locked).length;
+  state.bag = state.bag.filter((i) => i.quality !== 0 || i.locked);
   state.gold += count * 10;
   log(`出售 ${count} 件普通裝備，獲得 ${count * 10} 金幣`);
   save();
@@ -220,6 +250,7 @@ class Dungeon extends Phaser.Scene {
   hero!: Phaser.GameObjects.Container;
   foe!: Phaser.GameObjects.Container;
   foeType = "";
+  seenEncounter = 0;
   lastHero = 0;
   lastFoe = 0;
   torches: Phaser.GameObjects.Arc[] = [];
@@ -372,6 +403,12 @@ class Dungeon extends Phaser.Scene {
     this.torches.forEach((t, i) =>
       t.setAlpha(0.7 + Math.sin(time / 130 + i) * 0.25),
     );
+    if (this.seenEncounter !== encounter) {
+      this.seenEncounter = encounter;
+      this.lastHero = time;
+      this.lastFoe = time;
+      this.setFoe();
+    }
     if (paused || document.hidden) return;
     if (recovery) {
       if (time >= recovery) {
@@ -385,7 +422,7 @@ class Dungeon extends Phaser.Scene {
       return;
     }
     if (this.foeType !== monster(state).name) this.setFoe();
-    if (time - this.lastHero >= 850) {
+    if (time - this.lastHero >= B.heroInterval * 1000) {
       this.lastHero = time;
       const v = stats(state),
         m = monster(state),
@@ -408,11 +445,17 @@ class Dungeon extends Phaser.Scene {
         const item = win(state);
         heroHP = Math.min(
           stats(state).hp,
-          heroHP + Math.round(stats(state).hp * 0.12),
+          heroHP + Math.round(stats(state).hp * B.healOnWin),
         );
         if (state.level > oldLevel) {
           heroHP = stats(state).hp;
           log(`升級！現在是 Lv.${state.level}`);
+        }
+        if (item && item.quality >= 3) {
+          $("rare-drop").hidden = false;
+          $("rare-drop").className = "rare-drop q" + item.quality;
+          $("rare-drop").textContent =
+            `✦ ${qualities[item.quality]}降臨！${item.name}`;
         }
         if (item)
           log(
@@ -433,7 +476,7 @@ class Dungeon extends Phaser.Scene {
       }
       updateBars();
     }
-    if (time - this.lastFoe >= 1300) {
+    if (time - this.lastFoe >= B.enemyInterval * 1000) {
       this.lastFoe = time;
       const damage = Math.max(1, monster(state).atk - stats(state).def);
       heroHP -= damage;
@@ -441,8 +484,11 @@ class Dungeon extends Phaser.Scene {
       this.hit(this.hero, damage);
       if (heroHP <= 0) {
         heroHP = 0;
+        onDefeat(state);
+        save();
+        render();
         recovery = time + 3500;
-        log("騎士倒下了……營火休整 3 秒後重新挑戰，不會失去裝備。");
+        log("騎士倒下了……營火休整 3 秒後依設定繼續探索，不會失去裝備。");
       }
       updateBars();
     }
@@ -542,6 +588,7 @@ $("save-file").onchange = async () => {
     heroHP = stats(state).hp;
     foeHP = monster(state).hp;
     recovery = 0;
+    encounter++;
     closeModal();
     const r = offline(state);
     if (r) log(`匯入離線收益：經驗 +${r.xp}、金幣 +${r.gold}`);
@@ -560,3 +607,26 @@ if (blocked) {
     "原存檔無法安全讀取，已停止自動存檔以避免覆蓋。請先匯出備份。";
   save();
 }
+
+function changeExploration(mode: "advance" | "farm", floor = state.floor) {
+  try {
+    setMode(state, mode, floor);
+    foeHP = monster(state).hp;
+    encounter++;
+    save();
+    render();
+    log(
+      `切換為${mode === "farm" ? "指定樓層刷裝" : "自動推進"}：地下 ${state.floor} 層`,
+    );
+  } catch {
+    render();
+  }
+}
+$("mode").onchange = () =>
+  changeExploration($<HTMLSelectElement>("mode").value as "advance" | "farm");
+$("farm-floor").onchange = () =>
+  changeExploration("farm", Number($<HTMLSelectElement>("farm-floor").value));
+$("fallback").onchange = () => {
+  state.fallback = $<HTMLSelectElement>("fallback").value === "farm";
+  save();
+};

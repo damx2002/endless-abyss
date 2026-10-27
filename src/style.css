@@ -474,3 +474,27 @@ dialog .actions button {
 .positive {
   color: #9bddb2;
 }
+.exploration {
+  border-bottom: 1px solid #30313b;
+}
+.exploration p {
+  flex-basis: 100%;
+  line-height: 1.8;
+}
+.rare-drop {
+  padding: 14px 18px;
+  background: #302438;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.rare-drop.q4 {
+  background: #352b1d;
+}
+.exploration select {
+  min-height: 44px;
+}
+#lock-item {
+  min-width: 110px;
+}
