@@ -1,0 +1,22 @@
+// V0.3 tuning: quality probabilities total 1; affix multipliers apply to unique rolls.
+export const BALANCE = {
+  dropRate: 0.4,
+  qualityWeights: [0.42, 0.3, 0.18, 0.085, 0.015],
+  affixCounts: [1, 2, 3, 4, 5],
+  qualityPower: [1, 1.4, 1.9, 2.5, 3.3],
+  rollMin: 0.75,
+  rollMax: 1.25,
+  floorScale: 0.16,
+  cycleScale: 0.35,
+  heroInterval: 0.85,
+  enemyInterval: 1.3,
+  healOnWin: 0.12,
+  offlineMax: 8 * 3600,
+  offlineEfficiency: 0.5,
+  offlineMinSeconds: 18,
+  offlineLootCap: 20,
+  baseXp: 12,
+  bossXp: 48,
+  baseGold: 12,
+  bossGold: 100,
+};

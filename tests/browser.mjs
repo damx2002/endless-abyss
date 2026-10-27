@@ -56,10 +56,28 @@ try {
           level: 1,
         },
       ];
+      s.version = 2;
+      delete s.mode;
+      delete s.progress;
+      delete s.fallback;
       localStorage.setItem("endless-abyss-v1", JSON.stringify(s));
     }, saved);
     await page.reload();
     await page.getByRole("button", { name: "繼續冒險", exact: true }).click();
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(localStorage.getItem("endless-abyss-v1")).version,
+      ),
+      3,
+    );
+    assert.equal(
+      await page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem("endless-abyss-v1-before-v03"))
+            .version,
+      ),
+      2,
+    );
     assert.ok((await page.locator("#gold").textContent()).length > 0);
     await page.getByRole("button", { name: "暫停探索" }).click();
     await page.locator('[data-item="test-sword"]').click();
@@ -86,13 +104,11 @@ try {
     const before = await page.evaluate(() =>
       localStorage.getItem("endless-abyss-v1"),
     );
-    await page
-      .locator("#save-file")
-      .setInputFiles({
-        name: "invalid.json",
-        mimeType: "application/json",
-        buffer: Buffer.from("{}"),
-      });
+    await page.locator("#save-file").setInputFiles({
+      name: "invalid.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{}"),
+    });
     await page.getByText("匯入失敗：", { exact: false }).waitFor();
     assert.equal(
       await page.evaluate(
@@ -104,13 +120,11 @@ try {
     imported.gold = 98765;
     imported.savedAt = Date.now();
     page.once("dialog", (d) => d.dismiss());
-    await page
-      .locator("#save-file")
-      .setInputFiles({
-        name: "backup.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(imported)),
-      });
+    await page.locator("#save-file").setInputFiles({
+      name: "backup.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(imported)),
+    });
     await page.waitForTimeout(200);
     assert.notEqual(
       await page.evaluate(
@@ -119,13 +133,11 @@ try {
       98765,
     );
     page.once("dialog", (d) => d.accept());
-    await page
-      .locator("#save-file")
-      .setInputFiles({
-        name: "backup.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(imported)),
-      });
+    await page.locator("#save-file").setInputFiles({
+      name: "backup.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(imported)),
+    });
     await page.getByText("匯入成功。", { exact: false }).waitFor();
     assert.ok(
       await page.evaluate(
@@ -138,8 +150,64 @@ try {
     const exported = JSON.parse(
       await fs.readFile(await download.path(), "utf8"),
     );
-    assert.equal(exported.version, 2);
+    assert.equal(exported.version, 3);
     assert.equal(exported.autoSell, 2);
+    const v3 = {
+      ...exported,
+      level: 25,
+      xp: 0,
+      floor: 10,
+      battle: 5,
+      progress: { floor: 10, battle: 5 },
+      mode: "advance",
+      savedAt: Date.now(),
+    };
+    v3.bag.push({
+      id: "locked-test",
+      slot: "武器",
+      quality: 0,
+      name: "鎖定測試劍",
+      level: 1,
+      affixes: ["猛攻"],
+      stats: { hp: 0, atk: 5, def: 0, crit: 0, critDmg: 0 },
+    });
+    page.once("dialog", (d) => d.accept());
+    await page.locator("#save-file").setInputFiles({
+      name: "v3.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(v3)),
+    });
+    await page.waitForFunction(() =>
+      document.querySelector("#floor").textContent.includes("10"),
+    );
+    if (
+      await page.getByRole("button", { name: "暫停探索", exact: true }).count()
+    )
+      await page.getByRole("button", { name: "暫停探索", exact: true }).click();
+    assert.equal(await page.locator("#farm-floor option").count(), 10);
+    await page.locator("#mode").selectOption("farm");
+    await page.locator("#farm-floor").selectOption("2");
+    assert.ok((await page.locator("#floor").textContent()).includes("02"));
+    await page.locator("#mode").selectOption("advance");
+    assert.ok((await page.locator("#floor").textContent()).includes("10"));
+    assert.ok(
+      (await page.locator("#progress").textContent()).includes("5 / 5"),
+    );
+    await page.locator("#quality").selectOption("-1");
+    await page.locator('[data-item="locked-test"]').click();
+    await page.getByRole("button", { name: "鎖定裝備", exact: true }).click();
+    assert.equal(await page.locator("#sell-item").isDisabled(), true);
+    await page.getByRole("button", { name: "關閉", exact: true }).click();
+    await page.locator("#sell").click();
+    assert.equal(await page.locator('[data-item="locked-test"]').count(), 1);
+    await page.locator("#fallback").selectOption("farm");
+    await page.reload();
+    assert.equal(await page.locator("#fallback").inputValue(), "farm");
+    assert.ok(
+      (await page.locator('[data-item="locked-test"]').textContent()).includes(
+        "🔒",
+      ),
+    );
     await page.screenshot({ path: `.local/${name}.png`, fullPage: true });
     assert.deepEqual(errors, []);
     assert.deepEqual(responses, []);

@@ -1,3 +1,4 @@
+import { BALANCE as B } from "./balance";
 export const slots = ["武器", "頭盔", "盔甲", "手套", "鞋子", "戒指"] as const;
 export type Slot = (typeof slots)[number];
 export const qualities = ["普通", "優良", "稀有", "史詩", "傳說"];
@@ -16,10 +17,15 @@ export interface Item {
   stats: Stats;
   affixes: string[];
   level: number;
+  locked?: boolean;
+  rolls?: { key: keyof Stats; value: number }[];
 }
 export interface State {
-  version: 2;
+  version: 3;
   autoSell: 0 | 1 | 2;
+  mode: "advance" | "farm";
+  progress: { floor: number; battle: number };
+  fallback: boolean;
   level: number;
   xp: number;
   gold: number;
@@ -39,8 +45,11 @@ export const emptyStats = (): Stats => ({
   critDmg: 0,
 });
 export const fresh = (): State => ({
-  version: 2,
+  version: 3,
   autoSell: 0,
+  mode: "advance",
+  progress: { floor: 1, battle: 1 },
+  fallback: false,
   level: 1,
   xp: 0,
   gold: 0,
@@ -74,33 +83,42 @@ export function addXp(s: State, amount: number) {
   }
 }
 export function loot(floor: number, rng = Math.random): Item {
-  const roll = rng();
-  const quality =
-    roll < 0.42 ? 0 : roll < 0.72 ? 1 : roll < 0.9 ? 2 : roll < 0.985 ? 3 : 4;
+  let roll = rng(),
+    quality = 0;
+  while (quality < 4 && roll >= B.qualityWeights[quality]) {
+    roll -= B.qualityWeights[quality];
+    quality++;
+  }
   const slot = slots[Math.floor(rng() * slots.length)];
-  const v = emptyStats();
-  const power = (3 + floor * 1.4) * (1 + quality * 0.65);
+  const v = emptyStats(),
+    power = (3 + floor * 1.4) * B.qualityPower[quality];
   if (slot === "武器") v.atk = Math.round(power);
   else if (slot === "戒指") v.crit = 0.02 + quality * 0.01;
   else {
     v.hp = Math.round(power * 3);
     v.def = Math.round(power * 0.4);
   }
-  const affixes: string[] = [];
-  for (let i = 0; i < 1 + Math.floor(quality / 2); i++) {
-    const k = (["hp", "atk", "def", "crit", "critDmg"] as const)[
-      Math.floor(rng() * 5)
-    ];
-    const n =
-      k === "crit"
-        ? 0.015 + floor * 0.0005
-        : k === "critDmg"
-          ? 0.08
-          : Math.ceil(power * (k === "hp" ? 2 : 0.35));
-    v[k] += n;
+  const available = (["hp", "atk", "def", "crit", "critDmg"] as const).slice();
+  const affixes: string[] = [],
+    rolls: { key: keyof Stats; value: number }[] = [];
+  for (let i = 0; i < B.affixCounts[quality]; i++) {
+    const [key] = available.splice(Math.floor(rng() * available.length), 1);
+    const factor = B.rollMin + (B.rollMax - B.rollMin) * rng();
+    const base =
+      key === "crit"
+        ? 0.012 * (1 + quality * 0.2)
+        : key === "critDmg"
+          ? 0.06 * (1 + quality * 0.2)
+          : power * (key === "hp" ? 2 : 0.35);
+    const value =
+      key === "crit" || key === "critDmg"
+        ? Math.round(base * factor * 10000) / 10000
+        : Math.max(1, Math.round(base * factor));
+    v[key] += value;
+    rolls.push({ key, value });
     affixes.push(
       { hp: "活力", atk: "猛攻", def: "堅韌", crit: "精準", critDmg: "毀滅" }[
-        k
+        key
       ],
     );
   }
@@ -110,13 +128,15 @@ export function loot(floor: number, rng = Math.random): Item {
     quality,
     name: `${affixes[0]}${{ 武器: "長劍", 頭盔: "戰盔", 盔甲: "胸甲", 手套: "護手", 鞋子: "戰靴", 戒指: "指環" }[slot]}`,
     stats: v,
+    rolls,
+    locked: false,
     affixes,
     level: floor,
   };
 }
 export function monster(s: State) {
   const boss = s.floor % 10 === 0 && s.battle === 5;
-  const scale = 1 + (s.floor - 1) * 0.19 + s.clears * 0.15;
+  const scale = 1 + (s.floor - 1) * B.floorScale + s.clears * B.cycleScale;
   return {
     boss,
     name: boss
@@ -127,8 +147,8 @@ export function monster(s: State) {
     hp: Math.round((boss ? 240 : 65) * scale),
     atk: Math.round((boss ? 18 : 8) * scale),
     def: Math.round(s.floor * 0.7),
-    xp: Math.round((boss ? 90 : 20) * scale),
-    gold: Math.round((boss ? 100 : 12) * scale),
+    xp: Math.round((boss ? B.bossXp : B.baseXp) * scale),
+    gold: Math.round((boss ? B.bossGold : B.baseGold) * scale),
   };
 }
 export function win(s: State, rng = Math.random) {
@@ -137,9 +157,13 @@ export function win(s: State, rng = Math.random) {
   s.gold += m.gold;
   s.kills++;
   let item: Item | undefined;
-  if (m.boss || rng() < 0.4) {
+  if (m.boss || rng() < B.dropRate) {
     item = loot(s.floor, rng);
     receiveItem(s, item);
+  }
+  if (s.mode === "farm") {
+    s.battle = (s.battle % 5) + 1;
+    return item;
   }
   s.battle++;
   if (s.battle > 5) {
@@ -150,32 +174,88 @@ export function win(s: State, rng = Math.random) {
       s.clears++;
     }
   }
+  s.progress = { floor: s.floor, battle: s.battle };
   return item;
 }
+// Offline exploration safely farms ordinary monsters on the selected floor in
+// either mode. Never repeat the saved encounter (which may be a Boss), nor win
+// battles or mutate frontier/cycle state. A pending Boss remains pending.
+export function offlineEncounter(s: State): State {
+  return { ...s, battle: 1 };
+}
 export function offline(s: State, now = Date.now()) {
-  const seconds = Math.max(0, Math.min(8 * 3600, (now - s.savedAt) / 1000));
-  const fights = Math.floor(seconds / 18);
+  const seconds = Math.max(0, Math.min(B.offlineMax, (now - s.savedAt) / 1000));
   if (seconds < 60) return null;
-  const m = monster(s);
-  const xp = fights * m.xp;
-  const gold = fights * m.gold;
+  const target = offlineEncounter(s);
+  const capability = capacity(target),
+    m = monster(target);
+  const fights = capability.safe
+    ? Math.floor(
+        (seconds / Math.max(B.offlineMinSeconds, capability.seconds)) *
+          B.offlineEfficiency,
+      )
+    : 0;
+  const xp = fights * m.xp,
+    initialGold = s.gold;
   addXp(s, xp);
-  s.gold += gold;
-  const items = Math.min(
-    20,
-    Math.floor(fights / 5),
-    Math.max(0, 120 - s.bag.length),
-  );
-  let retained = 0;
-  for (let i = 0; i < items; i++) if (receiveItem(s, loot(s.floor))) retained++;
+  s.gold += fights * m.gold;
+  let items = 0;
+  for (
+    let i = 0;
+    i < Math.min(B.offlineLootCap, Math.floor(fights * B.dropRate));
+    i++
+  )
+    if (receiveItem(s, loot(s.floor))) items++;
   s.savedAt = now;
-  return { seconds, fights, xp, gold, items: retained };
+  return { seconds, fights, xp, gold: s.gold - initialGold, items };
+}
+export function capacity(s: State) {
+  const v = stats(s),
+    m = monster(s);
+  const hits = Math.ceil(m.hp / Math.max(1, v.atk - m.def));
+  const seconds = Math.max(B.heroInterval, hits * B.heroInterval);
+  const incoming =
+    Math.floor((seconds - 0.001) / B.enemyInterval) *
+    Math.max(1, m.atk - v.def);
+  return { safe: incoming < v.hp * 0.85, seconds: seconds + 1.5 };
+}
+export function setMode(s: State, mode: State["mode"], floor = s.floor) {
+  if (
+    mode === "farm" &&
+    (!Number.isInteger(floor) || floor < 1 || floor > s.progress.floor)
+  )
+    throw Error("樓層尚未解鎖");
+  if (s.mode === "advance") s.progress = { floor: s.floor, battle: s.battle };
+  s.mode = mode;
+  if (mode === "advance") {
+    s.floor = s.progress.floor;
+    s.battle = s.progress.battle;
+  } else {
+    s.floor = floor;
+    s.battle = 1;
+  }
+}
+export function onDefeat(s: State) {
+  if (!s.fallback) return;
+  const frontier = s.progress.floor;
+  let floor = 1;
+  for (let f = 1; f <= frontier; f++)
+    if (capacity({ ...s, floor: f, battle: f % 10 === 0 ? 5 : 1 }).safe)
+      floor = f;
+  setMode(s, "farm", floor);
+}
+export function sellItem(s: State, id: string) {
+  const at = s.bag.findIndex((i) => i.id === id);
+  if (at < 0 || s.bag[at].locked) return false;
+  const [item] = s.bag.splice(at, 1);
+  s.gold += 10 * (item.quality + 1);
+  return true;
 }
 export function parseSave(raw: string): State {
   if (raw.length > 2_000_000) throw new Error("存檔過大");
   const s = JSON.parse(raw);
   if (
-    ![1, 2].includes(s.version) ||
+    ![1, 2, 3].includes(s.version) ||
     !Number.isInteger(s.level) ||
     s.level < 1 ||
     s.level > 100000 ||
@@ -189,7 +269,8 @@ export function parseSave(raw: string): State {
     !Array.isArray(s.bag) ||
     s.bag.length > 10000 ||
     !s.gear ||
-    typeof s.gear !== "object" || Array.isArray(s.gear) ||
+    typeof s.gear !== "object" ||
+    Array.isArray(s.gear) ||
     !["xp", "gold", "clears", "kills", "savedAt"].every(
       (k) => Number.isSafeInteger(s[k]) && s[k] >= 0,
     )
@@ -237,6 +318,45 @@ export function parseSave(raw: string): State {
     )
   )
     throw new Error("裝備資料無效");
+  if (s.version < 3) {
+    s.mode = "advance";
+    s.progress = { floor: s.floor, battle: s.battle };
+    s.fallback = false;
+    s.version = 3;
+  }
+  if (
+    !["advance", "farm"].includes(s.mode) ||
+    typeof s.fallback !== "boolean" ||
+    !s.progress ||
+    !Number.isInteger(s.progress.floor) ||
+    s.progress.floor < 1 ||
+    s.progress.floor > 30 ||
+    !Number.isInteger(s.progress.battle) ||
+    s.progress.battle < 1 ||
+    s.progress.battle > 5 ||
+    s.floor > s.progress.floor ||
+    (s.mode === "advance" &&
+      (s.floor !== s.progress.floor || s.battle !== s.progress.battle))
+  )
+    throw Error("探索進度無效");
+  for (const i of all) {
+    if (i.locked !== undefined && typeof i.locked !== "boolean")
+      throw Error("鎖定狀態無效");
+    if (
+      i.rolls !== undefined &&
+      (!Array.isArray(i.rolls) ||
+        i.rolls.length > 5 ||
+        new Set(i.rolls.map((r) => r.key)).size !== i.rolls.length ||
+        !i.rolls.every(
+          (r) =>
+            Object.keys(emptyStats()).includes(r.key) &&
+            Number.isFinite(r.value) &&
+            r.value > 0 &&
+            r.value <= i.stats[r.key],
+        ))
+    )
+      throw Error("詞綴無效");
+  }
   return s;
 }
 // Legacy API for callers that intentionally need a new-game fallback; startup uses strict parsing.
@@ -249,10 +369,14 @@ export function load(raw: string | null): State {
   }
 }
 export function receiveItem(s: State, item: Item): boolean {
+  if (item.locked) {
+    s.bag.push(item);
+    return true;
+  }
   if ((item.quality < 2 && item.quality < s.autoSell) || s.bag.length >= 120) {
     // Never automatically sell epic or legendary drops, even at capacity.
     if (item.quality >= 3) {
-      const at = s.bag.findIndex((i) => i.quality < 3);
+      const at = s.bag.findIndex((i) => i.quality < 3 && !i.locked);
       if (at >= 0) {
         const [old] = s.bag.splice(at, 1);
         s.gold += 10 * (old.quality + 1);
