@@ -63,6 +63,6 @@ CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 
 本版本是獨立內容 PR，需人工審核，不包含自動合併或 Pages 流程修改。
 
-## 跨裝置雲端存檔（待 Firebase 設定與線上驗收）
+## 跨裝置雲端存檔（公開設定已套用，待線上驗收）
 
 新增 Google 登入、Firestore revision transaction 同步與衝突選擇，原本 localStorage 遊戲及 JSON 匯入匯出保留。設定、文件合約、測試及限制請見 [雲端存檔說明](docs/cloud-save.md)。未設定 Firebase 時仍可離線遊玩；本次不更改 GitHub Pages 部署流程，也不引入自動合併。

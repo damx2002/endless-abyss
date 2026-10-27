@@ -1,1 +1,6 @@
-{ "apiKey": "", "authDomain": "", "projectId": "", "appId": "" }
+{
+  "apiKey": "AIzaSyC0lwWHeqRmBLrafcHh7tnltHQGm8LH83Y",
+  "authDomain": "endless-abyss-game.firebaseapp.com",
+  "projectId": "endless-abyss-game",
+  "appId": "1:536637921692:web:ead8b21a22998687b31059"
+}

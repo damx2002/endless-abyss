@@ -4,7 +4,7 @@
 
 ## 提供公開 Web App 設定
 
-尚未收到實際專案設定，`src/firebase-config.json` 預設空白。缺設定時不初始化 Firebase，原本遊戲與 JSON 備份照常可用。
+已將使用者提供的 `endless-abyss-game` 公開 Web App 設定填入 `src/firebase-config.json`。未加入 Analytics、Storage 或 Messaging SDK；這次登入與存檔只需要四個公開識別欄位。缺設定時不初始化 Firebase，原本遊戲與 JSON 備份照常可用。
 
 兩種方式擇一：
 
@@ -75,6 +75,12 @@ Auth Emulator 能啟動，但真實 SDK popup 仍需 `apis.google.com/js/api.js`
 
 本機 emulator 模式僅限 Vite DEV + localhost/127.0.0.1 + `VITE_FIREBASE_EMULATORS=true`；正式 build 不會連接 emulator，測試帳號也不應用在真實專案。
 
+## 已套用公開設定後的連線檢查
+
+已使用公開設定對 Authentication public project config、Firestore 匿名唯讀探測文件 `users/cloud-save-readonly-probe/saves/main`、Google popup helper 與 Firebase auth helper 執行唯讀連線檢查。四者均被本環境代理以 CONNECT 403 阻擋，沒有成功送出 Firebase API 請求，不能據此判斷金鑰、授權網域、資料庫或規則的正確性。沒有建立、更新或刪除任何線上存檔。
+
+套用設定後重新執行 npm test（32 項）、npm run build、手機／桌機遊戲測試與模擬 Firebase 的 Android Chrome 雲端介面測試。通過範圍僅限本機／模擬測試，實際 Google 登入與線上 Firestore 驗證仍待完成。
+
 ## 上線前待驗收
 
-提供公開 Firebase 設定與已發布規則；確認預設資料庫和規則文件合約相符。再使用兩台實際裝置的同一 Google 帳號測試首次選擇、revision 衝突、登入／登出、離線後恢復，另用不同 uid 驗證不能讀寫對方文件。Android Chrome 實機測 popup 與被擋情況。未完成前 PR 應保留人工審核，不視為雲端服務已可正式使用。
+公開設定已提供；仍需取得已發布規則；確認預設資料庫和規則文件合約相符。再使用兩台實際裝置的同一 Google 帳號測試首次選擇、revision 衝突、登入／登出、離線後恢復，另用不同 uid 驗證不能讀寫對方文件。Android Chrome 實機測 popup 與被擋情況。未完成前 PR 應保留人工審核，不視為雲端服務已可正式使用。
