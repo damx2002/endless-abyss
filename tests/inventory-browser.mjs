@@ -3,72 +3,57 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {openTab,blockProduction} from './navigation.mjs';
-const output='.local/v053-validation';await fs.mkdir(output,{recursive:true});
+import {openTab,blockProduction,openInventorySettings} from './navigation.mjs';
+import {fixture,item,slots} from './inventory-fixture.mjs';
+const output='.local/v054-validation';await fs.mkdir(output,{recursive:true});
 const base=process.env.INVENTORY_TEST_URL||'http://127.0.0.1:4193/endless-abyss/';
 const server=process.env.INVENTORY_TEST_URL?null:spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','4193','--strictPort'],{stdio:'ignore'});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
-const slots=['武器','頭盔','盔甲','手套','鞋子','戒指'];
-const item=(id,q=0,slot='武器',extra={})=>({id,name:['旅人長劍','遺跡護甲','星輝秘裝','月詠魔裝','天穹聖裝'][q],slot,quality:q,level:30,cycle:13,affixes:[],locked:false,stats:{hp:20,atk:10,def:2,crit:0,critDmg:0},...extra});
-const fixture={version:3,autoSell:0,mode:'farm',progress:{floor:30,battle:5},fallback:false,level:170,xp:12,gold:98765,floor:2,battle:1,clears:12,kills:1948,bag:[],gear:{},savedAt:0};
-for(const slot of slots)fixture.gear[slot]=item('gear-'+slot,3,slot,{locked:true,stats:{hp:200,atk:55,def:55,crit:.025,critDmg:.08}});
-fixture.bag=[...Array.from({length:24},(_,i)=>item('weak-'+i,i%3,slots[i%6])),...Array.from({length:4},(_,i)=>item('epic-'+i,3)),...Array.from({length:4},(_,i)=>item('legend-'+i,4)),...Array.from({length:4},(_,i)=>item('locked-'+i,0,'武器',{locked:true})),...Array.from({length:4},(_,i)=>item('potential-'+i,2,'武器',{stats:{hp:20,atk:5,def:0,crit:.04,critDmg:0}}))];
-const report={date:new Date().toISOString(),productionWrites:0,sizes:[]};
-async function create(viewport,seed,video=false){
- const c=await browser.newContext({viewport,...(video?{recordVideo:{dir:output+'/video',size:viewport}}:{})});await blockProduction(c);
- await c.addInitScript(s=>{if(sessionStorage.getItem('inventory-seeded'))return;sessionStorage.setItem('inventory-seeded','1');localStorage.setItem('endless-abyss-v1',JSON.stringify({...s,savedAt:Date.now()}));localStorage.setItem('endless-abyss-v1-before-cloud','original-backup');},seed);
- const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base);await p.locator('#stage[data-ready=true]').waitFor();return {c,p,errors};
-}
+const report={date:new Date().toISOString(),productionWrites:0,sizes:[],videos:[]};
 const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')));
+async function create(viewport,seed,{record=false,pause=true}={}){
+ const c=await browser.newContext({viewport,isMobile:viewport.width<760,hasTouch:viewport.width<760,...(record?{recordVideo:{dir:output+'/video',size:viewport}}:{})});await blockProduction(c);
+ await c.addInitScript(s=>{if(sessionStorage.getItem('inventory-seeded'))return;sessionStorage.setItem('inventory-seeded','1');localStorage.setItem('endless-abyss-v1',JSON.stringify({...s,savedAt:Date.now()}));localStorage.setItem('endless-abyss-v1-before-cloud','original-backup');},seed);
+ const p=await c.newPage(),errors=[],dialogs=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>{dialogs.push(d.message());void d.dismiss();});await p.goto(base);await p.locator('#stage[data-ready=true]').waitFor();if(pause)await p.locator('#pause').click();await openTab(p,'inventory');return {c,p,errors,dialogs};
+}
+const content=s=>s.bag.map(i=>i.id).sort();
 try{
  let ready=false;for(let i=0;i<100;i++){try{if((await fetch(base)).ok){ready=true;break;}}catch{}await delay(100);}assert.ok(ready);
  for(const [name,viewport] of [['phone390',{width:390,height:844}],['phone360',{width:360,height:800}],['desktop',{width:1440,height:1000}]]){
-  const {c,p,errors}=await create(viewport,fixture,name==='phone390');await openTab(p,'inventory');
-  assert.equal(await p.locator('#auto-sell').inputValue(),'0');await p.locator('#batch-mode').click();
-  await p.locator('#select-visible').click();assert.equal(await p.locator('#items .q3[aria-pressed=true],#items .q4[aria-pressed=true]').count(),0);
-  assert.equal(await p.locator('#items [disabled][aria-pressed=true]').count(),0);await p.locator('#clear-selection').click();
-  for(const quality of ['3','4']){await p.locator('#quality').selectOption(quality);await p.locator('#select-visible').click();assert.equal(await p.locator('#items [aria-pressed=true]').count(),0);}
-  await p.locator('#quality').selectOption('-1');
-  for(const id of ['epic-0','legend-0','weak-0'])await p.locator(`[data-item="${id}"]`).click();
-  await p.locator('#sell-selected').click();assert.equal(await p.locator('.high-quality-warning[role=alert]').isVisible(),true);
-  assert.ok((await p.locator('.high-quality-warning').textContent()).includes('史詩 1 件、傳說 1 件'));
-  p.once('dialog',d=>{assert.ok(d.message().includes('再次確認'));return d.dismiss();});await p.locator('#confirm-sale').click();
-  assert.equal(await p.locator('#modal').evaluate(d=>d.open),true);
-  for(const id of ['epic-0','legend-0','weak-0'])assert.ok((await saved(p)).bag.some(i=>i.id===id),'rejecting extra confirmation preserves the complete list');
-  await p.screenshot({path:`${output}/${name}-high-quality-warning.png`});
-  p.once('dialog',d=>d.accept());await p.locator('#confirm-sale').click();
-  for(const id of ['epic-0','legend-0','weak-0'])assert.ok(!(await saved(p)).bag.some(i=>i.id===id));
-  await p.locator('#undo-sale').click();for(const id of ['epic-0','legend-0','weak-0'])assert.ok((await saved(p)).bag.some(i=>i.id===id));
-  await p.locator('#quality').selectOption('0');await p.locator('#select-visible').click();
-  const ids=await p.locator('#items [aria-pressed=true]').evaluateAll(els=>els.map(e=>e.dataset.item));assert.ok(ids.length>=8);assert.ok(ids.every(id=>!id.startsWith('locked-')));
-  const before=await saved(p);await p.waitForFunction(k=>JSON.parse(localStorage.getItem('endless-abyss-v1')).kills>=k+2,before.kills,{timeout:15000});
-  for(const id of ids)assert.equal(await p.locator(`[data-item="${id}"]`).getAttribute('aria-pressed'),'true');
-  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:`${output}/${name}-batch.png`});
-  await p.locator('#sell-selected').click();assert.ok(await p.locator('#modal-body').textContent());
-  const preview=await saved(p);assert.ok(ids.every(id=>preview.bag.some(i=>i.id===id)),'preview never removes selection');
-  await p.locator('#confirm-sale').click();let sold=await saved(p);assert.ok(ids.every(id=>!sold.bag.some(i=>i.id===id)));
-  const earnedIds=sold.bag.filter(i=>!fixture.bag.some(j=>j.id===i.id)).map(i=>i.id);const kills=sold.kills;
-  await p.locator('#undo-sale').click();const restored=await saved(p);assert.ok(ids.every(id=>restored.bag.some(i=>i.id===id)));assert.ok(earnedIds.every(id=>restored.bag.some(i=>i.id===id)));assert.ok(restored.kills>=kills);
-  await p.locator('#batch-mode').click();await p.locator('#quality').selectOption('-1');await p.locator('#smart-clean').click();
-  assert.ok((await p.locator('#modal-body').textContent()).includes('史詩／傳說'));
-  assert.equal(await p.locator('.sale-preview-list .q3,.sale-preview-list .q4').count(),0);
-  await p.screenshot({path:`${output}/${name}-smart-preview.png`});await p.locator('#cancel-sale').click();
-  for(const id of fixture.bag.filter(i=>i.locked||i.quality>=3||i.id.startsWith('potential-')).map(i=>i.id))assert.ok((await saved(p)).bag.some(i=>i.id===id));
-  await p.locator('#smart-clean').click();await p.locator('#confirm-sale').click();
-  const cleaned=await saved(p);assert.ok(fixture.bag.filter(i=>i.id.startsWith('weak-')).every(i=>!cleaned.bag.some(j=>i.id===j.id)));
-  await p.locator('[data-item="potential-0"]').click();assert.equal(await p.locator('.comparison-row').count(),5);assert.ok(await p.locator('.comparison-row .positive').count()>0);assert.ok((await p.locator('.comparison').textContent()).includes('+1.5%'),'fractional percentage comparison is readable');await p.locator('#close-modal').click();
-  await p.locator('#auto-sell').selectOption('smart');await p.reload();await p.locator('#stage[data-ready=true]').waitFor({state:'attached'});assert.equal(await p.locator('#auto-sell').inputValue(),'smart');
-  const end=await saved(p);assert.equal(end.lootPolicy,'smart');assert.deepEqual(end.gear,fixture.gear);assert.equal(end.clears,12);assert.deepEqual(end.progress,fixture.progress);assert.equal(end.version,3);
-  assert.equal(await p.evaluate(()=>localStorage.getItem('endless-abyss-v1-before-cloud')),'original-backup');
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(viewport.width<760)assert.equal(await p.locator('#items').evaluate(el=>getComputedStyle(el).overflowY),'visible');
-  await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:`${output}/${name}-inventory.png`});assert.deepEqual(errors,[]);
-  report.sizes.push({name,viewport,selected:ids.length,killsDuringSelection:sold.kills-before.kills,bulkSkipsHighQuality:true,explicitHighQualityConfirmation:'reject retains whole list; accept sells manual selection; undo restores',previewReadOnly:true,undoKeptNewDrops:true,protectedKept:true,noOverflow:true});await c.close();
+  const {c,p,errors,dialogs}=await create(viewport,fixture,{record:name==='phone390'});
+  assert.equal((await saved(p)).bag.length,106);assert.ok((await p.locator('#quick-clean').textContent()).includes('67'));assert.equal(await p.locator('#items .item').count(),20);
+  const actions=[];const tap=async id=>{await p.locator(id).click();actions.push(id);};
+  await p.screenshot({path:`${output}/${name}-before.png`});
+  await tap('#quick-clean');let state=await saved(p);assert.equal(actions.length,1);assert.equal(state.bag.length,39);assert.equal(state.gold,fixture.gold+1980);assert.equal(await p.locator('#modal').evaluate(d=>d.open),false);assert.deepEqual(dialogs,[]);assert.equal(await p.locator('#undo-sale').isVisible(),true);
+  await p.waitForTimeout(700);await p.screenshot({path:`${output}/${name}-quick-result.png`});await p.locator('#undo-sale').click();assert.deepEqual(content(await saved(p)),content(fixture));assert.equal((await saved(p)).gold,fixture.gold);
+  actions.length=0;await tap('#batch-mode');await tap('#select-visible');assert.ok((await p.locator('#selection-summary').textContent()).includes('67'));assert.equal(await p.locator('#items .q3[aria-pressed=true],#items .q4[aria-pressed=true]').count(),0);
+  await p.screenshot({path:`${output}/${name}-batch.png`});await tap('#sell-selected');assert.equal(actions.length,3);assert.equal((await saved(p)).bag.length,39);assert.equal(await p.locator('#modal').evaluate(d=>d.open),false);await p.waitForTimeout(500);await p.locator('#undo-sale').click();await p.locator('#batch-mode').click();
+  await p.locator('#quality').selectOption('2');assert.equal(await p.locator('#items .item').count(),20);await p.locator('[data-sell="junk-66"]').click();assert.equal((await saved(p)).bag.some(i=>i.id==='junk-66'),false);assert.equal(await p.locator('#modal').evaluate(d=>d.open),false);await p.locator('#undo-sale').click();
+  await p.locator('[data-sell="junk-66"]').dblclick({delay:40});assert.equal((await saved(p)).bag.length,105,'double tap must not sell the next moving row');await p.locator('#undo-sale').click();
+  await p.locator('[data-item="junk-66"]').click();assert.equal(await p.locator('.comparison-row').count(),5);await p.locator('#sell-item').click();assert.equal((await saved(p)).bag.some(i=>i.id==='junk-66'),false);await p.locator('#undo-sale').click();
+  await p.locator('#quality').selectOption('3');await p.locator('[data-sell="high-28"]').click();assert.equal(await p.locator('.high-quality-warning[role=alert]').isVisible(),true);assert.equal(await p.locator('.sale-preview-list:visible').count(),0);await p.locator('#cancel-sale').click();assert.ok((await saved(p)).bag.some(i=>i.id==='high-28'));
+  await p.locator('[data-sell="high-28"]').click();await p.screenshot({path:`${output}/${name}-high-confirm.png`});await p.locator('#confirm-sale').click();assert.ok(!(await saved(p)).bag.some(i=>i.id==='high-28'));await p.locator('#undo-sale').click();
+  await p.locator('#quality').selectOption('-1');await p.locator('#batch-mode').click();await p.locator('#select-visible').click();await p.locator('#view-selection').click();assert.equal(await p.locator('.sale-preview-list p').count(),67);await p.locator('#cancel-sale').click();assert.equal((await saved(p)).bag.length,106);await p.locator('#clear-selection').click();
+  await p.locator('#quality').selectOption('3');await p.locator('#select-visible').click();assert.ok((await p.locator('#selection-summary').textContent()).includes('0 件'));await p.locator('#quality').selectOption('-1');
+  await p.locator('#item-group').selectOption('cleanable');await p.locator('#item-slot').selectOption('武器');assert.equal(await p.locator('#items .item').count(),12);assert.ok((await p.locator('#items').textContent()).includes('武器'));
+  await p.locator('#item-slot').selectOption('');await p.locator('#item-group').selectOption('all');assert.equal(await p.locator('#items .item').count(),20);await p.locator('#load-more').click();assert.equal(await p.locator('#items .item').count(),40);
+  while(await p.locator('#load-more').isVisible())await p.locator('#load-more').click();await p.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await p.waitForTimeout(100);
+  const last=await p.locator('#items').evaluate(el=>el.lastElementChild.getBoundingClientRect().bottom),dock=await p.locator('.inventory-dock').evaluate(el=>el.getBoundingClientRect().top);assert.ok(last<dock-4,'last loaded item clears fixed operation bar');
+  const dockBounds=await p.locator('.inventory-dock').boundingBox(),nav=await p.locator('.rpg-nav').boundingBox();assert.ok(dockBounds.y+dockBounds.height<=nav.y,'operation bar above all five nav buttons');
+  await openInventorySettings(p);await p.locator('#auto-sell').selectOption('smart');await p.reload();await p.locator('#stage[data-ready=true]').waitFor({state:'attached'});await openInventorySettings(p);assert.equal(await p.locator('#auto-sell').inputValue(),'smart');assert.equal(await p.locator('#items .item').count(),20);
+  state=await saved(p);assert.deepEqual(content(state),content(fixture));assert.deepEqual(state.gear,fixture.gear);assert.equal(state.clears,12);assert.deepEqual(state.progress,fixture.progress);assert.equal(state.version,3);assert.equal(state.cleanup,undefined);assert.equal(await p.evaluate(()=>localStorage.getItem('endless-abyss-v1-before-cloud')),'original-backup');assert.deepEqual(dialogs,[]);assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  report.sizes.push({name,viewport,initialItems:106,sold:67,gold:1980,quickCleanupTaps:1,batchCleanupTaps:3,lowSingleSaleTaps:1,nativeSaleDialogs:0,initialRendered:20,lastRowClear:true,highConfirm:'custom; cancel preserves, confirm sells, undo restores'});
+  const video=p.video();await c.close();if(video)report.videos.push({name,path:await video.path()});
  }
- const full=structuredClone(fixture);full.bag=Array.from({length:120},(_,i)=>item('full-'+i,4,'武器',{locked:true}));full.stash=Array.from({length:40},(_,i)=>item('box-'+i,3,'武器',{locked:true}));full.pendingLoot=item('pending-id',4,'武器',{locked:true});
- const {c,p,errors}=await create({width:390,height:844},full);await p.waitForTimeout(1800);assert.equal((await saved(p)).kills,full.kills);assert.equal(await p.locator('#loot-alert').isVisible(),true);
- await openTab(p,'inventory');assert.ok((await p.locator('#storage-warning').textContent()).includes('安全待領'));await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:`${output}/phone-full.png`});
- await p.locator('#inspect-pending').click();assert.equal(await p.locator('#sell-item').isDisabled(),true);await p.locator('#equip').click();const equipped=await saved(p);assert.equal(equipped.gear.武器.id,'pending-id');assert.equal(equipped.pendingLoot.id,full.gear.武器.id);assert.equal(equipped.bag.length,120);assert.equal(equipped.stash.length,40);
- const ids=new Set([...equipped.bag,...equipped.stash,equipped.pendingLoot,...Object.values(equipped.gear)].map(i=>i.id));assert.ok([...full.bag,...full.stash,full.pendingLoot,...Object.values(full.gear)].every(i=>ids.has(i.id)));assert.deepEqual(errors,[]);await c.close();
- report.fullCapacity='120 bag + 40 stash + 1 pending retained, combat paused, locked pending cannot sell, equip swap retains prior';
+ // A live battle adds loot while IDs are selected; the new item must never join the batch.
+ const active=structuredClone(fixture);active.floor=2;active.battle=1;const live=await create({width:390,height:844},active,{pause:false});
+ await live.p.locator('#batch-mode').click();await live.p.locator('#select-visible').click();const start=await saved(live.p);
+ await live.p.waitForFunction(ids=>JSON.parse(localStorage.getItem('endless-abyss-v1')).bag.some(i=>!ids.includes(i.id)),fixture.bag.map(i=>i.id),{timeout:60000});const earned=await saved(live.p),newIds=earned.bag.filter(i=>!fixture.bag.some(j=>j.id===i.id)).map(i=>i.id);assert.ok(earned.kills>start.kills);assert.ok((await live.p.locator('#selection-summary').textContent()).includes('67 件'));
+ await live.p.locator('#sell-selected').click();const sold=await saved(live.p);assert.ok(newIds.every(id=>sold.bag.some(i=>i.id===id)));await live.p.locator('#undo-sale').click();const undone=await saved(live.p);assert.ok(undone.kills>=sold.kills);assert.ok(newIds.every(id=>undone.bag.some(i=>i.id===id)));assert.ok(fixture.bag.every(i=>undone.bag.some(j=>i.id===j.id)));assert.deepEqual(live.errors,[]);await live.c.close();report.background='selected IDs stable; new battle loot excluded; undo retains new progress and drops';
+ // Explicit rule opt-ins are saved separately from automatic new-drop handling.
+ const advanced=structuredClone(fixture);advanced.bag.push(item('side',2,'武器',{stats:{hp:0,atk:1,def:0,crit:.03,critDmg:0}}));
+ const a=await create({width:390,height:844},advanced);await openInventorySettings(a.p);await a.p.locator('#cleanup-mode').selectOption('low');assert.equal((await saved(a.p)).cleanup,undefined);await a.p.locator('#cancel-sale').click();assert.equal(await a.p.locator('#cleanup-mode').inputValue(),'safe');await a.p.locator('#cleanup-mode').selectOption('low');await a.p.locator('#confirm-sale').click();assert.equal((await saved(a.p)).cleanup.mode,'low');assert.ok((await a.p.locator('#quick-clean').textContent()).includes('68'));assert.equal((await saved(a.p)).autoSell,0);
+ await a.p.locator('#cleanup-mode').selectOption('safe');await a.p.locator('#cleanup-high').click();await a.p.locator('#cancel-sale').click();assert.equal((await saved(a.p)).cleanup.highQuality,false);await a.p.locator('#cleanup-high').click();await a.p.locator('#confirm-sale').click();assert.ok((await a.p.locator('#quick-clean').textContent()).includes('91'));await a.p.locator('#quick-clean').click();const kept=await saved(a.p);assert.equal(kept.bag.filter(i=>i.quality>=3).length,6);assert.equal(kept.bag.filter(i=>i.locked).length,9);assert.ok(kept.bag.some(i=>i.id==='side'));assert.deepEqual(a.dialogs,[]);await a.p.reload();await a.p.locator('#stage[data-ready=true]').waitFor({state:'attached'});assert.deepEqual((await saved(a.p)).cleanup,{mode:'safe',highQuality:true});await a.c.close();report.advanced='cancel/accept explicit authorization; lower rarity opt-in retains auto-sale setting; high-quality cleanup retains six per-slot candidates and locks';
+ const full=structuredClone(fixture);full.bag=Array.from({length:120},(_,i)=>item('full-'+i,4,'武器',{locked:true}));full.stash=Array.from({length:40},(_,i)=>item('box-'+i,3,'武器',{locked:true}));full.pendingLoot=item('pending',4,'武器',{locked:true});const f=await create({width:390,height:844},full,{pause:false});await f.p.waitForTimeout(1200);assert.equal((await saved(f.p)).kills,full.kills);assert.ok((await f.p.locator('#storage-warning').textContent()).includes('安全待領'));await f.p.locator('#inspect-pending').click();assert.equal(await f.p.locator('#sell-item').isDisabled(),true);await f.p.locator('#equip').click();const after=await saved(f.p);assert.equal(after.gear.武器.id,'pending');assert.equal(after.pendingLoot.id,full.gear.武器.id);assert.equal(after.bag.length,120);assert.equal(after.stash.length,40);await f.c.close();report.capacity='120+40+1 retained; locked pending protected; equip preserves previous gear';
  await fs.writeFile(output+'/results.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 }finally{await browser.close();server?.kill();}

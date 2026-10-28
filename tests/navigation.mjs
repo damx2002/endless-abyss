@@ -9,3 +9,7 @@ export async function blockProduction(context) {
     return ['127.0.0.1', 'localhost', '[::1]'].includes(host) ? route.continue() : route.abort();
   });
 }
+export async function openInventorySettings(page) {
+  if (!(await page.locator('#inventory-settings').evaluate(el=>el.open)))
+    await page.locator('#inventory-settings summary').click();
+}

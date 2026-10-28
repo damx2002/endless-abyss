@@ -4,13 +4,17 @@ export const statKeys: (keyof Stats)[] = ['hp', 'atk', 'def', 'crit', 'critDmg']
 export const saleValue = (item: Item) => 10 * (item.quality + 1);
 export const stash = (s: State) => s.stash ?? [];
 export const allStored = (s: State) => [...s.bag, ...stash(s), ...(s.pendingLoot ? [s.pendingLoot] : [])];
+export function specialUse(item: Item) {
+  const known = ['id','slot','quality','name','stats','affixes','level','locked','rolls','cycle'];
+  return Object.keys(item).some(k => !known.includes(k)) || Object.keys(item.stats).some(k => !statKeys.includes(k as keyof Stats));
+}
+export const canManuallySell = (item: Item) => !item.locked && !specialUse(item);
 export function protection(item: Item): string | undefined {
   if (item.locked) return '已鎖定';
   if (item.quality >= 3) return '史詩／傳說';
   // Extension boundary: future special skills, sets or crafting tags must stay safe
   // until their comparison logic is explicitly implemented. Unknown metadata is retained.
-  const known = ['id','slot','quality','name','stats','affixes','level','locked','rolls','cycle'];
-  if (Object.keys(item).some(k => !known.includes(k)) || Object.keys(item.stats).some(k => !statKeys.includes(k as keyof Stats))) return '特殊用途';
+  if (specialUse(item)) return '特殊用途';
 }
 export function dominated(item: Item, equipped: Item | undefined) {
   return !!equipped && item.slot === equipped.slot &&
@@ -87,13 +91,13 @@ export function cleanPreview(s: State, items = [...s.bag, ...stash(s)]): CleanPl
   }
   return plan;
 }
-export interface SaleReceipt { owner: State; items: { item: Item; source: 'bag' | 'stash'; index: number }[]; gold: number; expiresAt: number; used: boolean }
+export interface SaleReceipt { owner: State; items: { item: Item; source: 'bag' | 'stash' | 'pending'; index: number }[]; gold: number; expiresAt: number; used: boolean }
 export function sellMany(s: State, ids: string[], now = Date.now()): SaleReceipt {
   if (!ids.length || new Set(ids).size !== ids.length) throw Error('請選取裝備');
   const items = ids.map(id => {
-    const source = s.bag.some(i => i.id === id) ? 'bag' as const : 'stash' as const;
-    const list = source === 'bag' ? s.bag : stash(s), index = list.findIndex(i => i.id === id), item = list[index];
-    if (!item || item.locked || Object.values(s.gear).some(i => i?.id === id)) throw Error('選取內容已變更或包含鎖定裝備，請重新確認');
+    const source = s.bag.some(i => i.id === id) ? 'bag' as const : s.pendingLoot?.id === id ? 'pending' as const : 'stash' as const;
+    const list = source === 'bag' ? s.bag : source === 'pending' ? [s.pendingLoot!] : stash(s), index = list.findIndex(i => i.id === id), item = list[index];
+    if (!item || !canManuallySell(item) || Object.values(s.gear).some(i => i?.id === id)) throw Error('選取內容已變更或包含鎖定／特殊用途裝備，請重新確認');
     return { item, source, index };
   });
   const gold = items.reduce((n, r) => n + saleValue(r.item), 0);
@@ -101,6 +105,7 @@ export function sellMany(s: State, ids: string[], now = Date.now()): SaleReceipt
   const selected = new Set(ids);
   s.bag = s.bag.filter(i => !selected.has(i.id));
   if (s.stash) s.stash = s.stash.filter(i => !selected.has(i.id));
+  if (s.pendingLoot && selected.has(s.pendingLoot.id)) delete s.pendingLoot;
   s.gold += gold;
   return { owner: s, items, gold, expiresAt: now + LOOT.undoMs, used: false };
 }
@@ -109,15 +114,18 @@ export function undoSale(s: State, receipt: SaleReceipt, conflict = false, now =
   if (receipt.used || now > receipt.expiresAt) throw Error('撤銷已使用或超過 30 秒');
   if (s.gold < receipt.gold) throw Error('金幣不足，無法安全撤銷');
   const bag = receipt.items.filter(r => r.source === 'bag'), box = receipt.items.filter(r => r.source === 'stash');
+  const pending = receipt.items.find(r => r.source === 'pending');
+  if (pending && s.pendingLoot) throw Error('已有新的待領裝備，無法安全撤銷');
   if (s.bag.length + bag.length > LOOT.bagCapacity || stash(s).length + box.length > LOOT.stashCapacity) throw Error('容量不足，請先整理空間；未撤銷');
   const ids = new Set([...allStored(s), ...Object.values(s.gear)].map(i => i!.id));
   if (receipt.items.some(r => ids.has(r.item.id))) throw Error('裝備 ID 已存在，未撤銷');
   // Check projected JSON size before mutating any live arrays or balances.
-  const projected = {...s, bag:[...s.bag,...bag.map(r=>r.item)], stash:[...stash(s),...box.map(r=>r.item)]};
+  const projected = {...s, bag:[...s.bag,...bag.map(r=>r.item)], stash:[...stash(s),...box.map(r=>r.item)], ...(pending ? {pendingLoot:pending.item} : {})};
   if (storageBytes(projected) > LOOT.localMaxBytes - LOOT.localReserveBytes) throw Error('存檔容量不足，未撤銷');
   for (const rows of [bag, box]) for (const r of rows.sort((a,b)=>a.index-b.index)) {
     const list = r.source === 'bag' ? s.bag : (s.stash ??= []);
     list.splice(Math.min(r.index, list.length), 0, r.item);
   }
+  if (pending) s.pendingLoot = pending.item;
   s.gold -= receipt.gold; receipt.used = true;
 }

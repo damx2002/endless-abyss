@@ -294,10 +294,10 @@ try {
   seeded.bag=[gear('cloud-sale-a'),gear('cloud-sale-b')];seeded.stash=[{...gear('cloud-stash'),quality:4,locked:true}];seeded.lootPolicy='smart';seeded.savedAt=Date.now();
   await lp.locator('#save-file').setInputFiles({name:'inventory.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(seeded))});
   await lp.getByText('匯入成功。',{exact:false}).waitFor();await lp.locator('#cloud-login').click();await status(lp,'請選擇');await lp.locator('#keep-local').click();await status(lp,'同步完成');
-  await lp.clock.fastForward(16000);await openTab(lp,'inventory');await lp.locator('#batch-mode').click();await lp.locator('[data-item="cloud-sale-a"]').click();await lp.locator('#sell-selected').click();await lp.locator('#confirm-sale').click();
+  await lp.clock.fastForward(16000);await openTab(lp,'inventory');await lp.locator('#batch-mode').click();await lp.locator('[data-item="cloud-sale-a"]').click();await lp.locator('#sell-selected').click();
   await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'同步完成');assert.ok(!JSON.parse(remote.payload).bag.some(i=>i.id==='cloud-sale-a'));assert.equal(JSON.parse(remote.payload).stash[0].id,'cloud-stash');
   await openTab(lp,'inventory');await lp.locator('#undo-sale').click();await lp.clock.fastForward(16000);await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'同步完成');assert.ok(JSON.parse(remote.payload).bag.some(i=>i.id==='cloud-sale-a'));
-  await openTab(lp,'inventory');await lp.locator('[data-item="cloud-sale-b"]').click();await lp.locator('#sell-selected').click();await lp.locator('#confirm-sale').click();
+  await openTab(lp,'inventory');await lp.locator('[data-item="cloud-sale-b"]').click();await lp.locator('#sell-selected').click();
   remote={...remote,revision:remote.revision+1,payload:JSON.stringify({...JSON.parse(remote.payload),gold:123987})};
   await lp.clock.fastForward(16000);await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'版本衝突');await openTab(lp,'inventory');
   const beforeUndo=await lp.evaluate(()=>localStorage.getItem('endless-abyss-v1'));await lp.locator('#undo-sale').click();assert.ok((await lp.locator('#inventory-message').textContent()).includes('雲端待選擇'));

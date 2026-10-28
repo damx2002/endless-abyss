@@ -3,7 +3,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {openTab,blockProduction} from './navigation.mjs';
+import {openTab,blockProduction,openInventorySettings} from './navigation.mjs';
 const output='.local/v051-validation';await fs.mkdir(output,{recursive:true});
 const base=process.env.TABS_TEST_URL || 'http://127.0.0.1:4189/endless-abyss/';
 const server=process.env.TABS_TEST_URL?null:spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','4189','--strictPort'],{stdio:'ignore'});
@@ -67,15 +67,17 @@ try{
   const modalBox=await page.locator('#modal').boundingBox();assert.ok(modalBox.y>=0&&modalBox.y+modalBox.height<=viewport.height+1);
   await page.screenshot({path:`${output}/${name}-comparison.png`});
   await page.locator('#close-modal').click();
-  page.once('dialog',d=>d.dismiss());await page.locator('#sell').click();
-  assert.equal(await page.locator('[data-item="sell-confirm"]').count(),1,'cancel keeps sellable item');
-  page.once('dialog',d=>d.accept());await page.locator('#sell').click();
+  await openInventorySettings(page);await page.locator('#sell').click();
+  assert.equal(await page.locator('[data-item="sell-confirm"]').count(),0,'quick common sale has no confirmation');
+  await page.locator('#undo-sale').click();
+  assert.equal(await page.locator('[data-item="sell-confirm"]').count(),1,'undo restores this sale');
+  await page.locator('#sell').click();
   assert.equal(await page.locator('[data-item="sell-confirm"]').count(),0);
   assert.equal(await page.locator('[data-item="retained-bag-0"]').count(),1,'locked common survives bulk sale');
   if(mobile){
    await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
    const bottom=await page.locator('#items').evaluate(el=>el.lastElementChild.getBoundingClientRect().bottom);
-   const navTop=await page.locator('.rpg-nav').evaluate(el=>el.getBoundingClientRect().top);
+   const navTop=await page.locator('.inventory-dock').evaluate(el=>el.getBoundingClientRect().top);
    assert.ok(bottom<=navTop-4,'last item clears bottom navigation');
   }
   await openTab(page,'character');
