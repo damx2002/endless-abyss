@@ -1,3 +1,5 @@
+import {enemyProfile} from "./combat-balance";
+import {simulateCombat} from "./combat";
 import { BALANCE as B } from "./balance";
 export const slots = ["武器", "頭盔", "盔甲", "手套", "鞋子", "戒指"] as const;
 export type Slot = (typeof slots)[number];
@@ -135,21 +137,10 @@ export function loot(floor: number, rng = Math.random): Item {
   };
 }
 export function monster(s: State) {
-  const boss = s.floor % 10 === 0 && s.battle === 5;
-  const scale = 1 + (s.floor - 1) * B.floorScale + s.clears * B.cycleScale;
-  return {
-    boss,
-    name: boss
-      ? ["骸骨君王", "深淵監視者", "永夜魔王"][s.floor / 10 - 1]
-      : ["洞窟史萊姆", "迷途骷髏", "深淵蝙蝠", "腐化守衛"][
-          (s.floor + s.battle) % 4
-        ],
-    hp: Math.round((boss ? 240 : 65) * scale),
-    atk: Math.round((boss ? 18 : 8) * scale),
-    def: Math.round(s.floor * 0.7),
-    xp: Math.round((boss ? B.bossXp : B.baseXp) * scale),
-    gold: Math.round((boss ? B.bossGold : B.baseGold) * scale),
-  };
+  const enemy=enemyProfile(s);
+  const scale=1+(s.floor-1)*B.floorScale+s.clears*B.cycleScale;
+  const reward=enemy.kind==="shield"||enemy.kind==="mage"?2:1;
+  return {...enemy,xp:Math.round((enemy.boss?B.bossXp:B.baseXp)*scale)*reward,gold:Math.round((enemy.boss?B.bossGold:B.baseGold)*scale)*reward};
 }
 export function win(s: State, rng = Math.random) {
   const m = monster(s);
@@ -210,14 +201,9 @@ export function offline(s: State, now = Date.now()) {
   return { seconds, fights, xp, gold: s.gold - initialGold, items };
 }
 export function capacity(s: State) {
-  const v = stats(s),
-    m = monster(s);
-  const hits = Math.ceil(m.hp / Math.max(1, v.atk - m.def));
-  const seconds = Math.max(B.heroInterval, hits * B.heroInterval);
-  const incoming =
-    Math.floor((seconds - 0.001) / B.enemyInterval) *
-    Math.max(1, m.atk - v.def);
-  return { safe: incoming < v.hp * 0.85, seconds: seconds + 1.5 };
+  // Conservative sustained farming: no crits or assumptions about ready cooldowns.
+  const hero=stats(s),fight=simulateCombat(hero,s.level,monster(s),{rng:()=>1,skills:false,maxMs:120000});
+  return {safe:fight.result==="victory"&&fight.incoming<=Math.round(hero.hp*B.healOnWin),seconds:fight.seconds+1.5};
 }
 export function setMode(s: State, mode: State["mode"], floor = s.floor) {
   if (
@@ -240,7 +226,7 @@ export function onDefeat(s: State) {
   const frontier = s.progress.floor;
   let floor = 1;
   for (let f = 1; f <= frontier; f++)
-    if (capacity({ ...s, floor: f, battle: f % 10 === 0 ? 5 : 1 }).safe)
+    if (capacity({ ...s, floor: f, battle: 1 }).safe)
       floor = f;
   setMode(s, "farm", floor);
 }

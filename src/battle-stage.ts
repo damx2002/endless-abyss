@@ -12,15 +12,15 @@ const POSES = {
 export class BattleStage extends Phaser.Scene {
   hero!: Phaser.GameObjects.Container;
   foe!: Phaser.GameObjects.Container;
-  private heroArt!: Phaser.GameObjects.Image;
-  private foeArt!: Phaser.GameObjects.Image;
+  protected heroArt!: Phaser.GameObjects.Image;
+  protected foeArt!: Phaser.GameObjects.Image;
   private sky!: Phaser.GameObjects.Image;
   private motes: Phaser.GameObjects.Arc[] = [];
   private aura!: Phaser.GameObjects.Ellipse;
   private heroPose = 0;
   private foePose = 0;
   private strikeCount = 0;
-  private boss = false;
+  protected boss = false;
   private fx = new Set<Phaser.GameObjects.GameObject>();
   private audioContext?: AudioContext;
   private bossTitle?: Phaser.GameObjects.Text;
@@ -113,7 +113,7 @@ export class BattleStage extends Phaser.Scene {
     const stage = document.querySelector<HTMLElement>("#stage");
     if (stage) stage.dataset.ready = "true";
   }
-  private setHeroPose(pose: keyof typeof POSES) {
+  protected setHeroPose(pose: keyof typeof POSES) {
     const info = POSES[pose];
     this.heroArt.setTexture("hero-" + pose).setOrigin(info.anchor, info.foot);
     this.baseHeroScale = 262 / (this.heroArt.height * info.body);
@@ -143,22 +143,23 @@ export class BattleStage extends Phaser.Scene {
       }
     }
   }
-  heroAttack(magic = false) {
+  heroAttack(magic = false, variation = 0) {
     const token = ++this.heroPose;
     this.strikeCount++;
-    const spell = magic || this.strikeCount % 4 === 0;
+    const spell = magic;
     const mobileStill = visuals.reducedMotion || visuals.lowPower;
     this.tweens.killTweensOf(this.hero);
     this.hero.setPosition(260, 470).setAlpha(1).setAngle(0);
     this.setHeroPose(spell && visuals.effects ? "magic" : "attack");
+    this.heroArt.setAngle(mobileStill ? 0 : [0,-7,6][variation % 3]);
     if (!mobileStill)
       this.tweens.add({ targets: this.hero, x: 302, duration: 105, hold: 65, yoyo: true, ease: "Cubic.Out" });
     if (visuals.effects) {
-      this.slash(spell);
+      this.slash(spell, variation);
       this.soundCue(spell ? "magic" : "sword");
     }
     this.time.delayedCall(mobileStill ? 180 : 470, () => {
-      if (token === this.heroPose) this.setHeroPose("idle");
+      if (token === this.heroPose) { this.setHeroPose("idle"); this.heroArt.setAngle(0); }
     });
   }
   enemyAttack() {
@@ -224,14 +225,14 @@ export class BattleStage extends Phaser.Scene {
     this.heroArt.scaleY = this.baseHeroScale * (1 + (motion ? Math.sin(time / 550) * .006 : 0));
     this.foeArt.scaleY = this.baseFoeScale * (1 + (motion ? Math.sin(time / 730) * .008 : 0));
   }
-  private temporary(object: Phaser.GameObjects.GameObject, properties: Record<string, unknown>) {
+  protected temporary(object: Phaser.GameObjects.GameObject, properties: Record<string, unknown>) {
     // Finite lifetimes, hard cap and cleanup prevent FX growth over long idle sessions.
     if (this.fx.size >= 70) this.fx.values().next().value?.destroy();
     this.fx.add(object);
     object.once("destroy", () => { this.fx.delete(object); });
     this.tweens.add({ targets: object, ...properties, onComplete: () => object.destroy() });
   }
-  private burst(x: number, y: number, color: number, count: number) {
+  protected burst(x: number, y: number, color: number, count: number) {
     if (visuals.lowPower || visuals.reducedMotion) count = 3;
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2;
@@ -239,11 +240,11 @@ export class BattleStage extends Phaser.Scene {
       this.temporary(dot, { x: x + Math.cos(angle) * 65, y: y + Math.sin(angle) * 45, alpha: 0, duration: 330 + i * 9 });
     }
   }
-  private slash(magic: boolean) {
+  protected slash(magic: boolean, variation = 0) {
     const trail = this.add.graphics().setDepth(6);
     trail.lineStyle(magic ? 8 : 4, magic ? 0xbca3ff : 0xd2fcff, .65);
-    trail.beginPath(); trail.arc(425, 346, magic ? 155 : 110, -1.3, 1.1); trail.strokePath();
-    trail.lineStyle(2, 0xf4ffff, .9); trail.beginPath(); trail.arc(425, 346, magic ? 145 : 103, -1.3, 1.1); trail.strokePath();
+    trail.beginPath(); trail.arc(425, 346, magic ? 155 : 110, -1.3 + variation*.25, 1.1 + variation*.25); trail.strokePath();
+    trail.lineStyle(2, 0xf4ffff, .9); trail.beginPath(); trail.arc(425, 346, magic ? 145 : 103, -1.3 + variation*.25, 1.1 + variation*.25); trail.strokePath();
     this.temporary(trail, { x: 125, alpha: 0, duration: magic ? 470 : 290 });
     if (magic) {
       const circle = this.add.graphics().setPosition(290, 451).setScale(1, .28).setDepth(1);

@@ -80,3 +80,9 @@ CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 手機冒險、角色、背包、設定互斥顯示，切頁保留同一 Phaser 與雲端同步實例；桌機保留完整概覽。背包改為單一主捲動、完整比較與出售確認，首頁戰鬥優先。主要圖片無損 WebP 約減少 43% 請求體積，PNG 備援仍保留。
 
 [功能、截圖、相容性與已知限制](docs/v051/README.md)。`npm run test:tabs` 驗證 390×844、360×800、1440×1000、跨頁戰鬥／存檔、深層連結與載入備援；雲端 UI 回歸另覆蓋設定頁隱藏時的自動同步與衝突保護。
+
+## V0.5.2 魔法劍士戰鬥
+
+獨立固定步進戰鬥核心、三連劍舞／雷霆魔劍／星光護盾、護盾與施法精英、Boss 兩階段。保留角色原始屬性與 schema 3，技能由等級推導；離線不突破 Boss。
+
+[功能、數值比較、全等級模擬、截圖與完整影片](docs/v052/README.md)。`npm run simulate:combat` 重算平衡；`npm run test:combat-browser` 驗證實戰、特效設定等價與資源清理。開發用 `/endless-abyss/combat-lab.html` 不讀寫玩家或 Firebase。

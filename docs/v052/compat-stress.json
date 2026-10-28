@@ -1,0 +1,202 @@
+{
+  "hero": {
+    "hp": 4196,
+    "atk": 1001,
+    "def": 662,
+    "crit": 0.08,
+    "critDmg": 1.5
+  },
+  "enemy": {
+    "wardRegen": false,
+    "echo": true,
+    "kind": "boss",
+    "boss": true,
+    "name": "永夜魔王",
+    "hp": 39455,
+    "atk": 523,
+    "def": 51,
+    "shield": 0
+  },
+  "runs": [
+    {
+      "seed": 100,
+      "result": "victory",
+      "seconds": 26.22,
+      "heroHP": 324
+    },
+    {
+      "seed": 101,
+      "result": "victory",
+      "seconds": 23.64,
+      "heroHP": 1376
+    },
+    {
+      "seed": 102,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 103,
+      "result": "victory",
+      "seconds": 25.36,
+      "heroHP": 549
+    },
+    {
+      "seed": 104,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 105,
+      "result": "victory",
+      "seconds": 26.22,
+      "heroHP": 549
+    },
+    {
+      "seed": 106,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 107,
+      "result": "victory",
+      "seconds": 25.36,
+      "heroHP": 549
+    },
+    {
+      "seed": 108,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 109,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 110,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 111,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 112,
+      "result": "victory",
+      "seconds": 27.86,
+      "heroHP": 324
+    },
+    {
+      "seed": 113,
+      "result": "victory",
+      "seconds": 27.86,
+      "heroHP": 324
+    },
+    {
+      "seed": 114,
+      "result": "victory",
+      "seconds": 26.22,
+      "heroHP": 549
+    },
+    {
+      "seed": 115,
+      "result": "victory",
+      "seconds": 26.22,
+      "heroHP": 324
+    },
+    {
+      "seed": 116,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 117,
+      "result": "victory",
+      "seconds": 28.08,
+      "heroHP": 99
+    },
+    {
+      "seed": 118,
+      "result": "victory",
+      "seconds": 25.36,
+      "heroHP": 514
+    },
+    {
+      "seed": 119,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 120,
+      "result": "victory",
+      "seconds": 25.36,
+      "heroHP": 324
+    },
+    {
+      "seed": 121,
+      "result": "victory",
+      "seconds": 24.5,
+      "heroHP": 1376
+    },
+    {
+      "seed": 122,
+      "result": "victory",
+      "seconds": 26.22,
+      "heroHP": 324
+    },
+    {
+      "seed": 123,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 124,
+      "result": "victory",
+      "seconds": 26.22,
+      "heroHP": 324
+    },
+    {
+      "seed": 125,
+      "result": "victory",
+      "seconds": 27.08,
+      "heroHP": 324
+    },
+    {
+      "seed": 126,
+      "result": "victory",
+      "seconds": 25.36,
+      "heroHP": 549
+    },
+    {
+      "seed": 127,
+      "result": "victory",
+      "seconds": 28.08,
+      "heroHP": 99
+    },
+    {
+      "seed": 128,
+      "result": "victory",
+      "seconds": 24.5,
+      "heroHP": 1376
+    },
+    {
+      "seed": 129,
+      "result": "victory",
+      "seconds": 26.22,
+      "heroHP": 549
+    }
+  ]
+}

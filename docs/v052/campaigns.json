@@ -1,0 +1,530 @@
+[
+  {
+    "level": 30,
+    "cycle": 1,
+    "gear": "weak",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 214.22,
+        "heroHP": 885
+      },
+      {
+        "victories": 150,
+        "seconds": 213.38,
+        "heroHP": 885
+      },
+      {
+        "victories": 150,
+        "seconds": 210,
+        "heroHP": 885
+      },
+      {
+        "victories": 150,
+        "seconds": 204.42,
+        "heroHP": 885
+      },
+      {
+        "victories": 150,
+        "seconds": 204.28,
+        "heroHP": 885
+      },
+      {
+        "victories": 150,
+        "seconds": 210.44,
+        "heroHP": 885
+      },
+      {
+        "victories": 150,
+        "seconds": 210.74,
+        "heroHP": 885
+      }
+    ]
+  },
+  {
+    "level": 30,
+    "cycle": 1,
+    "gear": "standard",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 188.38,
+        "heroHP": 1030
+      },
+      {
+        "victories": 150,
+        "seconds": 182.22,
+        "heroHP": 1030
+      },
+      {
+        "victories": 150,
+        "seconds": 179.26,
+        "heroHP": 1030
+      },
+      {
+        "victories": 150,
+        "seconds": 182.4,
+        "heroHP": 1030
+      },
+      {
+        "victories": 150,
+        "seconds": 177.48,
+        "heroHP": 1030
+      },
+      {
+        "victories": 150,
+        "seconds": 177.36,
+        "heroHP": 1030
+      },
+      {
+        "victories": 150,
+        "seconds": 183.98,
+        "heroHP": 1030
+      }
+    ]
+  },
+  {
+    "level": 30,
+    "cycle": 1,
+    "gear": "strong",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 172.74,
+        "heroHP": 1156
+      },
+      {
+        "victories": 150,
+        "seconds": 166.94,
+        "heroHP": 1156
+      },
+      {
+        "victories": 150,
+        "seconds": 167.82,
+        "heroHP": 1156
+      },
+      {
+        "victories": 150,
+        "seconds": 168.24,
+        "heroHP": 1156
+      },
+      {
+        "victories": 150,
+        "seconds": 167.8,
+        "heroHP": 1156
+      },
+      {
+        "victories": 150,
+        "seconds": 165.96,
+        "heroHP": 1156
+      },
+      {
+        "victories": 150,
+        "seconds": 167.82,
+        "heroHP": 1156
+      }
+    ]
+  },
+  {
+    "level": 80,
+    "cycle": 5,
+    "gear": "weak",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 470.18,
+        "heroHP": 1264
+      },
+      {
+        "victories": 150,
+        "seconds": 463.12,
+        "heroHP": 1264
+      },
+      {
+        "victories": 150,
+        "seconds": 459.72,
+        "heroHP": 1385
+      },
+      {
+        "victories": 150,
+        "seconds": 469.26,
+        "heroHP": 1353
+      },
+      {
+        "victories": 150,
+        "seconds": 460.42,
+        "heroHP": 1130
+      },
+      {
+        "victories": 150,
+        "seconds": 469.32,
+        "heroHP": 1264
+      },
+      {
+        "victories": 150,
+        "seconds": 464.32,
+        "heroHP": 1607
+      }
+    ]
+  },
+  {
+    "level": 80,
+    "cycle": 5,
+    "gear": "standard",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 364.82,
+        "heroHP": 1936
+      },
+      {
+        "victories": 150,
+        "seconds": 359.48,
+        "heroHP": 1780
+      },
+      {
+        "victories": 150,
+        "seconds": 355.2,
+        "heroHP": 2176
+      },
+      {
+        "victories": 150,
+        "seconds": 360.68,
+        "heroHP": 2031
+      },
+      {
+        "victories": 150,
+        "seconds": 358.88,
+        "heroHP": 1947
+      },
+      {
+        "victories": 150,
+        "seconds": 359.52,
+        "heroHP": 2020
+      },
+      {
+        "victories": 150,
+        "seconds": 362.36,
+        "heroHP": 2176
+      }
+    ]
+  },
+  {
+    "level": 80,
+    "cycle": 5,
+    "gear": "strong",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 294.84,
+        "heroHP": 2783
+      },
+      {
+        "victories": 150,
+        "seconds": 300.86,
+        "heroHP": 2612
+      },
+      {
+        "victories": 150,
+        "seconds": 309.48,
+        "heroHP": 2478
+      },
+      {
+        "victories": 150,
+        "seconds": 304.22,
+        "heroHP": 2478
+      },
+      {
+        "victories": 150,
+        "seconds": 304.48,
+        "heroHP": 2698
+      },
+      {
+        "victories": 150,
+        "seconds": 303.98,
+        "heroHP": 2842
+      },
+      {
+        "victories": 150,
+        "seconds": 300.92,
+        "heroHP": 2717
+      }
+    ]
+  },
+  {
+    "level": 170,
+    "cycle": 13,
+    "gear": "weak",
+    "complete": 0,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 149,
+        "seconds": 635.04,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 631.16,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 628.56,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 620.04,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 626.96,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 633.02,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 616.9,
+        "heroHP": 0
+      }
+    ]
+  },
+  {
+    "level": 170,
+    "cycle": 13,
+    "gear": "standard",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 457.38,
+        "heroHP": 3109
+      },
+      {
+        "victories": 150,
+        "seconds": 463.54,
+        "heroHP": 1981
+      },
+      {
+        "victories": 150,
+        "seconds": 460.66,
+        "heroHP": 3079
+      },
+      {
+        "victories": 150,
+        "seconds": 461.96,
+        "heroHP": 3775
+      },
+      {
+        "victories": 150,
+        "seconds": 461.62,
+        "heroHP": 3282
+      },
+      {
+        "victories": 150,
+        "seconds": 461.82,
+        "heroHP": 1350
+      },
+      {
+        "victories": 150,
+        "seconds": 458.58,
+        "heroHP": 2998
+      }
+    ]
+  },
+  {
+    "level": 170,
+    "cycle": 13,
+    "gear": "strong",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 346.9,
+        "heroHP": 4689
+      },
+      {
+        "victories": 150,
+        "seconds": 366.48,
+        "heroHP": 5344
+      },
+      {
+        "victories": 150,
+        "seconds": 340.5,
+        "heroHP": 5502
+      },
+      {
+        "victories": 150,
+        "seconds": 354.64,
+        "heroHP": 4875
+      },
+      {
+        "victories": 150,
+        "seconds": 338.2,
+        "heroHP": 4877
+      },
+      {
+        "victories": 150,
+        "seconds": 359.36,
+        "heroHP": 3966
+      },
+      {
+        "victories": 150,
+        "seconds": 347.02,
+        "heroHP": 4184
+      }
+    ]
+  },
+  {
+    "level": 250,
+    "cycle": 20,
+    "gear": "weak",
+    "complete": 0,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 149,
+        "seconds": 678.42,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 693.28,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 688.48,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 688.22,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 678.56,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 699.36,
+        "heroHP": 0
+      },
+      {
+        "victories": 149,
+        "seconds": 684.32,
+        "heroHP": 0
+      }
+    ]
+  },
+  {
+    "level": 250,
+    "cycle": 20,
+    "gear": "standard",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 542.04,
+        "heroHP": 1398
+      },
+      {
+        "victories": 150,
+        "seconds": 538.92,
+        "heroHP": 2602
+      },
+      {
+        "victories": 150,
+        "seconds": 537.22,
+        "heroHP": 2537
+      },
+      {
+        "victories": 150,
+        "seconds": 533.56,
+        "heroHP": 2423
+      },
+      {
+        "victories": 150,
+        "seconds": 531.22,
+        "heroHP": 3154
+      },
+      {
+        "victories": 150,
+        "seconds": 524.5,
+        "heroHP": 2780
+      },
+      {
+        "victories": 150,
+        "seconds": 537.66,
+        "heroHP": 1668
+      }
+    ]
+  },
+  {
+    "level": 250,
+    "cycle": 20,
+    "gear": "strong",
+    "complete": 7,
+    "total": 7,
+    "attempts": [
+      {
+        "victories": 150,
+        "seconds": 426.34,
+        "heroHP": 4247
+      },
+      {
+        "victories": 150,
+        "seconds": 423.42,
+        "heroHP": 5296
+      },
+      {
+        "victories": 150,
+        "seconds": 436.96,
+        "heroHP": 4247
+      },
+      {
+        "victories": 150,
+        "seconds": 422.64,
+        "heroHP": 5521
+      },
+      {
+        "victories": 150,
+        "seconds": 422.96,
+        "heroHP": 5071
+      },
+      {
+        "victories": 150,
+        "seconds": 415.38,
+        "heroHP": 5339
+      },
+      {
+        "victories": 150,
+        "seconds": 420.66,
+        "heroHP": 5339
+      }
+    ]
+  }
+]

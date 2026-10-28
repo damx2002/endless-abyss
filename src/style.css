@@ -831,3 +831,18 @@ dialog p { color:#bdcce0; }
   .topline .status { min-width:0; flex:1; overflow-wrap:anywhere; line-height:1.6; }
   .cloud-summary { min-width:0; max-width:52%; flex:0 1 auto; overflow-wrap:anywhere; }
 }
+/* V0.5.2: combat information stays readable with effects disabled. */
+.combat-mechanic { display:flex; justify-content:space-between; gap:10px; padding:8px 20px; background:#17263f; font-size:12px; color:#c6dff1; min-height:32px; }
+#combat-warning { color:#ffd5c4; text-align:right; }
+.ward-info { padding:6px 20px; background:#19354a; color:#a9edff; font-size:12px; border-block:1px solid #44718a; }
+.skill-hud { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:10px 16px 4px; background:#142039; }
+.skill { border:1px solid #4d6383; border-radius:3px; padding:9px 7px; color:#cce4f5; min-width:0; }
+.skill strong { font-size:12px; font-weight:500; display:block; }
+.skill strong span { color:#e8d9aa; font-size:10px; }
+.skill small { display:block; color:#a9bfd4; margin-top:5px; font-size:11px; font-variant-numeric:tabular-nums; }
+.skill[data-locked="true"] { opacity:.55; }
+.skill-notice { padding:6px 20px; color:#cebde9; font-size:11px; background:#142039; min-height:28px; }
+@media(max-width:760px){
+ .skill-hud {padding:8px 10px 4px;gap:5px;}.skill {padding:7px 5px;}.skill strong {font-size:11px;}.skill strong span {font-size:9px;}
+ .skill small {font-size:10px;}.combat-mechanic {padding:7px 12px;font-size:10px;}.ward-info {padding-inline:12px;font-size:11px;}.skill-notice{padding-inline:12px;font-size:11px;}
+}
