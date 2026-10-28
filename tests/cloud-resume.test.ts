@@ -68,3 +68,17 @@ test('cloud download after local-only sale backs up latest character; old undo c
  const old=l.state,r=persistSale(old,[old.bag[0].id],l.save,l.backup);old.xp+=3;l.save();await l.sync.choose('cloud');
  const backup=parseSave(f.storage.getItem(KEY+'-before-cloud')!);assert.equal(backup.gold,1010);assert.equal(backup.xp,3);assert.equal(backup.bag.length,0);assert.equal(l.state.gold,7777);assert.notEqual(old,l.state);assert.throws(()=>persistUndo(l.state,r,l.save,l.backup));assert.equal(f.remote!.revision,2);
 });
+
+test('changing character while resume proof/confirmation awaits never authorizes the replacement',async()=>{
+ for(const phase of ['assess','confirm']){
+  let local=fresh(),release!:()=>void;
+  const original=local,remote={revision:1,payload:payloadFor(local),updatedAt:1};
+  const pause=()=>new Promise<void>(r=>release=r);
+  const proof={assess:async()=>{if(phase==='assess')await pause();return 'verified' as const;},confirm:async()=>{if(phase==='confirm')await pause();return true;}};
+  let writes=0;const c=new CloudSync(()=>local,()=>{},()=>{},Date.now,proof),connecting=c.connect({read:async()=>remote,write:async()=>{writes++;return remote;}},'alice');
+  while(!release)await new Promise(r=>setTimeout(r,0));local={...original,gold:999};release();await connecting;await c.sync(true);assert.ok(c.view.choice);assert.equal(writes,0);assert.equal(local.gold,999);
+ }
+});
+test('logout invalidates an awaiting journal confirmation instead of stamping another UID',async()=>{
+ const f=fixture(),l=f.launch(),old=f.storage.getItem(RESUME_KEY);assert.equal(await l.journal.confirm('alice',{revision:1,payload:payloadFor(l.state),updatedAt:1},l.state,()=>false),false);assert.equal(f.storage.getItem(RESUME_KEY),old);
+});

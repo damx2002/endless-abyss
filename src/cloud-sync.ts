@@ -114,12 +114,14 @@ export class CloudSync {
       const local=this.local();
       const verdict=uid&&this.resume?await this.resume.assess(uid,remote,local):"unverified";
       if(token!==this.session)return;
+      if(this.local()!==local){this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
       const identical=!!uid&&!!remote&&verdict==="unverified"&&fingerprint(parseSave(remote.payload))===fingerprint(local);
       if(remote&&(verdict==="verified"||identical)){
-        this.expected=remote.revision;this.baseline=fingerprint(parseSave(remote.payload));this.blocked=false;
+        this.expected=remote.revision;this.baseline=fingerprint(parseSave(remote.payload));
         await this.remember(remote,local,token);
         if(token!==this.session)return;
-        this.view.lastSync=this.now();this.emit("已安全續接雲端；本機進度保留");
+        if(this.local()!==local){this.blocked=true;this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
+        this.blocked=false;this.view.lastSync=this.now();this.emit("已安全續接雲端；本機進度保留");
       }else{
         const reason=verdict==="changed"?"conflict":verdict==="different-account"?"account":"first";
         this.emit(reason==="conflict"?"其他裝置已有變更，請選擇存檔":reason==="account"?"帳號不同，請選擇保留的存檔":"請選擇保留的存檔",{remote,reason});
@@ -255,6 +257,7 @@ export class CloudSync {
       const result = await port.write(payload, expected);
       if (token !== this.session) return;
       decodeRecord(result);
+      if(this.local()!==owner){this.blocked=true;this.emit("同步期間本機角色已切換，請選擇存檔",{remote:result,reason:"first"});return;}
       this.expected = result.revision;
       this.baseline = snapshot;
       this.lastWrite = this.now();

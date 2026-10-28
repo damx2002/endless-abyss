@@ -80,7 +80,8 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks){
   }
   for(const id of ['inventory-sync-top','inventory-sync-dock']){
    const el=$(id);el.hidden=!hooks.conflict();
-   el.querySelector('strong')!.textContent=localAllowed()?'雲端待選擇 · 本次僅存本機，不上傳':'雲端待選擇／衝突 · 尚未允許本機出售';
+   const reason=(hooks.choice() as {reason?:string}|undefined)?.reason,label=reason==='conflict'?'雲端版本衝突':reason==='account'?'帳號不同，雲端待選擇':'雲端待選擇（尚無續接基準）';
+   el.querySelector('strong')!.textContent=label+(localAllowed()?' · 本次僅存本機，不上傳':' · 尚未允許本機出售');
    el.querySelector<HTMLButtonElement>('[data-local-sales]')!.hidden=localAllowed();
   }
   const existing=new Set([...s.bag,...stash(s)].filter(canManuallySell).map(i=>i.id));for(const id of selected)if(!existing.has(id))selected.delete(id);
