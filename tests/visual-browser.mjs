@@ -1,3 +1,4 @@
+import {openTab} from "./navigation.mjs";
 import {spawn} from "node:child_process";
 import {setTimeout as delay} from "node:timers/promises";
 import {chromium} from "playwright";
@@ -42,19 +43,23 @@ try {
   await page.evaluate(()=>scrollTo(0,0));
   await page.screenshot({path:`${directory}/${name}-battle.png`});
   await page.screenshot({path:`${directory}/${name}-full.png`,fullPage:true});
+  await openTab(page,"inventory");
   await page.locator('[data-item="legacy-bag-id"]').click();
   assert.equal(await page.locator('#sell-item').isDisabled(),true);
   await page.getByRole('button',{name:'關閉',exact:true}).click();
+  await openTab(page,"settings");
   await page.locator('#visual-effects').uncheck();
   await page.locator('#visual-reducedMotion').check();
   await page.locator('#visual-lowPower').check();
   const after=await page.evaluate(()=>({save:JSON.parse(localStorage.getItem("endless-abyss-v1")),backup:localStorage.getItem("endless-abyss-v1-before-cloud"),prefs:JSON.parse(localStorage.getItem("endless-abyss-visual-v05"))}));
   for(const field of Object.keys(before).filter(k=>k!=="savedAt")) assert.deepEqual(after.save[field],before[field]);
   assert.equal(after.backup,"protected-backup-sentinel");assert.equal(after.prefs.effects,false);assert.equal(after.prefs.lowPower,true);
+  await openTab(page,"adventure");
   await page.locator('#mode').selectOption('farm');await page.locator('#farm-floor').selectOption('2');await page.locator('#mode').selectOption('advance');
   assert.ok((await page.locator('#progress').textContent()).includes('5 / 5'));
   assert.ok((await page.locator('#floor').textContent()).includes('10'));
-  for(const selector of ['#pause','#cloud-login','#export','#import','.rpg-nav a','.visual-options label']){
+  for(const [tab,selector] of [['adventure','#pause'],['settings','#cloud-login'],['settings','#export'],['settings','#import'],['settings','.rpg-nav a'],['settings','.visual-options label']]){
+    await openTab(page,tab);
     const boxes=await page.locator(selector).evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
     assert.ok(boxes.every(b=>b.height>=44),`44px targets: ${selector}`);
   }

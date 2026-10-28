@@ -74,12 +74,17 @@ jobs:
       - name: V0.5 mobile/desktop art, save safety and animation lifetime checks
         run: npm run test:visual
 
+      - name: V0.5.1 true mobile pages and background combat
+        run: npm run test:tabs
+
       - name: Upload V0.5 screenshots and animation exhibit
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: v05-visual-validation
-          path: .local/v05-validation/
+          path: |
+            .local/v05-validation/
+            .local/v051-validation/
           if-no-files-found: ignore
 
       - name: Firebase SDK with isolated local Auth and Firestore emulators

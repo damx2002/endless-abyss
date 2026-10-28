@@ -1,3 +1,4 @@
+import {openTab,blockProduction} from "./navigation.mjs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 // Real Firebase Authentication SDK + local Auth Emulator. No real accounts, email delivery or Firestore.
@@ -81,6 +82,7 @@ try {
         ? { ...devices["Pixel 7"] }
         : { viewport: { width: 1440, height: 1000 } },
     );
+    await blockProduction(context);
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -96,6 +98,7 @@ try {
       .locator("#email-register fieldset")
       .waitFor({ state: "attached" });
     await page.locator("#pause").click();
+    await openTab(page,"settings");
     const email = `abyss-${device}-${Date.now()}@example.test`,
       name = `深淵${device === "android" ? "手機" : "桌機"}騎士`;
     await page.locator("#account-guest details summary").click();
@@ -182,7 +185,9 @@ try {
     );
     const other = await browser.newContext({ ...devices["Pixel 7"] }),
       second = await other.newPage();
+    await blockProduction(other);
     await second.goto(base);
+    await openTab(second,"settings");
     await second.locator("#email-login [name=email]").fill(email);
     await second.locator("#email-login [name=password]").fill(nextPassword);
     await second.locator("#email-login button").click();

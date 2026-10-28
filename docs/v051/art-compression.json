@@ -1,0 +1,62 @@
+[
+  {
+    "asset": "bone-knight",
+    "pngBytes": 2308728,
+    "webpBytes": 1142926,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "alphaAndVisibleRGBIdentical": true
+  },
+  {
+    "asset": "starlit-ruins",
+    "pngBytes": 3468687,
+    "webpBytes": 2514240,
+    "dimensions": [
+      1672,
+      941
+    ],
+    "alphaAndVisibleRGBIdentical": true
+  },
+  {
+    "asset": "skeleton-swordsman",
+    "pngBytes": 2139758,
+    "webpBytes": 956596,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "alphaAndVisibleRGBIdentical": true
+  },
+  {
+    "asset": "swordsman-attack",
+    "pngBytes": 2195414,
+    "webpBytes": 1095748,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "alphaAndVisibleRGBIdentical": true
+  },
+  {
+    "asset": "swordsman-magic",
+    "pngBytes": 2038877,
+    "webpBytes": 1406206,
+    "dimensions": [
+      1351,
+      1164
+    ],
+    "alphaAndVisibleRGBIdentical": true
+  },
+  {
+    "asset": "swordsman-idle",
+    "pngBytes": 2223951,
+    "webpBytes": 1084896,
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "alphaAndVisibleRGBIdentical": true
+  }
+]

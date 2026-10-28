@@ -28,14 +28,41 @@ export class BattleStage extends Phaser.Scene {
   private baseFoeScale = 1;
   constructor(key = "dungeon") { super(key); }
   preload() {
-    this.load.image("ruins", ROOT + "starlit-ruins.png");
-    for (const [pose, info] of Object.entries(POSES)) this.load.image("hero-" + pose, ROOT + info.file);
-    this.load.image("skeleton", ROOT + "skeleton-swordsman.png");
-    this.load.image("bone-knight", ROOT + "bone-knight.png");
-    this.load.on("loaderror", () => {
-      const stage = document.querySelector<HTMLElement>("#stage");
-      if (stage) stage.dataset.assetError = "true";
+    const assets = new Map<string, string>([
+      ["ruins", "starlit-ruins.png"],
+      ...Object.entries(POSES).map(([pose, info]) => ["hero-" + pose, info.file] as [string, string]),
+      ["skeleton", "skeleton-swordsman.png"], ["bone-knight", "bone-knight.png"],
+    ]);
+    const stage = document.querySelector<HTMLElement>("#stage");
+    const loading = document.querySelector<HTMLElement>("#stage-loading");
+    if (stage) { delete stage.dataset.assetError; delete stage.dataset.assetFallback; }
+    if (loading) { loading.hidden = false; loading.classList.remove("failed"); }
+    const progress = (value: number) => { if (loading) loading.textContent = `正在開啟星輝遺跡… ${Math.round(value * 100)}%`; };
+    const error = (file: Phaser.Loader.File) => {
+      const original = assets.get(file.key);
+      if (original) {
+        // A separate temporary key avoids colliding with the in-flight failed file.
+        this.load.image(file.key + "-fallback", ROOT + original);
+        if (stage) stage.dataset.assetFallback = "true";
+      } else if (file.key.endsWith("-fallback") && stage) stage.dataset.assetError = "true";
+    };
+    const complete = () => {
+      for (const key of assets.keys())
+        if (this.textures.exists(key + "-fallback")) this.textures.renameTexture(key + "-fallback", key);
+      if (loading) {
+        const failed = stage?.dataset.assetError === "true";
+        loading.hidden = !failed;
+        loading.classList.toggle("failed", failed);
+        if (failed) loading.textContent = "部分圖像暫時無法載入；戰鬥與進度照常保留。請檢查連線後重新整理。";
+      }
+    };
+    this.load.on("progress", progress);
+    this.load.on("loaderror", error);
+    this.load.once("complete", complete);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.load.off("progress", progress); this.load.off("loaderror", error); this.load.off("complete", complete);
     });
+    for (const [key, file] of assets) this.load.image(key, ROOT + file.replace(".png", ".webp"));
   }
   create() {
     this.motes = [];

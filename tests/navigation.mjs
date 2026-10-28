@@ -1,0 +1,11 @@
+// Exercise the real navigation; never reveal hidden panels by editing DOM in a test.
+export async function openTab(page, tab) {
+  const target = tab === 'settings' ? 'visual-settings' : tab;
+  await page.locator(`.rpg-nav a[href="#${target}"]`).click();
+}
+export async function blockProduction(context) {
+  await context.route('**/*', route => {
+    const host = new URL(route.request().url()).hostname;
+    return ['127.0.0.1', 'localhost', '[::1]'].includes(host) ? route.continue() : route.abort();
+  });
+}

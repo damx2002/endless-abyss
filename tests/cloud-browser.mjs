@@ -1,3 +1,4 @@
+import {openTab,blockProduction} from "./navigation.mjs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 // Uses the real app/controller with a mocked Firebase transport. NOT a live Google/Firestore test.
@@ -57,6 +58,7 @@ export function startFirebase(changed){const user={uid:'test-owner',email:'owner
 `;
 async function pageFor(options = {}) {
   const c = await browser.newContext(options);
+  await blockProduction(c);
   await c.route("**/src/firebase.ts*", (r) =>
     r.fulfill({ contentType: "application/javascript", body: adapter }),
   );
@@ -81,8 +83,9 @@ async function pageFor(options = {}) {
   await p
     .locator("#cloud-status")
     .getByText("未登入", { exact: false })
-    .waitFor();
+    .waitFor({state:"attached"});
   await p.locator("#pause").click();
+  await openTab(p,"settings");
   p.on("dialog", (d) => d.accept());
   return { c, p, errors };
 }
@@ -159,6 +162,8 @@ try {
   );
   assert.deepEqual(desktop.errors, []);
   assert.deepEqual(phone.errors, []);
+  await desktop.c.close();
+  await phone.c.close();
   const blocked = await pageFor({ ...devices["Pixel 7"] });
   await blocked.p.evaluate(() => sessionStorage.setItem("popup-blocked", "1"));
   await blocked.p.locator("#cloud-login").click();
@@ -170,6 +175,7 @@ try {
     "1",
   );
   assert.deepEqual(blocked.errors, []);
+  await blocked.c.close();
   const linked = await pageFor({ ...devices["Pixel 7"] });
   await linked.p.locator("#cloud-login").click();
   await status(linked.p, "請選擇");
@@ -203,6 +209,7 @@ try {
     ),
     false,
   );
+  await linked.c.close();
   const registered = await pageFor({ ...devices["Pixel 7"] });
   const oldRevision = remote.revision;
   await registered.p.locator("#account-guest details summary").click();
@@ -253,6 +260,32 @@ try {
   assert.equal(await registered.p.locator("#cloud-choice").isVisible(), true);
   assert.deepEqual(linked.errors, []);
   assert.deepEqual(registered.errors, []);
+  await registered.c.close();
+  // Hidden settings must retain the same cloud controller, timer and conflict gate.
+  const background = await pageFor({ ...devices["Pixel 7"] });
+  await background.p.locator("#cloud-login").click();
+  await background.p.locator("#keep-cloud").click();
+  await status(background.p,"已載入");
+  await importGold(background.p, 9981);
+  await openTab(background.p,"inventory");
+  const cloudNode = await background.p.locator("#cloud-account").getAttribute("data-inactive");
+  assert.equal(cloudNode,"true");
+  await background.p.clock.fastForward(61_000);
+  await background.p.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('同步完成'));
+  assert.equal(JSON.parse(remote.payload).gold,9981);
+  assert.ok((await background.p.locator('#cloud-summary').textContent()).includes('上次同步完成'));
+  remote={...remote,revision:remote.revision+1,payload:JSON.stringify({...JSON.parse(remote.payload),gold:9983})};
+  await openTab(background.p,"settings");
+  await importGold(background.p, 9982);
+  await openTab(background.p,"character");
+  await background.p.clock.fastForward(61_000);
+  await background.p.waitForFunction(()=>document.querySelector('#cloud-status').textContent.includes('版本衝突'));
+  assert.equal(JSON.parse(remote.payload).gold,9983);
+  assert.ok((await background.p.locator('#cloud-summary').textContent()).includes('版本衝突'));
+  await background.p.locator('#cloud-summary').click();
+  assert.equal(await background.p.locator('#cloud-choice').isVisible(),true);
+  assert.equal(await background.p.locator('#keep-cloud').isVisible(),true);
+  assert.deepEqual(background.errors,[]);
   console.log(
     "PASS desktop + Android Chrome emulation: explicit first choice, cross-device load, conflict, backup, offline recovery, logout, popup-blocked fallback, email verification gate, explicit provider linking/cancellation (Firebase transport mocked)",
   );
