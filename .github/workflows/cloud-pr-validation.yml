@@ -7,6 +7,7 @@ on:
       - feat/v0.5.2-combat-renewal
       - feat/v0.5.3-abyss-loot
       - feat/v0.5.4-fast-inventory
+      - feat/v0.6-forging
   pull_request:
     paths:
       - 'public/**'
@@ -59,6 +60,9 @@ jobs:
       - name: Cycle loot distributions and upgrade progression
         run: npm run simulate:loot
 
+      - name: Permanent forging economy and combat parity
+        run: npm run simulate:forge
+
       - name: Production build
         run: npm run build
 
@@ -94,6 +98,9 @@ jobs:
       - name: Mobile inventory, 67-item UX, direct sales, undo and capacity
         run: npm run test:inventory-browser
 
+      - name: Permanent forging mobile workflow, save safety and presentation
+        run: npm run test:forge-browser
+
       - name: Upload V0.5 screenshots and animation exhibit
         if: always()
         uses: actions/upload-artifact@v4
@@ -105,6 +112,9 @@ jobs:
             .local/v052-validation/
             .local/v053-validation/
             .local/v054-validation/
+            .local/v06-validation/
+            docs/v06/forge-simulation.json
+            docs/v06/forge-simulation.csv
             docs/v053/loot-simulation.json
             docs/v053/progression.csv
             docs/v052/simulation.json

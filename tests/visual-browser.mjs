@@ -82,7 +82,9 @@ try {
  }));
  await page.clock.install();
  async function poseShot(button, texture, file) {
-  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+50));
+  // Leave room for the cross-process RPC; a 50ms target flakes on cloud hosts.
+  // The explicit attack still runs for exactly 140ms after the clock is paused.
+  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+2000));
   await page.locator(button).click();
   await page.clock.runFor(140);
   assert.equal(await scene('return scene.hero.list[0].texture.key'),texture);

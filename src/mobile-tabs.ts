@@ -1,8 +1,8 @@
 // Presentation routing only. Character data, Phaser lifecycle and sync live elsewhere.
-export const TAB_IDS = ["adventure", "character", "inventory", "settings"] as const;
+export const TAB_IDS = ["adventure", "character", "inventory", "forge", "settings"] as const;
 export type GameTab = (typeof TAB_IDS)[number];
 const targets: Record<string, GameTab> = {
-  adventure: "adventure", character: "character", inventory: "inventory",
+  adventure: "adventure", character: "character", inventory: "inventory", forge: "forge",
   "visual-settings": "settings", "cloud-account": "settings", "save-backup": "settings",
 };
 const TAB_KEY = "endless-abyss-ui-tab";

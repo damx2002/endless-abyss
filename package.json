@@ -1,6 +1,6 @@
 {
   "name": "endless-abyss",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,7 +18,9 @@
     "simulate:combat": "tsx scripts/simulate-combat.ts",
     "simulate:loot": "tsx scripts/simulate-loot.ts",
     "test:inventory-browser": "node tests/inventory-browser.mjs",
-    "record:inventory-baseline": "node tests/record-inventory-baseline.mjs"
+    "record:inventory-baseline": "node tests/record-inventory-baseline.mjs",
+    "simulate:forge": "tsx scripts/simulate-forge.ts",
+    "test:forge-browser": "node tests/forge-browser.mjs"
   },
   "dependencies": {
     "firebase": "12.19.0",
