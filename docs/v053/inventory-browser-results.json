@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-28T08:50:34.604Z",
+  "productionWrites": 0,
+  "sizes": [
+    {
+      "name": "phone390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "selected": 8,
+      "killsDuringSelection": 2,
+      "previewReadOnly": true,
+      "undoKeptNewDrops": true,
+      "protectedKept": true,
+      "noOverflow": true
+    },
+    {
+      "name": "phone360",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "selected": 8,
+      "killsDuringSelection": 2,
+      "previewReadOnly": true,
+      "undoKeptNewDrops": true,
+      "protectedKept": true,
+      "noOverflow": true
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "selected": 8,
+      "killsDuringSelection": 5,
+      "previewReadOnly": true,
+      "undoKeptNewDrops": true,
+      "protectedKept": true,
+      "noOverflow": true
+    }
+  ],
+  "fullCapacity": "120 bag + 40 stash + 1 pending retained, combat paused, locked pending cannot sell, equip swap retains prior"
+}

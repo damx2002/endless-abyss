@@ -1,5 +1,7 @@
 import {enemyProfile} from "./combat-balance";
 import {simulateCombat} from "./combat";
+import { lootGrowth, LOOT } from './loot-balance';
+import { acceptLoot, movePending, storageBlocked, sellMany } from './inventory';
 import { BALANCE as B } from "./balance";
 export const slots = ["武器", "頭盔", "盔甲", "手套", "鞋子", "戒指"] as const;
 export type Slot = (typeof slots)[number];
@@ -21,6 +23,7 @@ export interface Item {
   level: number;
   locked?: boolean;
   rolls?: { key: keyof Stats; value: number }[];
+  cycle?: number;
 }
 export interface State {
   version: 3;
@@ -38,6 +41,11 @@ export interface State {
   bag: Item[];
   gear: Partial<Record<Slot, Item>>;
   savedAt: number;
+  // Optional additive schema-3 fields. Absence retains the exact legacy policy.
+  lootPolicy?: 'off' | 'conservative' | 'smart';
+  stash?: Item[];
+  pendingLoot?: Item;
+  deferredLoot?: { floor: number; cycle: number; count: number };
 }
 export const emptyStats = (): Stats => ({
   hp: 0,
@@ -84,7 +92,8 @@ export function addXp(s: State, amount: number) {
     s.level++;
   }
 }
-export function loot(floor: number, rng = Math.random): Item {
+export function loot(floor: number, rng = Math.random, cycle = 1): Item {
+  const growth = lootGrowth(cycle);
   let roll = rng(),
     quality = 0;
   while (quality < 4 && roll >= B.qualityWeights[quality]) {
@@ -93,9 +102,9 @@ export function loot(floor: number, rng = Math.random): Item {
   }
   const slot = slots[Math.floor(rng() * slots.length)];
   const v = emptyStats(),
-    power = (3 + floor * 1.4) * B.qualityPower[quality];
+    power = (3 + floor * 1.4) * B.qualityPower[quality] * growth.flat;
   if (slot === "武器") v.atk = Math.round(power);
-  else if (slot === "戒指") v.crit = 0.02 + quality * 0.01;
+  else if (slot === "戒指") v.crit = Math.round((0.02 + quality * 0.01) * growth.percent * 10000) / 10000;
   else {
     v.hp = Math.round(power * 3);
     v.def = Math.round(power * 0.4);
@@ -108,9 +117,9 @@ export function loot(floor: number, rng = Math.random): Item {
     const factor = B.rollMin + (B.rollMax - B.rollMin) * rng();
     const base =
       key === "crit"
-        ? 0.012 * (1 + quality * 0.2)
+        ? 0.012 * (1 + quality * 0.2) * growth.percent
         : key === "critDmg"
-          ? 0.06 * (1 + quality * 0.2)
+          ? 0.06 * (1 + quality * 0.2) * growth.percent
           : power * (key === "hp" ? 2 : 0.35);
     const value =
       key === "crit" || key === "critDmg"
@@ -134,6 +143,7 @@ export function loot(floor: number, rng = Math.random): Item {
     locked: false,
     affixes,
     level: floor,
+    cycle,
   };
 }
 export function monster(s: State) {
@@ -143,13 +153,14 @@ export function monster(s: State) {
   return {...enemy,xp:Math.round((enemy.boss?B.bossXp:B.baseXp)*scale)*reward,gold:Math.round((enemy.boss?B.bossGold:B.baseGold)*scale)*reward};
 }
 export function win(s: State, rng = Math.random) {
+  if (storageBlocked(s) || s.deferredLoot) throw Error('戰利品待整理，探索已暫停');
   const m = monster(s);
   addXp(s, m.xp);
   s.gold += m.gold;
   s.kills++;
   let item: Item | undefined;
   if (m.boss || rng() < B.dropRate) {
-    item = loot(s.floor, rng);
+    item = loot(s.floor, rng, Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1));
     receiveItem(s, item);
   }
   if (s.mode === "farm") {
@@ -174,13 +185,13 @@ export function win(s: State, rng = Math.random) {
 export function offlineEncounter(s: State): State {
   return { ...s, battle: 1 };
 }
-export function offline(s: State, now = Date.now()) {
+export function offline(s: State, now = Date.now(), rng = Math.random) {
   const seconds = Math.max(0, Math.min(B.offlineMax, (now - s.savedAt) / 1000));
   if (seconds < 60) return null;
   const target = offlineEncounter(s);
   const capability = capacity(target),
     m = monster(target);
-  const fights = capability.safe
+  const fights = capability.safe && !storageBlocked(s) && !s.deferredLoot
     ? Math.floor(
         (seconds / Math.max(B.offlineMinSeconds, capability.seconds)) *
           B.offlineEfficiency,
@@ -191,14 +202,27 @@ export function offline(s: State, now = Date.now()) {
   addXp(s, xp);
   s.gold += fights * m.gold;
   let items = 0;
-  for (
-    let i = 0;
-    i < Math.min(B.offlineLootCap, Math.floor(fights * B.dropRate));
-    i++
-  )
-    if (receiveItem(s, loot(s.floor))) items++;
+  const drops = Math.min(B.offlineLootCap, Math.floor(fights * B.dropRate));
+  for (let i = 0; i < drops; i++) {
+    if (receiveItem(s, loot(s.floor, rng, Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1)))) items++;
+    if (storageBlocked(s)) {
+      if (drops - i - 1 > 0) s.deferredLoot = { floor:s.floor, cycle:Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1), count:drops-i-1 };
+      break;
+    }
+  }
   s.savedAt = now;
-  return { seconds, fights, xp, gold: s.gold - initialGold, items };
+  return { seconds, fights, xp, gold: s.gold - initialGold, items, pending:!!s.pendingLoot, deferred:s.deferredLoot?.count ?? 0, blocked:storageBlocked(s) };
+}
+// Resolve existing pending loot before rolling deferred offline items; no rerolls,
+// new combat wins, XP or Boss rewards. The original source cycle/floor is retained.
+export function claimLoot(s: State, rng = Math.random) {
+  movePending(s);
+  while (!storageBlocked(s) && s.deferredLoot) {
+    const queue = s.deferredLoot;
+    const item = loot(queue.floor, rng, queue.cycle);
+    receiveItem(s, item);
+    if (--queue.count === 0) delete s.deferredLoot;
+  }
 }
 export function capacity(s: State) {
   // Conservative sustained farming: no crits or assumptions about ready cooldowns.
@@ -231,14 +255,14 @@ export function onDefeat(s: State) {
   setMode(s, "farm", floor);
 }
 export function sellItem(s: State, id: string) {
-  const at = s.bag.findIndex((i) => i.id === id);
-  if (at < 0 || s.bag[at].locked) return false;
-  const [item] = s.bag.splice(at, 1);
-  s.gold += 10 * (item.quality + 1);
-  return true;
+  if (s.pendingLoot?.id === id) {
+    if (s.pendingLoot.locked || !Number.isSafeInteger(s.gold + 10 * (s.pendingLoot.quality + 1))) return false;
+    s.gold += 10 * (s.pendingLoot.quality + 1); delete s.pendingLoot; return true;
+  }
+  try { sellMany(s, [id]); return true; } catch { return false; }
 }
 export function parseSave(raw: string): State {
-  if (raw.length > 2_000_000) throw new Error("存檔過大");
+  if (raw.length > 2_000_000 || new TextEncoder().encode(raw).byteLength > LOOT.importMaxBytes) throw new Error("存檔過大");
   const s = JSON.parse(raw);
   if (
     ![1, 2, 3].includes(s.version) ||
@@ -287,7 +311,12 @@ export function parseSave(raw: string): State {
     s.autoSell = 0;
   }
   if (![0, 1, 2].includes(s.autoSell)) throw new Error("自動出售設定無效");
-  const all: Item[] = [...s.bag, ...(Object.values(s.gear) as Item[])];
+  if (s.lootPolicy !== undefined && !['off','conservative','smart'].includes(s.lootPolicy)) throw Error('自動清理設定無效');
+  if (s.stash !== undefined && (!Array.isArray(s.stash) || s.stash.length > LOOT.stashCapacity || !s.stash.every(valid))) throw Error('暫存箱無效');
+  if (s.pendingLoot !== undefined && !valid(s.pendingLoot)) throw Error('待領裝備無效');
+  const queue = s.deferredLoot;
+  if (queue !== undefined && (!queue || !Number.isInteger(queue.floor) || queue.floor < 1 || queue.floor > 30 || !Number.isSafeInteger(queue.cycle) || queue.cycle < 1 || !Number.isInteger(queue.count) || queue.count < 1 || queue.count > B.offlineLootCap)) throw Error('離線待領資料無效');
+  const all: Item[] = [...s.bag, ...(s.stash ?? []), ...(s.pendingLoot ? [s.pendingLoot] : []), ...(Object.values(s.gear) as Item[])];
   if (
     new Set(all.map((i) => i.id)).size !== all.length ||
     !all.every(
@@ -326,6 +355,7 @@ export function parseSave(raw: string): State {
   )
     throw Error("探索進度無效");
   for (const i of all) {
+    if (i.cycle !== undefined && (!Number.isSafeInteger(i.cycle) || i.cycle < 1)) throw Error('裝備輪迴無效');
     if (i.locked !== undefined && typeof i.locked !== "boolean")
       throw Error("鎖定狀態無效");
     if (
@@ -355,26 +385,7 @@ export function load(raw: string | null): State {
   }
 }
 export function receiveItem(s: State, item: Item): boolean {
-  if (item.locked) {
-    s.bag.push(item);
-    return true;
-  }
-  if ((item.quality < 2 && item.quality < s.autoSell) || s.bag.length >= 120) {
-    // Never automatically sell epic or legendary drops, even at capacity.
-    if (item.quality >= 3) {
-      const at = s.bag.findIndex((i) => i.quality < 3 && !i.locked);
-      if (at >= 0) {
-        const [old] = s.bag.splice(at, 1);
-        s.gold += 10 * (old.quality + 1);
-      }
-      s.bag.push(item);
-      return true;
-    }
-    s.gold += 10 * (item.quality + 1);
-    return false;
-  }
-  s.bag.push(item);
-  return true;
+  return acceptLoot(s, item) !== 'sold';
 }
 export type SortOrder = "quality" | "level" | "acquired";
 export function inventory(

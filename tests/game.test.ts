@@ -138,9 +138,12 @@ test("auto sell applies only to new common/good loot and preserves high rarity a
   s.bag = Array.from({ length: 120 }, () => ({ ...loot(1), quality: 4 }));
   const gold = s.gold;
   assert.equal(receiveItem(s, { ...loot(1), quality: 3 }), true);
-  assert.equal(s.bag.length, 121);
+  assert.equal(s.bag.length, 120);
+  assert.equal(s.stash?.length, 1);
+  assert.equal(s.stash?.[0].quality, 3);
   assert.equal(s.gold, gold);
-  assert.equal(parseSave(JSON.stringify(s)).bag.length, 121);
+  assert.equal(parseSave(JSON.stringify(s)).bag.length, 120);
+  assert.deepEqual(parseSave(JSON.stringify(s)).stash, s.stash);
   assert.ok(power(common) > 0);
 });
 test("offline drops respect saved auto sale setting", () => {
