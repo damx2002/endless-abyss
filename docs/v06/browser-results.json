@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-28T21:37:05.159Z",
+  "sizes": [
+    {
+      "name": "phone360",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "legacyPreserved": true,
+      "doubleClickCharges": 1,
+      "swapRetains": true,
+      "reloadRetains": true,
+      "backgroundCombat": true,
+      "backup": true,
+      "lowPowerNoGlow": true,
+      "noOverflow": true
+    },
+    {
+      "name": "phone390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "legacyPreserved": true,
+      "doubleClickCharges": 1,
+      "swapRetains": true,
+      "reloadRetains": true,
+      "backgroundCombat": true,
+      "backup": true,
+      "lowPowerNoGlow": true,
+      "noOverflow": true
+    },
+    {
+      "name": "s25css",
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "legacyPreserved": true,
+      "doubleClickCharges": 1,
+      "swapRetains": true,
+      "reloadRetains": true,
+      "backgroundCombat": true,
+      "backup": true,
+      "lowPowerNoGlow": true,
+      "noOverflow": true
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "legacyPreserved": true,
+      "doubleClickCharges": 1,
+      "swapRetains": true,
+      "reloadRetains": true,
+      "backgroundCombat": true,
+      "backup": true,
+      "lowPowerNoGlow": true,
+      "noOverflow": true
+    }
+  ],
+  "productionWrites": 0,
+  "video": "media/forge-workflow.mp4",
+  "videoDurationSeconds": 45.88,
+  "videoNote": "Actual browser recording; synthetic local save; no production network. Recorded first complete V0.6 flow, before wording-only gain explanation refinement."
+}

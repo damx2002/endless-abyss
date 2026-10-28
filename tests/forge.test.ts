@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh,loot,stats,parseSave,emptyStats,slots} from '../src/game';
+import {fresh,loot,stats,parseSave,emptyStats,slots,offline} from '../src/game';
 import {effectiveItemStats,forgeLevel,forgeCost,forgeQuote,forgeSlot} from '../src/forge';
 import {sellMany,undoSale,equipStored} from '../src/inventory';
 import {CloudSync,RevisionConflict,payloadFor,type CloudRecord} from '../src/cloud-sync';
@@ -47,4 +47,8 @@ test('forge payload changes participate in CAS; conflicting device rejected, oth
  await ca.connect(port);await ca.choose('local');await cb.connect(port);await cb.choose('cloud');
  forgeSlot(a,'武器',forgeQuote(a,'武器'));now+=60000;await ca.sync(true);assert.equal(parseSave(remote!.payload).forge?.武器,1);
  forgeSlot(b,'武器',forgeQuote(b,'武器'));b.gold-=1;await cb.sync(true);assert.ok(cb.view.choice);assert.equal(parseSave(remote!.payload).gold,a.gold);assert.throws(()=>forgeSlot(b,'武器',forgeQuote(b,'武器'),!!cb.view.choice));assert.equal(fresh().forge,undefined);assert.ok(payloadFor(a).includes('forge'));
+});
+
+test('forging and offline settlement preserve pending Boss/frontier; repeated claim has no rewards',()=>{
+ const s=fixture();s.level=170;s.clears=12;s.floor=30;s.battle=5;s.progress={floor:30,battle:5};s.forge={武器:10};const now=100000000;s.savedAt=now-28800000;const prior=structuredClone(s);const reward=offline(s,now,()=>0);assert.ok(reward);assert.equal(s.floor,prior.floor);assert.equal(s.battle,5);assert.deepEqual(s.progress,prior.progress);assert.equal(s.clears,12);assert.deepEqual(s.gear,prior.gear);assert.deepEqual(s.forge,prior.forge);const after=JSON.stringify(s);assert.equal(offline(s,now,()=>0),null);assert.equal(JSON.stringify(s),after);
 });

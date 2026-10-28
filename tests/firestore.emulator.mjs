@@ -19,6 +19,7 @@ import {
 } from "firebase/firestore";
 import { createCloudPort } from "../src/cloud-firestore.ts";
 import { fresh, loot, parseSave } from "../src/game.ts";
+import {forgeSlot,forgeQuote} from "../src/forge.ts";
 import { sellMany, undoSale } from "../src/inventory.ts";
 import { payloadFor, RevisionConflict } from "../src/cloud-sync.ts";
 for (const [label, rulesFile, strict] of [
@@ -164,11 +165,11 @@ test('V0.5.3 inventory sale/undo and overflow metadata round-trip through real S
     await env.clearFirestore();
     const a=createCloudPort(env.authenticatedContext('loot-owner').firestore(),'loot-owner');
     const b=createCloudPort(env.authenticatedContext('loot-owner').firestore(),'loot-owner');
-    const s=fresh();s.lootPolicy='smart';s.cleanup={mode:'low',highQuality:true};s.bag=[loot(30,()=>0,13)];s.stash=[loot(30,()=>.99,13)];s.pendingLoot=loot(30,()=>.99,13);s.deferredLoot={floor:30,cycle:13,count:3};
-    await a.write(payloadFor(s),null);const receipt=sellMany(s,[s.bag[0].id]);await a.write(payloadFor(s),1);
-    const read=parseSave((await b.read()).payload);assert.equal(read.bag.length,0);assert.deepEqual(read.stash,s.stash);assert.deepEqual(read.pendingLoot,s.pendingLoot);assert.deepEqual(read.deferredLoot,s.deferredLoot);assert.deepEqual(read.cleanup,s.cleanup);
-    read.gold+=100;await b.write(payloadFor(read),2);undoSale(s,receipt);
+    const s=fresh();s.gold=1000;s.gear.武器=loot(30,()=>0,13);s.lootPolicy='smart';s.cleanup={mode:'low',highQuality:true};s.bag=[loot(30,()=>0,13)];s.stash=[loot(30,()=>.99,13)];s.pendingLoot=loot(30,()=>.99,13);s.deferredLoot={floor:30,cycle:13,count:3};
+    await a.write(payloadFor(s),null);const receipt=sellMany(s,[s.bag[0].id]);forgeSlot(s,'武器',forgeQuote(s,'武器'));await a.write(payloadFor(s),1);
+    const read=parseSave((await b.read()).payload);assert.equal(read.bag.length,0);assert.deepEqual(read.stash,s.stash);assert.deepEqual(read.pendingLoot,s.pendingLoot);assert.deepEqual(read.deferredLoot,s.deferredLoot);assert.deepEqual(read.cleanup,s.cleanup);assert.equal(read.forge.武器,1);assert.deepEqual(read.gear,s.gear);
+    forgeSlot(read,'武器',forgeQuote(read,'武器'));read.gold+=100;await b.write(payloadFor(read),2);undoSale(s,receipt);
     await assert.rejects(()=>a.write(payloadFor(s),2),e=>e instanceof RevisionConflict);
-    const latest=await b.read();assert.equal(latest.revision,3);assert.equal(parseSave(latest.payload).bag.length,0);assert.equal(parseSave(latest.payload).gold,read.gold);
+    const latest=await b.read();assert.equal(latest.revision,3);assert.equal(parseSave(latest.payload).bag.length,0);assert.equal(parseSave(latest.payload).gold,read.gold);assert.equal(parseSave(latest.payload).forge.武器,2);assert.equal(s.forge.武器,1);await assertFails(getDoc(doc(env.authenticatedContext('different-forge-owner').firestore(),'users/loot-owner/saves/main')));
   }finally{await env.cleanup();}
 });

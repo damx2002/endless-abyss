@@ -163,7 +163,7 @@ function updateBars() {
   const m = monster(state),
     v = stats(state);
   document.querySelector(".battle-info")!.classList.toggle("boss-fight", m.boss);
-  $("hero-hp").textContent = `${Math.max(0, Math.ceil(heroHP))} / ${v.hp}`;
+  $("hero-hp").textContent = `${Math.max(0, Math.ceil(heroHP))} / ${format("hp",v.hp)}`;
   $("enemy-hp").textContent = `${Math.max(0, Math.ceil(foeHP))} / ${m.hp}`;
   $("enemy-name").textContent = m.name;
   $("hero-bar").style.width = `${(Math.max(0, heroHP) / v.hp) * 100}%`;
