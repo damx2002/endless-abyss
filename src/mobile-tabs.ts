@@ -82,7 +82,7 @@ export function mountCloudSummary() {
       : /請選擇/.test(text) ? "請選擇存檔"
       : /未登入/.test(text) ? "未登入"
       : /離線/.test(text) ? "離線，暫存本機"
-      : /同步完成|已載入|已是最新/.test(text) ? "上次同步完成"
+      : /同步完成|已載入|已是最新|已安全續接/.test(text) ? "上次同步完成"
       : /正在/.test(text) ? "同步處理中"
       : /稍候|變更已保留/.test(text) ? "待同步"
       : /失敗|無法|受保護|未驗證/.test(text) ? "需處理，查看設定"

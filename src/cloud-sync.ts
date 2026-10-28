@@ -9,6 +9,10 @@ export interface CloudPort {
   read(): Promise<CloudRecord | null>;
   write(payload: string, expected: number | null): Promise<CloudRecord>;
 }
+export interface ResumePort {
+  assess(uid:string,remote:CloudRecord|null,local:State):Promise<'verified'|'unverified'|'changed'|'different-account'>;
+  confirm(uid:string,remote:CloudRecord,local:State,valid:()=>boolean):Promise<boolean>;
+}
 export class RevisionConflict extends Error {
   constructor(public remote: CloudRecord | null) {
     super("revision-conflict");
@@ -53,11 +57,13 @@ export function fingerprint(s: State) {
 export interface SyncView {
   phase: string;
   lastSync: number | null;
-  choice?: { remote: CloudRecord | null };
+  choice?: { remote: CloudRecord | null; reason?: "first"|"conflict"|"account" };
   error?: string;
 }
 export class CloudSync {
   private port: CloudPort | null = null;
+  private uid:string|undefined;
+  get scope(){return this.session;}
   private session = 0;
   private busy = false;
   private expected: number | null = null;
@@ -72,6 +78,7 @@ export class CloudSync {
     private replace: (s: State) => void,
     private notify: (view: SyncView) => void,
     private now = Date.now,
+    private resume?:ResumePort,
   ) {}
   private emit(phase: string, choice?: SyncView["choice"], error?: string) {
     this.view = { phase, lastSync: this.view.lastSync, choice, error };
@@ -80,6 +87,7 @@ export class CloudSync {
   disconnect() {
     this.session++;
     this.port = null;
+    this.uid=undefined;
     this.busy = false;
     this.blocked = true;
     this.lastWrite = -Infinity;
@@ -92,9 +100,10 @@ export class CloudSync {
     if (this.port)
       this.emit("目前離線；本機進度保留，恢復連線後再同步", this.view.choice);
   }
-  async connect(port: CloudPort) {
+  async connect(port: CloudPort,uid?:string) {
     this.disconnect();
     this.port = port;
+    this.uid=uid;
     const token = this.session;
     this.busy = true;
     this.emit("正在讀取雲端存檔");
@@ -102,7 +111,19 @@ export class CloudSync {
       const remote = await port.read();
       if (token !== this.session) return;
       if (remote) decodeRecord(remote);
-      this.emit("請選擇保留的存檔", { remote });
+      const local=this.local();
+      const verdict=uid&&this.resume?await this.resume.assess(uid,remote,local):"unverified";
+      if(token!==this.session)return;
+      const identical=!!uid&&!!remote&&verdict==="unverified"&&fingerprint(parseSave(remote.payload))===fingerprint(local);
+      if(remote&&(verdict==="verified"||identical)){
+        this.expected=remote.revision;this.baseline=fingerprint(parseSave(remote.payload));this.blocked=false;
+        await this.remember(remote,local,token);
+        if(token!==this.session)return;
+        this.view.lastSync=this.now();this.emit("已安全續接雲端；本機進度保留");
+      }else{
+        const reason=verdict==="changed"?"conflict":verdict==="different-account"?"account":"first";
+        this.emit(reason==="conflict"?"其他裝置已有變更，請選擇存檔":reason==="account"?"帳號不同，請選擇保留的存檔":"請選擇保留的存檔",{remote,reason});
+      }
     } catch (e) {
       if (token === this.session)
         this.emit("無法讀取雲端；本機進度保留", undefined, errorCode(e));
@@ -122,7 +143,7 @@ export class CloudSync {
         if (token !== this.session) return;
         if (latest) decodeRecord(latest);
         if (latest?.revision !== remote.revision) {
-          this.emit("雲端又有變更，請重新選擇", { remote: latest });
+          this.emit("雲端又有變更，請重新選擇", { remote: latest,reason:"conflict" });
           return;
         }
         const s = parseSave(remote.payload);
@@ -131,6 +152,8 @@ export class CloudSync {
         this.baseline = fingerprint(this.local());
         this.blocked = false;
         this.view.lastSync = this.now();
+        await this.remember(remote,this.local(),token);
+        if(token!==this.session)return;
         this.emit("已載入雲端存檔");
       } catch (e) {
         if (token === this.session)
@@ -163,7 +186,7 @@ export class CloudSync {
   async sync(manual = false) {
     if (!this.port || this.busy || this.view.choice) return;
     if (this.blocked) {
-      if (manual) await this.connect(this.port);
+      if (manual) await this.connect(this.port,this.uid);
       return;
     }
     if (!manual && this.now() < this.nextAttempt) return;
@@ -184,9 +207,11 @@ export class CloudSync {
         if (remote) decodeRecord(remote);
         if ((remote?.revision ?? null) !== this.expected) {
           this.blocked = true;
-          this.emit("其他裝置已有變更，請選擇存檔", { remote });
+          this.emit("其他裝置已有變更，請選擇存檔", { remote,reason:"conflict" });
         } else {
           this.view.lastSync = this.now();
+          if(remote)await this.remember(remote,this.local(),token);
+          if(token!==this.session)return;
           this.emit("已是最新，沒有需要上傳的變更");
         }
       } catch (e) {
@@ -199,6 +224,9 @@ export class CloudSync {
     }
     await this.upload(manual);
   }
+  private async remember(remote:CloudRecord,owner:State,token:number){
+    if(this.resume&&this.uid)await this.resume.confirm(this.uid,remote,owner,()=>token===this.session&&this.local()===owner);
+  }
   private async upload(manual: boolean) {
     if (!this.port || this.busy || this.blocked) return;
     if (this.now() - this.lastWrite < 15_000) {
@@ -209,6 +237,7 @@ export class CloudSync {
       port = this.port,
       expected = this.expected;
     let payload: string, snapshot: string;
+    const owner=this.local();
     try {
       payload = payloadFor(this.local());
       snapshot = fingerprint(this.local());
@@ -232,12 +261,14 @@ export class CloudSync {
       this.nextAttempt = 0;
       this.failures = 0;
       this.view.lastSync = this.now();
+      await this.remember(result,owner,token);
+      if(token!==this.session)return;
       this.emit("同步完成");
     } catch (e) {
       if (token !== this.session) return;
       if (e instanceof RevisionConflict) {
         this.blocked = true;
-        this.emit("版本衝突：自動上傳已停止，請選擇存檔", { remote: e.remote });
+        this.emit("版本衝突：自動上傳已停止，請選擇存檔", { remote: e.remote,reason:"conflict" });
       } else {
         this.failures++;
         this.nextAttempt =

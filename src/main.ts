@@ -1,3 +1,4 @@
+import {ResumeJournal} from "./cloud-resume";
 import { mountInventoryUI } from "./inventory-ui";
 import { equipStored, storageBlocked, canManuallySell } from "./inventory";
 import { mountGameNavigation, mountCloudSummary } from "./mobile-tabs";
@@ -49,6 +50,7 @@ try {
   storageOK = false;
   blocked = true;
 }
+const resumeJournal=new ResumeJournal(state,{getItem:key=>localStorage.getItem(key),setItem:(key,raw)=>localStorage.setItem(key,raw)},!blocked);
 const reward = offline(state);
 let paused = blocked;
 let heroHP = stats(state).hp;
@@ -83,18 +85,20 @@ function log(message: string) {
 function save() {
   if (blocked) {
     $("save-status").textContent = "⚠ 原存檔受保護，請先匯出備份";
-    return;
+    return false;
   }
   state.savedAt = Date.now();
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
     storageOK = true;
+    void resumeJournal.track(state);
   } catch {
     storageOK = false;
   }
   $("save-status").textContent = storageOK
     ? "● 本機已儲存"
     : "⚠ 無法儲存，請檢查瀏覽器空間";
+  return storageOK;
 }
 const names: Record<keyof Stats, string> = {
   hp: "生命",
@@ -226,6 +230,12 @@ function closeModal() {
 const bagUI = mountInventoryUI($("inventory"), {
   local: () => state, save, inspect: item => showItem(item),
   conflict: () => !!cloudSync?.view.choice, changed: render,
+  scope:()=>cloudSync?.scope??0, choice:()=>cloudSync?.view.choice,
+  beforeSale:()=>{
+    if(blocked)throw Error("原存檔受保護，請先匯出備份；未出售");
+    const raw=JSON.stringify(state);parseSave(raw);
+    localStorage.setItem(KEY+"-before-local-sale",raw);
+  },
 });
 $("gear").onclick = (e) => {
   const slot = (e.target as HTMLElement).closest<HTMLElement>("[data-slot]")
@@ -471,7 +481,9 @@ cloudSync = mountCloudUI(
     $("player-name").textContent = name;
     $("hero-name").textContent = name;
   },
+  resumeJournal,
 );
 
+new MutationObserver(()=>bagUI.render()).observe(cloudRoot,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
 mountCloudSummary();
 mountGameNavigation(() => { if (game.isBooted) game.scale.refresh(); });
