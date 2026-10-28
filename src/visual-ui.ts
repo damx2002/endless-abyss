@@ -23,7 +23,7 @@ export function mountVisualUI() {
   const nav = document.createElement("nav");
   nav.className = "rpg-nav";
   nav.setAttribute("aria-label", "遊戲導航");
-  nav.innerHTML = `<a href="#adventure" aria-current="location"><span>◇</span>冒險</a><a href="#character"><span>♧</span>角色</a><a href="#inventory"><span>▱</span>背包</a><button disabled title="後續版本開放"><span>⚒</span>鍛造<small>未開放</small></button><a href="#visual-settings"><span>☷</span>設定</a>`;
+  nav.innerHTML = `<a href="#adventure" aria-current="location"><span>◇</span>冒險</a><a href="#character"><span>♧</span>角色</a><a href="#inventory"><span>▱</span>背包</a><a href="#forge"><span>⚒</span>鍛造</a><a href="#visual-settings"><span>☷</span>設定</a>`;
   document.body.append(nav);
   const portrait = document.querySelector<HTMLImageElement>(".avatar img");
   portrait?.addEventListener("error", () => {

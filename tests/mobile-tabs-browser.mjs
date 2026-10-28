@@ -33,7 +33,7 @@ try{
   const stageTop=await page.locator('#stage').evaluate(el=>el.getBoundingClientRect().top);
   if(mobile){assert.ok(stageTop<210,'combat occupies first screen');assert.equal(await page.locator('#character').isVisible(),false);}
   const pages=[];
-  for(const tab of ['adventure','character','inventory','settings']){
+  for(const tab of ['adventure','character','inventory','forge','settings']){
    await openTab(page,tab);
    await page.waitForFunction(tab=>document.body.dataset.activeTab===tab,tab);
    assert.equal(await page.locator('.rpg-nav [aria-current]').count(),1);
@@ -108,7 +108,7 @@ try{
    await page.setViewportSize(viewport);
   }
   await openTab(page,'adventure');
-  assert.equal(await page.locator('.rpg-nav button').isDisabled(),true);
+  assert.equal(await page.locator('.rpg-nav a[href="#forge"]').count(),1);
   assert.deepEqual(errors,[]);
   report.sizes.push({name,viewport,stageTop,pages,killsGained:saved.kills-start.kills,itemsGainedBeforeSale:earned.bag.length-start.bag.length,noOverflow:true,noPageErrors:true});
   await context.close();

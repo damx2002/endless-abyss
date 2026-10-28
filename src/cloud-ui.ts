@@ -13,7 +13,7 @@ export function mountCloudUI(
   const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
     root.querySelector<T>("#" + id)!;
   const summary = (s: State) =>
-    `Lv.${s.level}／第${s.clears + 1}輪／${s.floor}層 ${s.battle}/5／金幣${s.gold}／背包${s.bag.length}件`;
+    `Lv.${s.level}／第${s.clears + 1}輪／${s.floor}層 ${s.battle}/5／金幣${s.gold}／背包${s.bag.length}件／星紋總等級${Object.values(s.forge??{}).reduce((a,b)=>a+b,0)}`;
   const sync = new CloudSync(local, replace, (v: SyncView) => {
     $("cloud-status").textContent =
       v.phase + (v.error ? "（" + v.error + "）" : "");
