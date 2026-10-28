@@ -1,3 +1,5 @@
+import { BattleStage } from "./battle-stage";
+import { mountVisualUI, equipmentIcon } from "./visual-ui";
 import { mountCloudUI } from "./cloud-ui";
 import { BALANCE as B } from "./balance";
 import Phaser from "phaser";
@@ -63,7 +65,7 @@ const escape = (s: string) =>
       ]!,
   );
 $("app").innerHTML =
-  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">放置冒險 · 第一章</span></header><main><div class="topline"><div><h1>深入黑暗，尋找微光。</h1><p>三十層地下迷宮。無數次戰鬥。屬於你的傳說。</p></div><span class="status" id="save-status"><span class="dot"></span>自動存檔已啟用</span></div><div class="layout"><section class="panel"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div id="rare-drop" role="status" hidden></div><div id="stage" role="img" aria-label="像素地下城自動戰鬥場景"></div><div class="battle-info"><div><strong id="hero-name">流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character"><div class="portrait"><div class="avatar">♜</div><div><h2><span id="player-name">流浪騎士</span> <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q, i) => `<option value="${i}">${q}</option>`).join("")}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動出售<select id="auto-sell"><option value="0">關閉</option><option value="1">普通</option><option value="2">普通＋優良</option></select></label></div><p class="tiny bag-note">史詩／傳說永不自動出售；滿包時優先替換低品質裝備，無空位則保留於溢出背包。</p><div class="items" id="items"></div></section><section class="panel save-tools"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">V0.3 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
+  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">V0.5 <b>VISUAL PROTOTYPE</b></span></header><main><div class="topline"><div><h1>以星光為刃，向未知啟程。</h1><p>星輝遺跡 · 魔法劍士的異世界旅途</p></div><span class="status" id="save-status"><span class="dot"></span>自動存檔已啟用</span></div><div class="layout"><section class="panel battle-panel" id="adventure"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="scene-heading"><div><span class="section-eyebrow">CHAPTER I · ASTRAL SANCTUM</span><h2>星輝古代遺跡</h2></div><span class="scene-tag">魔法劍士 · 美術原型</span></div><div class="stage-wrap"><div id="stage" role="img" aria-label="銀髮魔法劍士在星輝古代遺跡自動戰鬥"></div><div id="rare-drop" role="status" hidden></div><span class="stage-caption">星骸劍士／骸骨騎士 · 本章示範造型</span></div><div class="battle-info"><div><strong id="hero-name">流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character" id="character"><div class="portrait"><div class="avatar"><img src="${import.meta.env.BASE_URL}art/v05/swordsman-idle.png" alt="銀髮魔法劍士"></div><div><h2><span id="player-name">流浪騎士</span> <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory" id="inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q, i) => `<option value="${i}">${q}</option>`).join("")}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動出售<select id="auto-sell"><option value="0">關閉</option><option value="1">普通</option><option value="2">普通＋優良</option></select></label></div><p class="tiny bag-note">史詩／傳說永不自動出售；滿包時優先替換低品質裝備，無空位則保留於溢出背包。</p><div class="items" id="items"></div></section><section class="panel save-tools" id="save-backup"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">V0.5 美術原型 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
 const notifyRareDrop = createRareDropNotice($("rare-drop"));
 function log(message: string) {
   const row = document.createElement("div");
@@ -131,7 +133,7 @@ function render() {
   $("gear").innerHTML = slots
     .map((slot) => {
       const item = state.gear[slot];
-      return `<button data-slot="${slot}" class="${item ? "q" + item.quality : ""}"><small>${slot}</small>${item ? escape(item.name) : "— 空置 —"}</button>`;
+      return `<button data-slot="${slot}" class="${item ? "q" + item.quality : ""}">${equipmentIcon(slot)}<small>${slot}</small>${item ? escape(item.name) : "— 空置 —"}</button>`;
     })
     .join("");
   $<HTMLSelectElement>("auto-sell").value = String(state.autoSell);
@@ -140,7 +142,7 @@ function render() {
     ? visible
         .map(
           (i) =>
-            `<button class="item q${i.quality}" data-item="${escape(i.id)}">${i.locked ? "🔒 " : ""}${escape(i.name)}<small>${qualities[i.quality]} · ${i.slot} · 地下 ${i.level} 層</small><small>${Object.entries(
+            `<button class="item q${i.quality}" data-item="${escape(i.id)}">${equipmentIcon(i.slot)}${i.locked ? "🔒 " : ""}${escape(i.name)}<small>${qualities[i.quality]} · ${i.slot} · 地下 ${i.level} 層</small><small>${Object.entries(
               i.stats,
             )
               .filter(([, n]) => n > 0)
@@ -157,6 +159,7 @@ function render() {
 function updateBars() {
   const m = monster(state),
     v = stats(state);
+  document.querySelector(".battle-info")!.classList.toggle("boss-fight", m.boss);
   $("hero-hp").textContent = `${Math.max(0, Math.ceil(heroHP))} / ${v.hp}`;
   $("enemy-hp").textContent = `${Math.max(0, Math.ceil(foeHP))} / ${m.hp}`;
   $("enemy-name").textContent = m.name;
@@ -250,163 +253,24 @@ $("sell").onclick = () => {
   save();
   render();
 };
-class Dungeon extends Phaser.Scene {
-  hero!: Phaser.GameObjects.Container;
-  foe!: Phaser.GameObjects.Container;
+class Dungeon extends BattleStage {
   foeType = "";
   seenEncounter = 0;
   lastHero = 0;
   lastFoe = 0;
-  torches: Phaser.GameObjects.Arc[] = [];
-  constructor() {
-    super("dungeon");
-  }
   create() {
-    const g = this.add.graphics();
-    g.fillStyle(0x171822);
-    g.fillRect(0, 0, 640, 320);
-    for (let y = 0; y < 240; y += 32)
-      for (let x = -32; x < 640; x += 64) {
-        const xx = x + (y % 64 === 0 ? 0 : 32);
-        g.fillStyle(((x + y) / 32) % 3 === 0 ? 0x252631 : 0x20212c);
-        g.fillRect(xx + 2, y + 2, 60, 28);
-        g.fillStyle(0x2b2c36);
-        g.fillRect(xx + 4, y + 3, 56, 2);
-      }
-    for (let x = 0; x < 640; x += 64) {
-      g.fillStyle(0x31303c);
-      g.fillRect(x, 240, 62, 4);
-      g.fillStyle(0x22232d);
-      g.fillRect(x, 246, 62, 72);
-    }
-    for (const x of [42, 565]) {
-      g.fillStyle(0x34333e);
-      g.fillRect(x, 0, 30, 245);
-      g.fillStyle(0x46414a);
-      for (let y = 0; y < 240; y += 40) g.fillRect(x - 4, y, 38, 6);
-    }
-    g.fillStyle(0x101119);
-    g.fillRect(260, 100, 115, 140);
-    g.fillStyle(0x383541);
-    g.fillRect(251, 93, 9, 147);
-    g.fillRect(375, 93, 9, 147);
-    g.fillRect(260, 84, 115, 16);
-    for (const x of [130, 500]) {
-      g.fillStyle(0x65422c);
-      g.fillRect(x, 122, 7, 30);
-      this.add.circle(x + 4, 121, 28, 0xffa348, 0.06);
-      this.torches.push(this.add.circle(x + 4, 121, 7, 0xffad55));
-      this.add.rectangle(x + 4, 118, 5, 10, 0xffdf8c);
-    }
-    this.add.ellipse(180, 256, 100, 13, 0x000000, 0.35);
-    this.add.ellipse(458, 256, 110, 14, 0x000000, 0.35);
-    this.hero = this.makeHero();
-    this.foe = this.add.container(455, 250);
+    super.create();
     this.setFoe();
-    this.add.text(16, 16, "ABYSS / AUTO EXPLORATION", {
-      fontFamily: "monospace",
-      fontSize: "10px",
-      color: "#777180",
-    });
     this.lastHero = this.time.now;
     this.lastFoe = this.time.now;
   }
-  makeHero() {
-    const c = this.add.container(180, 250),
-      g = this.add.graphics();
-    const p = (color: number, x: number, y: number, w: number, h: number) => {
-      g.fillStyle(color);
-      g.fillRect(x, y, w, h);
-    };
-    p(0x733e56, -22, -53, 32, 48);
-    p(0x3e4056, -14, -10, 10, 12);
-    p(0x3e4056, 5, -10, 10, 12);
-    p(0x9aa5b7, -18, -52, 36, 37);
-    p(0xc0c7ca, -13, -49, 26, 8);
-    p(0x686b87, -3, -49, 6, 34);
-    p(0xd1b798, -11, -70, 24, 18);
-    p(0x9ba9bd, -15, -83, 32, 17);
-    p(0x717b94, -15, -70, 8, 13);
-    p(0x202535, 5, -69, 4, 4);
-    p(0xc8d5dd, 29, -58, 6, 43);
-    p(0xe2e8de, 29, -67, 6, 12);
-    p(0xcba96b, 20, -22, 23, 5);
-    p(0x795940, 29, -16, 6, 13);
-    p(0x6b7d95, -28, -42, 13, 28);
-    c.add(g);
-    return c;
-  }
   setFoe() {
-    this.foe.removeAll(true);
     const m = monster(state);
     this.foeType = m.name;
-    const g = this.add.graphics();
-    const p = (color: number, x: number, y: number, w: number, h: number) => {
-      g.fillStyle(color);
-      g.fillRect(x, y, w, h);
-    };
-    if (m.name.includes("史萊姆")) {
-      p(0x48796d, -30, -30, 60, 29);
-      p(0x619b85, -23, -43, 46, 30);
-      p(0x81b59b, -13, -48, 26, 12);
-      p(0xd4dfa1, -18, -29, 8, 6);
-      p(0xd4dfa1, 10, -29, 8, 6);
-    } else if (m.name.includes("蝙蝠")) {
-      p(0x77618f, -15, -48, 30, 32);
-      p(0x514368, -49, -57, 34, 19);
-      p(0x514368, 15, -57, 34, 19);
-      p(0x77618f, -42, -41, 27, 13);
-      p(0x77618f, 15, -41, 27, 13);
-      p(0xe5a7a1, -10, -41, 6, 5);
-      p(0xe5a7a1, 5, -41, 6, 5);
-    } else {
-      const color = m.boss ? 0x9c6689 : 0xbbb6a8;
-      p(color, -19, -79, 38, 29);
-      p(0x282431, -13, -68, 9, 8);
-      p(0x282431, 5, -68, 9, 8);
-      p(color, -20, -44, 40, 28);
-      p(color, -17, -12, 11, 13);
-      p(color, 6, -12, 11, 13);
-      p(color, -31, -45, 9, 30);
-      p(color, 24, -45, 9, 30);
-      p(0x3d3745, -13, -36, 26, 4);
-      p(0x3d3745, -13, -27, 26, 4);
-      if (m.boss) {
-        p(0xd6b36c, -24, -87, 48, 9);
-        p(0xd6b36c, -24, -99, 8, 14);
-        p(0xd6b36c, -4, -103, 8, 18);
-        p(0xd6b36c, 16, -99, 8, 14);
-        p(0x814b68, -34, -50, 10, 45);
-      }
-    }
-    this.foe.add(g);
-    this.foe.setScale(m.boss ? 1.25 : 1);
-  }
-  hit(target: Phaser.GameObjects.Container, amount: number, crit = false) {
-    const x = target.x,
-      y = target.y;
-    const t = this.add
-      .text(x, y - 95, `${crit ? "暴擊 " : ""}${amount}`, {
-        fontFamily: "monospace",
-        fontSize: crit ? "22px" : "17px",
-        color: target === this.hero ? "#ef9a9a" : crit ? "#ffe3a2" : "#eee5d3",
-        stroke: "#16151f",
-        strokeThickness: 4,
-      })
-      .setOrigin(0.5);
-    this.tweens.add({
-      targets: t,
-      y: y - 138,
-      alpha: 0,
-      duration: 800,
-      onComplete: () => t.destroy(),
-    });
-    this.tweens.add({ targets: target, alpha: 0.35, duration: 80, yoyo: true });
+    this.presentFoe(m.boss);
   }
   update(time: number) {
-    this.torches.forEach((t, i) =>
-      t.setAlpha(0.7 + Math.sin(time / 130 + i) * 0.25),
-    );
+    this.animateWorld(time);
     if (this.seenEncounter !== encounter) {
       this.seenEncounter = encounter;
       this.lastHero = time;
@@ -435,15 +299,11 @@ class Dungeon extends Phaser.Scene {
         1,
         Math.round((v.atk - m.def) * (crit ? v.critDmg : 1)),
       );
-      this.tweens.add({
-        targets: this.hero,
-        x: 205,
-        duration: 110,
-        yoyo: true,
-      });
+      this.heroAttack(crit);
       foeHP -= damage;
       this.hit(this.foe, damage, crit);
       if (foeHP <= 0) {
+        this.defeatFoe();
         const oldLevel = state.level,
           oldFloor = state.floor;
         const item = win(state);
@@ -455,7 +315,7 @@ class Dungeon extends Phaser.Scene {
           heroHP = stats(state).hp;
           log(`升級！現在是 Lv.${state.level}`);
         }
-        if (item) notifyRareDrop(item);
+        if (item) { notifyRareDrop(item); this.rareDrop(item.quality); }
         if (item)
           log(
             `擊敗${m.name}，發現【${qualities[item.quality]}】${item.name}${state.bag.some((i) => i.id === item.id) ? "" : "（已自動出售）"}`,
@@ -479,7 +339,7 @@ class Dungeon extends Phaser.Scene {
       this.lastFoe = time;
       const damage = Math.max(1, monster(state).atk - stats(state).def);
       heroHP -= damage;
-      this.tweens.add({ targets: this.foe, x: 435, duration: 120, yoyo: true });
+      this.enemyAttack();
       this.hit(this.hero, damage);
       if (heroHP <= 0) {
         heroHP = 0;
@@ -493,14 +353,17 @@ class Dungeon extends Phaser.Scene {
     }
   }
 }
+mountVisualUI();
 render();
 log("營火漸暗。你的深淵探索，從此刻開始。");
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: "stage",
-  width: 640,
-  height: 320,
-  pixelArt: true,
+  width: 960,
+  height: 540,
+  pixelArt: false,
+  antialias: true,
+  fps: { target: 60, limit: 60 },
   backgroundColor: "#171822",
   scene: Dungeon,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
@@ -632,6 +495,7 @@ $("fallback").onchange = () => {
 
 const cloudRoot = document.createElement("section");
 cloudRoot.className = "panel cloud-panel";
+cloudRoot.id = "cloud-account";
 document
   .querySelector("main")!
   .insertBefore(cloudRoot, document.querySelector("footer"));

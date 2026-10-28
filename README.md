@@ -68,3 +68,9 @@ CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 新增 Google 登入、Firestore revision transaction 同步與衝突選擇，原本 localStorage 遊戲及 JSON 匯入匯出保留。設定、文件合約、測試及限制請見 [雲端存檔說明](docs/cloud-save.md)。未設定 Firebase 時仍可離線遊玩；本次不更改 GitHub Pages 部署流程，也不引入自動合併。
 
 玩家帳號已在同一雲端功能中加入電子郵件註冊／暱稱、登入與持續登入、驗證信、忘記／重設密碼，並保留 Google 登入及需確認的登入方式連結。Firebase Console 需另行啟用 Email/Password 和單一信箱單一帳號設定；設定步驟與實際 Auth Emulator 測試見雲端存檔說明。
+
+## V0.5 星輝遺跡美術原型
+
+以 main 的 V0.4 帳號／雲端存檔為基礎，加入原創日系魔法劍士、星輝遺跡及骸骨敵人美術、Phaser 視覺 adapter、手機導航和獨立特效偏好。角色存檔仍為 version 3，戰鬥與掉落數值不變。
+
+功能範圍、素材規格與尚待改善項目見 [V0.5 原型](docs/v05/README.md)。本機開發時可在 `/endless-abyss/visual-demo.html` 操作不讀寫角色的動畫展示。`npm run test:visual` 產生手機／桌機截圖、影片與效能 smoke 紀錄。
