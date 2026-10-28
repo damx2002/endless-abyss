@@ -1,4 +1,4 @@
-name: V0.4 Cloud PR validation
+name: Game and cloud PR validation
 
 on:
   push:
@@ -6,6 +6,8 @@ on:
       - feat/firebase-cloud-save
   pull_request:
     paths:
+      - 'public/**'
+      - 'visual-demo.html'
       - 'src/**'
       - 'tests/**'
       - 'firebase/**'
@@ -68,6 +70,17 @@ jobs:
 
       - name: Cloud sync UI, conflict and backup scenarios (mock transport)
         run: npm run test:cloud-browser
+
+      - name: V0.5 mobile/desktop art, save safety and animation lifetime checks
+        run: npm run test:visual
+
+      - name: Upload V0.5 screenshots and animation exhibit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v05-visual-validation
+          path: .local/v05-validation/
+          if-no-files-found: ignore
 
       - name: Firebase SDK with isolated local Auth and Firestore emulators
         shell: bash
