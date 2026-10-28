@@ -1,0 +1,338 @@
+[
+  {
+    "model": "gentle",
+    "cycle": 1,
+    "multiplier": 1,
+    "drops": 6000,
+    "meanPower": 161,
+    "p10": 59,
+    "p90": 311,
+    "firstUpgradeDrop": 3,
+    "referenceUpgrades": 24,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 7749,
+      "atk": 1204,
+      "def": 914,
+      "crit": 0.2617,
+      "critDmg": 2.1449999999999996
+    },
+    "bossBefore": 1.82,
+    "bossAfter": 1.82,
+    "bossWin": "victory"
+  },
+  {
+    "model": "gentle",
+    "cycle": 5,
+    "multiplier": 1.561,
+    "drops": 6000,
+    "meanPower": 249,
+    "p10": 89,
+    "p90": 484,
+    "firstUpgradeDrop": 3,
+    "referenceUpgrades": 28,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 9741,
+      "atk": 1492,
+      "def": 1236,
+      "crit": 0.2738,
+      "critDmg": 2.1878
+    },
+    "bossBefore": 8.28,
+    "bossAfter": 3.86,
+    "bossWin": "victory"
+  },
+  {
+    "model": "gentle",
+    "cycle": 13,
+    "multiplier": 1.901,
+    "drops": 6000,
+    "meanPower": 303,
+    "p10": 105,
+    "p90": 589,
+    "firstUpgradeDrop": 3,
+    "referenceUpgrades": 29,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 10949,
+      "atk": 1667,
+      "def": 1429,
+      "crit": 0.2773,
+      "critDmg": 2.2009
+    },
+    "bossBefore": 21.92,
+    "bossAfter": 12.2,
+    "bossWin": "victory"
+  },
+  {
+    "model": "gentle",
+    "cycle": 20,
+    "multiplier": 2.06,
+    "drops": 6000,
+    "meanPower": 328,
+    "p10": 115,
+    "p90": 638,
+    "firstUpgradeDrop": 3,
+    "referenceUpgrades": 28,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 11514,
+      "atk": 1748,
+      "def": 1519,
+      "crit": 0.27859999999999996,
+      "critDmg": 2.2050999999999994
+    },
+    "bossBefore": 24.52,
+    "bossAfter": 18.88,
+    "bossWin": "victory"
+  },
+  {
+    "model": "moderate",
+    "cycle": 1,
+    "multiplier": 1,
+    "drops": 6000,
+    "meanPower": 161,
+    "p10": 59,
+    "p90": 311,
+    "firstUpgradeDrop": 3,
+    "referenceUpgrades": 24,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 7749,
+      "atk": 1204,
+      "def": 914,
+      "crit": 0.2617,
+      "critDmg": 2.1449999999999996
+    },
+    "bossBefore": 1.82,
+    "bossAfter": 1.82,
+    "bossWin": "victory"
+  },
+  {
+    "model": "moderate",
+    "cycle": 5,
+    "multiplier": 1.777,
+    "drops": 6000,
+    "meanPower": 283,
+    "p10": 99,
+    "p90": 552,
+    "firstUpgradeDrop": 3,
+    "referenceUpgrades": 28,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 10508,
+      "atk": 1602,
+      "def": 1358,
+      "crit": 0.2738,
+      "critDmg": 2.1878
+    },
+    "bossBefore": 8.28,
+    "bossAfter": 3.86,
+    "bossWin": "victory"
+  },
+  {
+    "model": "moderate",
+    "cycle": 13,
+    "multiplier": 2.249,
+    "drops": 6000,
+    "meanPower": 357,
+    "p10": 123,
+    "p90": 696,
+    "firstUpgradeDrop": 3,
+    "referenceUpgrades": 28,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 12185,
+      "atk": 1844,
+      "def": 1628,
+      "crit": 0.2773,
+      "critDmg": 2.2009
+    },
+    "bossBefore": 21.92,
+    "bossAfter": 11.72,
+    "bossWin": "victory"
+  },
+  {
+    "model": "moderate",
+    "cycle": 20,
+    "multiplier": 2.471,
+    "drops": 6000,
+    "meanPower": 392,
+    "p10": 135,
+    "p90": 764,
+    "firstUpgradeDrop": 2,
+    "referenceUpgrades": 29,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 12975,
+      "atk": 1958,
+      "def": 1756,
+      "crit": 0.27859999999999996,
+      "critDmg": 2.2050999999999994
+    },
+    "bossBefore": 24.52,
+    "bossAfter": 15.32,
+    "bossWin": "victory"
+  },
+  {
+    "model": "steep",
+    "cycle": 1,
+    "multiplier": 1,
+    "drops": 6000,
+    "meanPower": 161,
+    "p10": 59,
+    "p90": 311,
+    "firstUpgradeDrop": 3,
+    "referenceUpgrades": 24,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 7749,
+      "atk": 1204,
+      "def": 914,
+      "crit": 0.2617,
+      "critDmg": 2.1449999999999996
+    },
+    "bossBefore": 1.82,
+    "bossAfter": 1.82,
+    "bossWin": "victory"
+  },
+  {
+    "model": "steep",
+    "cycle": 5,
+    "multiplier": 2.029,
+    "drops": 6000,
+    "meanPower": 323,
+    "p10": 114,
+    "p90": 629,
+    "firstUpgradeDrop": 3,
+    "referenceUpgrades": 29,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 11404,
+      "atk": 1733,
+      "def": 1503,
+      "crit": 0.2738,
+      "critDmg": 2.1878
+    },
+    "bossBefore": 8.28,
+    "bossAfter": 3.86,
+    "bossWin": "victory"
+  },
+  {
+    "model": "steep",
+    "cycle": 13,
+    "multiplier": 2.653,
+    "drops": 6000,
+    "meanPower": 421,
+    "p10": 147,
+    "p90": 820,
+    "firstUpgradeDrop": 2,
+    "referenceUpgrades": 30,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 13624,
+      "atk": 2053,
+      "def": 1859,
+      "crit": 0.2773,
+      "critDmg": 2.2009
+    },
+    "bossBefore": 21.92,
+    "bossAfter": 10,
+    "bossWin": "victory"
+  },
+  {
+    "model": "steep",
+    "cycle": 20,
+    "multiplier": 2.947,
+    "drops": 6000,
+    "meanPower": 468,
+    "p10": 162,
+    "p90": 910,
+    "firstUpgradeDrop": 2,
+    "referenceUpgrades": 30,
+    "before": {
+      "hp": 5296,
+      "atk": 1001,
+      "def": 662,
+      "crit": 0.21000000000000002,
+      "critDmg": 1.9499999999999997
+    },
+    "after": {
+      "hp": 14667,
+      "atk": 2204,
+      "def": 2027,
+      "crit": 0.27859999999999996,
+      "critDmg": 2.2050999999999994
+    },
+    "bossBefore": 24.52,
+    "bossAfter": 14.3,
+    "bossWin": "victory"
+  }
+]

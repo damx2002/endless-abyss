@@ -34,7 +34,7 @@ export function mountCloudUI(
   });
   $("cloud-backup").onclick = () => {
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify(local(), null, 2)], {
+      new Blob([JSON.stringify(local())], {
         type: "application/json",
       }),
     );

@@ -5,6 +5,7 @@ on:
     branches:
       - feat/firebase-cloud-save
       - feat/v0.5.2-combat-renewal
+      - feat/v0.5.3-abyss-loot
   pull_request:
     paths:
       - 'public/**'
@@ -54,6 +55,9 @@ jobs:
       - name: Combat balance simulations and legacy progression
         run: npm run simulate:combat
 
+      - name: Cycle loot distributions and upgrade progression
+        run: npm run simulate:loot
+
       - name: Production build
         run: npm run build
 
@@ -86,6 +90,9 @@ jobs:
       - name: V0.5.2 actual combat, visual parity and resource lifetime
         run: npm run test:combat-browser
 
+      - name: V0.5.3 mobile inventory, batch sale, undo and capacity
+        run: npm run test:inventory-browser
+
       - name: Upload V0.5 screenshots and animation exhibit
         if: always()
         uses: actions/upload-artifact@v4
@@ -95,6 +102,9 @@ jobs:
             .local/v05-validation/
             .local/v051-validation/
             .local/v052-validation/
+            .local/v053-validation/
+            docs/v053/loot-simulation.json
+            docs/v053/progression.csv
             docs/v052/simulation.json
             docs/v052/campaigns.json
           if-no-files-found: ignore

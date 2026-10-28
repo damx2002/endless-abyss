@@ -1,6 +1,6 @@
 {
   "name": "endless-abyss",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,9 @@
     "test:visual": "node tests/visual-browser.mjs",
     "test:tabs": "node tests/mobile-tabs-browser.mjs",
     "test:combat-browser": "node tests/combat-browser.mjs",
-    "simulate:combat": "tsx scripts/simulate-combat.ts"
+    "simulate:combat": "tsx scripts/simulate-combat.ts",
+    "simulate:loot": "tsx scripts/simulate-loot.ts",
+    "test:inventory-browser": "node tests/inventory-browser.mjs"
   },
   "dependencies": {
     "firebase": "12.19.0",

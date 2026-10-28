@@ -1,0 +1,2115 @@
+{
+  "date": "2026-10-28T08:45:22.435Z",
+  "productionWrites": 0,
+  "checks": [
+    "actual engine tour: shield elite, mage, two-phase boss; three skills, real hits and absorption; retained objects return to baseline",
+    "effects on vs effects off + low power: identical actual engine events, damage, casts, outcome and elapsed combat time"
+  ],
+  "resources": {
+    "objects": 32,
+    "pending": 0,
+    "timers": 0
+  },
+  "tour": {
+    "completed": [
+      "shield",
+      "mage",
+      "boss"
+    ],
+    "trace": [
+      {
+        "at": 980,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 0,
+          "absorbed": 927,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 1300,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 144,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 1880,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 0,
+          "absorbed": 1870,
+          "crit": true,
+          "index": 1
+        }
+      },
+      {
+        "at": 1880,
+        "wave": "shield",
+        "event": {
+          "type": "cast",
+          "skill": "dance",
+          "rank": 5
+        }
+      },
+      {
+        "at": 2020,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 671,
+          "absorbed": 149,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 2020,
+        "wave": "shield",
+        "event": {
+          "type": "break",
+          "target": "enemy"
+        }
+      },
+      {
+        "at": 2200,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 2360,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 3
+        }
+      },
+      {
+        "at": 2600,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 144,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 2720,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 3500,
+        "wave": "shield",
+        "event": {
+          "type": "cast",
+          "skill": "thunder",
+          "rank": 4
+        }
+      },
+      {
+        "at": 3920,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "thunder",
+          "damage": 2292,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 3920,
+        "wave": "shield",
+        "event": {
+          "type": "shield",
+          "target": "enemy",
+          "amount": 1263
+        }
+      },
+      {
+        "at": 3920,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 144,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 4080,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 0,
+          "absorbed": 927,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 4900,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 591,
+          "absorbed": 336,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 4900,
+        "wave": "shield",
+        "event": {
+          "type": "break",
+          "target": "enemy"
+        }
+      },
+      {
+        "at": 5280,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 144,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 5840,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 6520,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 144,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 6520,
+        "wave": "shield",
+        "event": {
+          "type": "cast",
+          "skill": "ward",
+          "rank": 4
+        }
+      },
+      {
+        "at": 6520,
+        "wave": "shield",
+        "event": {
+          "type": "shield",
+          "target": "hero",
+          "amount": 1192
+        }
+      },
+      {
+        "at": 6700,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 7680,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 7920,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 0,
+          "absorbed": 144,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 8280,
+        "wave": "shield",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 1870,
+          "absorbed": 0,
+          "crit": true,
+          "index": 1
+        }
+      },
+      {
+        "at": 8280,
+        "wave": "shield",
+        "event": {
+          "type": "victory"
+        }
+      },
+      {
+        "at": 9080,
+        "wave": "mage",
+        "event": {
+          "type": "cast",
+          "skill": "dance",
+          "rank": 5
+        }
+      },
+      {
+        "at": 9180,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 1482,
+          "absorbed": 0,
+          "crit": true,
+          "index": 1
+        }
+      },
+      {
+        "at": 9420,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 9660,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 3
+        }
+      },
+      {
+        "at": 9660,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 10280,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 144,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 10580,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 10580,
+        "wave": "mage",
+        "event": {
+          "type": "warn",
+          "attack": "arcane",
+          "duration": 1250,
+          "echo": true
+        }
+      },
+      {
+        "at": 11460,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 11940,
+        "wave": "mage",
+        "event": {
+          "type": "cast",
+          "skill": "thunder",
+          "rank": 4
+        }
+      },
+      {
+        "at": 11940,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "arcane",
+          "damage": 411,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 12680,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "thunder",
+          "damage": 2292,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 12680,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "arcane",
+          "damage": 86,
+          "absorbed": 0,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 12680,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 12780,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 144,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 13280,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 1870,
+          "absorbed": 0,
+          "crit": true,
+          "index": 1
+        }
+      },
+      {
+        "at": 14040,
+        "wave": "mage",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 1870,
+          "absorbed": 0,
+          "crit": true,
+          "index": 1
+        }
+      },
+      {
+        "at": 14040,
+        "wave": "mage",
+        "event": {
+          "type": "victory"
+        }
+      },
+      {
+        "at": 15160,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 1870,
+          "absorbed": 0,
+          "crit": true,
+          "index": 1
+        }
+      },
+      {
+        "at": 15540,
+        "wave": "boss",
+        "event": {
+          "type": "cast",
+          "skill": "dance",
+          "rank": 5
+        }
+      },
+      {
+        "at": 15820,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 15820,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 16000,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 3
+        }
+      },
+      {
+        "at": 16280,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 16900,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 190,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 17060,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 17920,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 18240,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 190,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 18360,
+        "wave": "boss",
+        "event": {
+          "type": "warn",
+          "attack": "arcane",
+          "duration": 1800,
+          "echo": true
+        }
+      },
+      {
+        "at": 18740,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 19060,
+        "wave": "boss",
+        "event": {
+          "type": "cast",
+          "skill": "ward",
+          "rank": 4
+        }
+      },
+      {
+        "at": 19060,
+        "wave": "boss",
+        "event": {
+          "type": "shield",
+          "target": "hero",
+          "amount": 1192
+        }
+      },
+      {
+        "at": 19640,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 1870,
+          "absorbed": 0,
+          "crit": true,
+          "index": 1
+        }
+      },
+      {
+        "at": 20100,
+        "wave": "boss",
+        "event": {
+          "type": "cast",
+          "skill": "thunder",
+          "rank": 4
+        }
+      },
+      {
+        "at": 20240,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "arcane",
+          "damage": 0,
+          "absorbed": 521,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 20500,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "arcane",
+          "damage": 0,
+          "absorbed": 110,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 20560,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "thunder",
+          "damage": 2292,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 20720,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 21060,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 0,
+          "absorbed": 190,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 21540,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 21960,
+        "wave": "boss",
+        "event": {
+          "type": "cast",
+          "skill": "dance",
+          "rank": 5
+        }
+      },
+      {
+        "at": 22180,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 22380,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 22520,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 1482,
+          "absorbed": 0,
+          "crit": true,
+          "index": 3
+        }
+      },
+      {
+        "at": 22660,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 22860,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 0,
+          "absorbed": 190,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 23260,
+        "wave": "boss",
+        "event": {
+          "type": "break",
+          "target": "hero"
+        }
+      },
+      {
+        "at": 23540,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 23540,
+        "wave": "boss",
+        "event": {
+          "type": "phase",
+          "phase": 2
+        }
+      },
+      {
+        "at": 23540,
+        "wave": "boss",
+        "event": {
+          "type": "shield",
+          "target": "enemy",
+          "amount": 4735
+        }
+      },
+      {
+        "at": 23820,
+        "wave": "boss",
+        "event": {
+          "type": "warn",
+          "attack": "nova",
+          "duration": 1800,
+          "echo": true
+        }
+      },
+      {
+        "at": 24420,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 0,
+          "absorbed": 927,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 25300,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 0,
+          "absorbed": 927,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 25640,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "nova",
+          "damage": 682,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 25960,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "nova",
+          "damage": 145,
+          "absorbed": 0,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 26100,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 0,
+          "absorbed": 927,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 26500,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 225,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 26900,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 0,
+          "absorbed": 927,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 27800,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 0,
+          "absorbed": 927,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 28240,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 225,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 28460,
+        "wave": "boss",
+        "event": {
+          "type": "cast",
+          "skill": "thunder",
+          "rank": 4
+        }
+      },
+      {
+        "at": 29080,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "thunder",
+          "damage": 2192,
+          "absorbed": 100,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 29080,
+        "wave": "boss",
+        "event": {
+          "type": "break",
+          "target": "enemy"
+        }
+      },
+      {
+        "at": 29080,
+        "wave": "boss",
+        "event": {
+          "type": "cast",
+          "skill": "dance",
+          "rank": 5
+        }
+      },
+      {
+        "at": 29080,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 29380,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 29580,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 1482,
+          "absorbed": 0,
+          "crit": true,
+          "index": 3
+        }
+      },
+      {
+        "at": 29580,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 30080,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 225,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 30080,
+        "wave": "boss",
+        "event": {
+          "type": "warn",
+          "attack": "nova",
+          "duration": 1800,
+          "echo": true
+        }
+      },
+      {
+        "at": 30540,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 31400,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 1870,
+          "absorbed": 0,
+          "crit": true,
+          "index": 1
+        }
+      },
+      {
+        "at": 31700,
+        "wave": "boss",
+        "event": {
+          "type": "cast",
+          "skill": "ward",
+          "rank": 4
+        }
+      },
+      {
+        "at": 31700,
+        "wave": "boss",
+        "event": {
+          "type": "shield",
+          "target": "hero",
+          "amount": 1192
+        }
+      },
+      {
+        "at": 31940,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "nova",
+          "damage": 0,
+          "absorbed": 682,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 32140,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 32140,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "nova",
+          "damage": 0,
+          "absorbed": 145,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 32840,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 0,
+          "absorbed": 225,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 32980,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 33960,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 34380,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 85,
+          "absorbed": 140,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 34840,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 35420,
+        "wave": "boss",
+        "event": {
+          "type": "cast",
+          "skill": "dance",
+          "rank": 5
+        }
+      },
+      {
+        "at": 35520,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 35760,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 1482,
+          "absorbed": 0,
+          "crit": true,
+          "index": 2
+        }
+      },
+      {
+        "at": 36160,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "dance",
+          "damage": 731,
+          "absorbed": 0,
+          "crit": false,
+          "index": 3
+        }
+      },
+      {
+        "at": 36160,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 36160,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 225,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 36160,
+        "wave": "boss",
+        "event": {
+          "type": "warn",
+          "attack": "nova",
+          "duration": 1800,
+          "echo": true
+        }
+      },
+      {
+        "at": 36800,
+        "wave": "boss",
+        "event": {
+          "type": "cast",
+          "skill": "thunder",
+          "rank": 4
+        }
+      },
+      {
+        "at": 37360,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "thunder",
+          "damage": 2292,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 37360,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 38040,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "nova",
+          "damage": 682,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 38300,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 927,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 38540,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "nova",
+          "damage": 145,
+          "absorbed": 0,
+          "crit": false,
+          "index": 2
+        }
+      },
+      {
+        "at": 38860,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "hero",
+          "attack": "strike",
+          "damage": 225,
+          "absorbed": 0,
+          "crit": false,
+          "index": 1
+        }
+      },
+      {
+        "at": 39060,
+        "wave": "boss",
+        "event": {
+          "type": "hit",
+          "target": "enemy",
+          "attack": "basic",
+          "damage": 1870,
+          "absorbed": 0,
+          "crit": true,
+          "index": 1
+        }
+      },
+      {
+        "at": 39060,
+        "wave": "boss",
+        "event": {
+          "type": "victory"
+        }
+      }
+    ],
+    "now": 39060
+  },
+  "boss": {
+    "result": "victory",
+    "hp": 2914,
+    "now": 21920,
+    "events": [
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 190,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 1870,
+        "absorbed": 0,
+        "crit": true,
+        "index": 1
+      },
+      {
+        "type": "cast",
+        "skill": "dance",
+        "rank": 5
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 2
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 3
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "cast",
+        "skill": "thunder",
+        "rank": 4
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 190,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "warn",
+        "attack": "arcane",
+        "duration": 1800,
+        "echo": true
+      },
+      {
+        "type": "cast",
+        "skill": "ward",
+        "rank": 4
+      },
+      {
+        "type": "shield",
+        "target": "hero",
+        "amount": 1192
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "thunder",
+        "damage": 2292,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "arcane",
+        "damage": 0,
+        "absorbed": 521,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "arcane",
+        "damage": 0,
+        "absorbed": 110,
+        "crit": false,
+        "index": 2
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 0,
+        "absorbed": 190,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "break",
+        "target": "hero"
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 190,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 1870,
+        "absorbed": 0,
+        "crit": true,
+        "index": 1
+      },
+      {
+        "type": "cast",
+        "skill": "dance",
+        "rank": 5
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 1482,
+        "absorbed": 0,
+        "crit": true,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 2
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 3
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "phase",
+        "phase": 2
+      },
+      {
+        "type": "shield",
+        "target": "enemy",
+        "amount": 4735
+      },
+      {
+        "type": "warn",
+        "attack": "nova",
+        "duration": 1800,
+        "echo": true
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 0,
+        "absorbed": 927,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 0,
+        "absorbed": 927,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "nova",
+        "damage": 682,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "nova",
+        "damage": 145,
+        "absorbed": 0,
+        "crit": false,
+        "index": 2
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 0,
+        "absorbed": 927,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "cast",
+        "skill": "thunder",
+        "rank": 4
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 225,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "thunder",
+        "damage": 338,
+        "absorbed": 1954,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "break",
+        "target": "enemy"
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 1870,
+        "absorbed": 0,
+        "crit": true,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 1870,
+        "absorbed": 0,
+        "crit": true,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 225,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 1870,
+        "absorbed": 0,
+        "crit": true,
+        "index": 1
+      },
+      {
+        "type": "cast",
+        "skill": "dance",
+        "rank": 5
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 2
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 3
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 225,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "warn",
+        "attack": "nova",
+        "duration": 1800,
+        "echo": true
+      },
+      {
+        "type": "cast",
+        "skill": "ward",
+        "rank": 4
+      },
+      {
+        "type": "shield",
+        "target": "hero",
+        "amount": 1192
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "nova",
+        "damage": 0,
+        "absorbed": 682,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "nova",
+        "damage": 0,
+        "absorbed": 145,
+        "crit": false,
+        "index": 2
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 0,
+        "absorbed": 225,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 1870,
+        "absorbed": 0,
+        "crit": true,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 85,
+        "absorbed": 140,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "cast",
+        "skill": "thunder",
+        "rank": 4
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "thunder",
+        "damage": 2292,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "cast",
+        "skill": "dance",
+        "rank": 5
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 731,
+        "absorbed": 0,
+        "crit": false,
+        "index": 2
+      },
+      {
+        "type": "hit",
+        "target": "hero",
+        "attack": "strike",
+        "damage": 225,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "dance",
+        "damage": 1482,
+        "absorbed": 0,
+        "crit": true,
+        "index": 3
+      },
+      {
+        "type": "warn",
+        "attack": "nova",
+        "duration": 1800,
+        "echo": true
+      },
+      {
+        "type": "hit",
+        "target": "enemy",
+        "attack": "basic",
+        "damage": 927,
+        "absorbed": 0,
+        "crit": false,
+        "index": 1
+      },
+      {
+        "type": "victory"
+      }
+    ]
+  }
+}

@@ -286,8 +286,24 @@ try {
   assert.equal(await background.p.locator('#cloud-choice').isVisible(),true);
   assert.equal(await background.p.locator('#keep-cloud').isVisible(),true);
   assert.deepEqual(background.errors,[]);
+  await background.c.close();
+  // V0.5.3: actual batch UI mutations participate in the same revision gate.
+  const lootPage=await pageFor({viewport:{width:390,height:844}}),lp=lootPage.p;
+  const seeded=await lp.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')));
+  const gear=(id)=>({id,name:'雲端測試裝備',slot:'武器',quality:0,level:30,cycle:13,affixes:[],locked:false,stats:{hp:10,atk:20,def:2,crit:0,critDmg:0}});
+  seeded.bag=[gear('cloud-sale-a'),gear('cloud-sale-b')];seeded.stash=[{...gear('cloud-stash'),quality:4,locked:true}];seeded.lootPolicy='smart';seeded.savedAt=Date.now();
+  await lp.locator('#save-file').setInputFiles({name:'inventory.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(seeded))});
+  await lp.getByText('匯入成功。',{exact:false}).waitFor();await lp.locator('#cloud-login').click();await status(lp,'請選擇');await lp.locator('#keep-local').click();await status(lp,'同步完成');
+  await lp.clock.fastForward(16000);await openTab(lp,'inventory');await lp.locator('#batch-mode').click();await lp.locator('[data-item="cloud-sale-a"]').click();await lp.locator('#sell-selected').click();await lp.locator('#confirm-sale').click();
+  await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'同步完成');assert.ok(!JSON.parse(remote.payload).bag.some(i=>i.id==='cloud-sale-a'));assert.equal(JSON.parse(remote.payload).stash[0].id,'cloud-stash');
+  await openTab(lp,'inventory');await lp.locator('#undo-sale').click();await lp.clock.fastForward(16000);await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'同步完成');assert.ok(JSON.parse(remote.payload).bag.some(i=>i.id==='cloud-sale-a'));
+  await openTab(lp,'inventory');await lp.locator('[data-item="cloud-sale-b"]').click();await lp.locator('#sell-selected').click();await lp.locator('#confirm-sale').click();
+  remote={...remote,revision:remote.revision+1,payload:JSON.stringify({...JSON.parse(remote.payload),gold:123987})};
+  await lp.clock.fastForward(16000);await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'版本衝突');await openTab(lp,'inventory');
+  const beforeUndo=await lp.evaluate(()=>localStorage.getItem('endless-abyss-v1'));await lp.locator('#undo-sale').click();assert.ok((await lp.locator('#inventory-message').textContent()).includes('雲端待選擇'));
+  assert.equal(await lp.evaluate(()=>localStorage.getItem('endless-abyss-v1')),beforeUndo);assert.equal(JSON.parse(remote.payload).gold,123987);assert.deepEqual(lootPage.errors,[]);await lootPage.c.close();
   console.log(
-    "PASS desktop + Android Chrome emulation: explicit first choice, cross-device load, conflict, backup, offline recovery, logout, popup-blocked fallback, email verification gate, explicit provider linking/cancellation (Firebase transport mocked)",
+    "PASS desktop + Android Chrome emulation: explicit first choice, cross-device load, conflict, backup, offline recovery, logout, popup-blocked fallback, email verification gate, explicit provider linking/cancellation; V0.5.3 batch sale/undo sync and conflict rejection (Firebase transport mocked)",
   );
 } finally {
   await browser.close();

@@ -846,3 +846,20 @@ dialog p { color:#bdcce0; }
  .skill-hud {padding:8px 10px 4px;gap:5px;}.skill {padding:7px 5px;}.skill strong {font-size:11px;}.skill strong span {font-size:9px;}
  .skill small {font-size:10px;}.combat-mechanic {padding:7px 12px;font-size:10px;}.ward-info {padding-inline:12px;font-size:11px;}.skill-notice{padding-inline:12px;font-size:11px;}
 }
+.inventory-actions,.storage-switch {display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.inventory-actions button,.storage-switch button,#batch-mode,#batch-tools button,#pending-loot button,.sale-undo button {min-height:44px;padding:10px 14px;font-size:14px}
+.storage-switch [aria-pressed="true"],#batch-mode[aria-pressed="true"] {border-color:#d8bd7e;background:#30425c;color:#f0dba8}
+#batch-tools {border:1px solid #61718b;background:#16263b;padding:12px;margin:12px 0;border-radius:8px}
+.loot-row {min-width:0}.loot-row .item {width:100%;height:auto;min-height:104px;text-align:left}
+.selected-item {outline:2px solid #ddc283;outline-offset:-2px;background:#293b52}
+.selection-mark {font-size:24px;min-width:28px;color:#e2c88b}.protected-label {color:#d8c69e!important}
+.loot-row .item-summary {white-space:normal;line-height:1.65;display:block}.loot-row .power-delta {display:block;line-height:1.6}
+#storage-warning:not(:empty),#loot-alert {padding:12px;border:1px solid #a68c56;background:#342f24;color:#f1dbac;line-height:1.65;margin:12px}
+#storage-warning:not(:empty) {margin:12px 0}#loot-alert a {color:#a8e5ed;text-decoration:underline}
+#pending-loot {display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.move-stash {min-height:44px;width:100%;margin-bottom:8px}
+.sale-undo {border:1px solid #72aab8;padding:12px;display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.sale-undo small {width:100%;line-height:1.7;color:#aebed3}
+.sale-undo[hidden],#batch-tools[hidden] {display:none}
+.sale-preview-list {border-top:1px solid #43516a;padding-top:8px;font-size:13px;overflow-wrap:anywhere}
+.high-quality-warning {border:2px solid #efbd68;background:#392b25;padding:14px;margin-bottom:16px;color:#ffe1a4;border-radius:6px}
+.high-quality-warning strong {display:block;font-size:16px;line-height:1.6}.high-quality-warning p {color:#ffe1a4;font-size:14px;line-height:1.8;margin-top:6px}
+@media(max-width:760px){.inventory .panel-head {gap:8px;flex-wrap:wrap}.inventory .panel-head>span {flex:1;min-width:140px}.inventory .panel-head .tiny {display:block;margin-top:5px}.inventory-actions button {flex:1}.storage-switch button {flex:1}.loot-row .item {padding:12px 10px;gap:8px}.item-open {font-size:12px}.sale-preview-list p {line-height:1.6}#batch-tools .primary {width:100%}.inventory .items {overflow:visible;max-height:none}}
