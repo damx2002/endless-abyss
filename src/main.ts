@@ -1,5 +1,5 @@
 import { mountInventoryUI } from "./inventory-ui";
-import { equipStored, storageBlocked } from "./inventory";
+import { equipStored, storageBlocked, canManuallySell } from "./inventory";
 import { mountGameNavigation, mountCloudSummary } from "./mobile-tabs";
 import { CombatStage } from "./combat-stage";
 import {Combat,combatRandom} from "./combat";
@@ -15,7 +15,6 @@ import {
   claimLoot,
   setMode,
   onDefeat,
-  sellItem,
   capacity,
   parseSave,
   power,
@@ -73,7 +72,7 @@ const escape = (s: string) =>
       ]!,
   );
 $("app").innerHTML =
-  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">V0.5.3 <b>星輝旅途</b></span></header><main><div class="topline"><div><h1>以星光為刃，向未知啟程。</h1><p>星輝遺跡 · 魔法劍士的異世界旅途</p></div><span class="status" id="save-status"><span class="dot"></span>本機自動儲存</span><a id="cloud-summary" class="cloud-summary" href="#cloud-account">雲端：未登入</a></div><div class="layout"><section class="panel battle-panel" id="adventure" data-mobile-tab="adventure"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="scene-heading"><div><span class="section-eyebrow">CHAPTER I · ASTRAL SANCTUM</span><h2>星輝古代遺跡</h2></div><span class="scene-tag">魔法劍士 · 自動探索</span></div><div class="stage-wrap"><div id="stage-loading" class="stage-loading" role="status">正在開啟星輝遺跡…</div><div id="stage" role="img" aria-label="銀髮魔法劍士在星輝古代遺跡自動戰鬥"></div><div id="rare-drop" role="status" hidden></div></div><div class="battle-info"><div><strong id="hero-name">流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div>${combatMarkup}<p id="loot-alert" role="status" hidden>戰利品容量待整理，探索已安全暫停。<a href="#inventory">前往背包領取／整理</a></p><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character" id="character" data-mobile-tab="character"><div class="portrait"><div class="avatar"><picture><source srcset="${import.meta.env.BASE_URL}art/v05/swordsman-idle.webp" type="image/webp"><img src="${import.meta.env.BASE_URL}art/v05/swordsman-idle.png" alt="銀髮魔法劍士"></picture></div><div><h2><span id="player-name">流浪騎士</span> <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory" id="inventory" data-mobile-tab="inventory"></section><section class="panel save-tools" id="save-backup" data-mobile-tab="settings"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">備份與還原 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
+  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">V0.5.4 <b>星輝旅途</b></span></header><main><div class="topline"><div><h1>以星光為刃，向未知啟程。</h1><p>星輝遺跡 · 魔法劍士的異世界旅途</p></div><span class="status" id="save-status"><span class="dot"></span>本機自動儲存</span><a id="cloud-summary" class="cloud-summary" href="#cloud-account">雲端：未登入</a></div><div class="layout"><section class="panel battle-panel" id="adventure" data-mobile-tab="adventure"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="scene-heading"><div><span class="section-eyebrow">CHAPTER I · ASTRAL SANCTUM</span><h2>星輝古代遺跡</h2></div><span class="scene-tag">魔法劍士 · 自動探索</span></div><div class="stage-wrap"><div id="stage-loading" class="stage-loading" role="status">正在開啟星輝遺跡…</div><div id="stage" role="img" aria-label="銀髮魔法劍士在星輝古代遺跡自動戰鬥"></div><div id="rare-drop" role="status" hidden></div></div><div class="battle-info"><div><strong id="hero-name">流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div>${combatMarkup}<p id="loot-alert" role="status" hidden>戰利品容量待整理，探索已安全暫停。<a href="#inventory">前往背包領取／整理</a></p><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character" id="character" data-mobile-tab="character"><div class="portrait"><div class="avatar"><picture><source srcset="${import.meta.env.BASE_URL}art/v05/swordsman-idle.webp" type="image/webp"><img src="${import.meta.env.BASE_URL}art/v05/swordsman-idle.png" alt="銀髮魔法劍士"></picture></div><div><h2><span id="player-name">流浪騎士</span> <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory" id="inventory" data-mobile-tab="inventory"></section><section class="panel save-tools" id="save-backup" data-mobile-tab="settings"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">備份與還原 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
 const notifyRareDrop = createRareDropNotice($("rare-drop"));
 function log(message: string) {
   const row = document.createElement("div");
@@ -195,7 +194,7 @@ function showItem(item: Item, equipped = false) {
     $("lock-item").focus();
   };
   if (!equipped) {
-    $<HTMLButtonElement>("sell-item").disabled = !!item.locked;
+    $<HTMLButtonElement>("sell-item").disabled = !canManuallySell(item);
     $("equip").onclick = () => {
       if (!selected) return;
       const item = selected;
@@ -212,12 +211,8 @@ function showItem(item: Item, equipped = false) {
       closeModal();
     };
     $("sell-item").onclick = () => {
-      if (!confirm(`出售「${item.name}」？出售後無法復原。`)) return;
-      if (!sellItem(state, item.id)) return;
-      claimLoot(state, lootRng);
-      save();
-      render();
       closeModal();
+      bagUI.sell([item.id]);
     };
   }
   $("close-modal").onclick = closeModal;

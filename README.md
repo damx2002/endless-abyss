@@ -26,6 +26,8 @@ npm run preview
 
 V0.5.3 的公式、智能清理規則、存檔相容、模擬、手機／桌機截圖與操作影片見 [交付報告](docs/v053/README.md)。`npm run simulate:loot` 重算分布，`npm run test:inventory-browser` 驗證新背包操作。
 
+V0.5.4 將 67 件整理縮成快速整理 1 點、批量全選出售 3 點，並提供單件快捷出售、導航上方撤銷通知、明示 opt-in 整理規則與每批 20 件的手機清單。[新舊操作影片與相容性報告](docs/v054/README.md)。沒有自動清理舊背包或改變原自動出售設定。
+
 ## 驗證
 
 `npm test` 驗證樓層／Boss／輪迴、成長、掉落、離線上限、存檔防護。

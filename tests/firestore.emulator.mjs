@@ -164,9 +164,9 @@ test('V0.5.3 inventory sale/undo and overflow metadata round-trip through real S
     await env.clearFirestore();
     const a=createCloudPort(env.authenticatedContext('loot-owner').firestore(),'loot-owner');
     const b=createCloudPort(env.authenticatedContext('loot-owner').firestore(),'loot-owner');
-    const s=fresh();s.lootPolicy='smart';s.bag=[loot(30,()=>0,13)];s.stash=[loot(30,()=>.99,13)];s.pendingLoot=loot(30,()=>.99,13);s.deferredLoot={floor:30,cycle:13,count:3};
+    const s=fresh();s.lootPolicy='smart';s.cleanup={mode:'low',highQuality:true};s.bag=[loot(30,()=>0,13)];s.stash=[loot(30,()=>.99,13)];s.pendingLoot=loot(30,()=>.99,13);s.deferredLoot={floor:30,cycle:13,count:3};
     await a.write(payloadFor(s),null);const receipt=sellMany(s,[s.bag[0].id]);await a.write(payloadFor(s),1);
-    const read=parseSave((await b.read()).payload);assert.equal(read.bag.length,0);assert.deepEqual(read.stash,s.stash);assert.deepEqual(read.pendingLoot,s.pendingLoot);assert.deepEqual(read.deferredLoot,s.deferredLoot);
+    const read=parseSave((await b.read()).payload);assert.equal(read.bag.length,0);assert.deepEqual(read.stash,s.stash);assert.deepEqual(read.pendingLoot,s.pendingLoot);assert.deepEqual(read.deferredLoot,s.deferredLoot);assert.deepEqual(read.cleanup,s.cleanup);
     read.gold+=100;await b.write(payloadFor(read),2);undoSale(s,receipt);
     await assert.rejects(()=>a.write(payloadFor(s),2),e=>e instanceof RevisionConflict);
     const latest=await b.read();assert.equal(latest.revision,3);assert.equal(parseSave(latest.payload).bag.length,0);assert.equal(parseSave(latest.payload).gold,read.gold);

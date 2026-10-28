@@ -1,0 +1,19 @@
+{
+  "base": "7f171a5ec613f21f03265ba0a2ca4da88c63ab77",
+  "source": "actual archived main V0.5.3",
+  "initial": 106,
+  "sold": 67,
+  "gold": 1980,
+  "clicks": [
+    "#batch-mode",
+    "#select-visible",
+    "#sell-selected",
+    "#confirm-sale"
+  ],
+  "clickCount": 4,
+  "modalRequired": true,
+  "scrollRequired": true,
+  "modalScroll": 795,
+  "video": "media/inventory-comparison.mp4 (first segment)",
+  "productionWrites": 0
+}

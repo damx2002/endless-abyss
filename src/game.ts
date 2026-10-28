@@ -46,6 +46,7 @@ export interface State {
   stash?: Item[];
   pendingLoot?: Item;
   deferredLoot?: { floor: number; cycle: number; count: number };
+  cleanup?: { mode:'safe'|'low'; highQuality:boolean };
 }
 export const emptyStats = (): Stats => ({
   hp: 0,
@@ -255,10 +256,6 @@ export function onDefeat(s: State) {
   setMode(s, "farm", floor);
 }
 export function sellItem(s: State, id: string) {
-  if (s.pendingLoot?.id === id) {
-    if (s.pendingLoot.locked || !Number.isSafeInteger(s.gold + 10 * (s.pendingLoot.quality + 1))) return false;
-    s.gold += 10 * (s.pendingLoot.quality + 1); delete s.pendingLoot; return true;
-  }
   try { sellMany(s, [id]); return true; } catch { return false; }
 }
 export function parseSave(raw: string): State {
@@ -312,6 +309,7 @@ export function parseSave(raw: string): State {
   }
   if (![0, 1, 2].includes(s.autoSell)) throw new Error("自動出售設定無效");
   if (s.lootPolicy !== undefined && !['off','conservative','smart'].includes(s.lootPolicy)) throw Error('自動清理設定無效');
+  if (s.cleanup !== undefined && (!s.cleanup || Array.isArray(s.cleanup) || !['safe','low'].includes(s.cleanup.mode) || typeof s.cleanup.highQuality !== 'boolean' || Object.keys(s.cleanup).some(k=>!['mode','highQuality'].includes(k)))) throw Error('快速整理設定無效');
   if (s.stash !== undefined && (!Array.isArray(s.stash) || s.stash.length > LOOT.stashCapacity || !s.stash.every(valid))) throw Error('暫存箱無效');
   if (s.pendingLoot !== undefined && !valid(s.pendingLoot)) throw Error('待領裝備無效');
   const queue = s.deferredLoot;
