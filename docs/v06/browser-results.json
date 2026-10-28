@@ -1,5 +1,5 @@
 {
-  "date": "2026-10-28T21:37:05.159Z",
+  "date": "2026-10-28T21:46:24.660Z",
   "sizes": [
     {
       "name": "phone360",
@@ -65,5 +65,5 @@
   "productionWrites": 0,
   "video": "media/forge-workflow.mp4",
   "videoDurationSeconds": 45.88,
-  "videoNote": "Actual browser recording; synthetic local save; no production network. Recorded first complete V0.6 flow, before wording-only gain explanation refinement."
+  "videoNote": "Actual synthetic local-save interaction, recorded first complete feature flow before explanatory wording refinement; final browser regressions rerun without recording."
 }

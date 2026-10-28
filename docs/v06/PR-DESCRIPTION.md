@@ -6,4 +6,10 @@ Closes #12
 
 仍為 schema 3、既有 localStorage KEY；新增嚴格驗證的可選 forge 欄位，缺少視為 +0。不重抽舊道具，不移除背包／120+40+1／清理 opt-in。購買採預覽 token 防重複扣款；存檔失敗取消該次扣款，雲端待選檔／衝突禁止購買。既有 UID、revision transaction、備份與 JSON 功能保留；不操作正式 Firebase。
 
-測試進行中；本 PR 保持 Draft，等待完整測試紀錄與 S25 Ultra 人工驗收。已完成 86 項單元測試、TypeScript/Vite 建置及四尺寸鍛造流程驗證。後續提交會補齊 Emulator、完整回歸、截圖與 30～60 秒影片。請勿合併或部署；不涉及 PR #2 或 Pages 設定。
+驗證：Node.js22，87/87單元測試、TypeScript/Vite建置、鍛造240組狀態與既有戰鬥／掉寶模擬、四尺寸鍛造流程、手機五分頁、67件背包整理、美術物件生命週期、Phaser三技能及兩階段Boss、Cloud UI mock跨裝置與離線恢復均通過；Auth Emulator桌機／Android及Firestore Emulator 4/4通過。只用合成資料和demo專案，沒有正式Firebase寫入。美術測試50ms clock RPC競態改成2000ms等待餘裕，實際攻擊依然精確140ms。詳細紀錄與前次失敗原因：docs/v06/VALIDATION.md。
+
+首個功能版Actions已成功，最終commit請對照 [分支Actions](https://github.com/damx2002/endless-abyss/actions?query=branch%3Afeat%2Fv0.6-forging)。[手機截圖](docs/v06/media/phone390-forge.png)、[360版](docs/v06/media/phone360-forge.png)、[桌機](docs/v06/media/desktop-forge.png)、[45.88秒操作影片](docs/v06/media/forge-workflow.mp4)、[20組標準裝備對照](docs/v06/balance-summary.md)。
+
+保持Draft等待S25 Ultra實機驗收與經濟成長感確認；412×915是Chromium尺寸模擬，非實機。鍛造首級是漸進小增益，受整數傷害取整影響，不保證每級減少一刀；百分比限定戒指目前三圍增益為0，換含固定屬性的戒指後生效。既有金幣若已超過全滿費用，不另外沒收或設限。跨裝置請更新同版本，舊客戶端不計星紋戰鬥效果。
+
+請勿合併或部署；不涉及PR #2、Pages、正式Firebase設定／Rules／玩家資料。

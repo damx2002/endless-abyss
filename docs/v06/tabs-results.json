@@ -1,0 +1,110 @@
+{
+  "date": "2026-10-28T21:41:07.457Z",
+  "version": "0.6.0",
+  "sizes": [
+    {
+      "name": "phone390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stageTop": 190,
+      "pages": [
+        {
+          "tab": "adventure",
+          "combatContinued": true
+        },
+        {
+          "tab": "character",
+          "combatContinued": true
+        },
+        {
+          "tab": "inventory",
+          "combatContinued": true
+        },
+        {
+          "tab": "forge",
+          "combatContinued": true
+        },
+        {
+          "tab": "settings",
+          "combatContinued": true
+        }
+      ],
+      "killsGained": 12,
+      "itemsGainedBeforeSale": 4,
+      "noOverflow": true,
+      "noPageErrors": true
+    },
+    {
+      "name": "phone360",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "stageTop": 190,
+      "pages": [
+        {
+          "tab": "adventure",
+          "combatContinued": true
+        },
+        {
+          "tab": "character",
+          "combatContinued": true
+        },
+        {
+          "tab": "inventory",
+          "combatContinued": true
+        },
+        {
+          "tab": "forge",
+          "combatContinued": true
+        },
+        {
+          "tab": "settings",
+          "combatContinued": true
+        }
+      ],
+      "killsGained": 12,
+      "itemsGainedBeforeSale": 2,
+      "noOverflow": true,
+      "noPageErrors": true
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "stageTop": 369,
+      "pages": [
+        {
+          "tab": "adventure",
+          "combatContinued": true
+        },
+        {
+          "tab": "character",
+          "combatContinued": true
+        },
+        {
+          "tab": "inventory",
+          "combatContinued": true
+        },
+        {
+          "tab": "forge",
+          "combatContinued": true
+        },
+        {
+          "tab": "settings",
+          "combatContinued": true
+        }
+      ],
+      "killsGained": 16,
+      "itemsGainedBeforeSale": 4,
+      "noOverflow": true,
+      "noPageErrors": true
+    }
+  ],
+  "productionWrites": 0,
+  "assetFallback": "WebP failure recovers PNG; terminal failure warns and preserves combat/save"
+}
