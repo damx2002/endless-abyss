@@ -498,3 +498,110 @@ dialog .actions button {
 #lock-item {
   min-width: 110px;
 }
+.cloud-panel {
+  padding: 18px;
+  margin-top: 18px;
+}
+.cloud-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.cloud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cloud-panel p {
+  line-height: 1.9;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+#cloud-choice {
+  border: 1px solid #b09868;
+  border-radius: 6px;
+  padding: 14px;
+  margin: 14px 0;
+}
+#cloud-choice button {
+  margin: 5px 5px 5px 0;
+  min-height: 44px;
+}
+.cloud-panel button {
+  min-height: 44px;
+}
+#cloud-time {
+  font-size: 11px;
+  color: #a8b8a9;
+}
+#account-root {
+  margin: 14px 0;
+}
+#account-root form {
+  margin: 12px 0;
+}
+#account-root fieldset {
+  border: 1px solid #454353;
+  border-radius: 6px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+#account-root legend {
+  font-size: 13px;
+  color: #d6bb8a;
+  padding: 0 7px;
+}
+#account-root label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  color: #aaaebd;
+}
+#account-root input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 16px;
+  background: #10141e;
+  border: 1px solid #545366;
+  border-radius: 5px;
+  padding: 10px;
+  color: #eee;
+}
+#account-root summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 4px;
+  color: #d8bd89;
+}
+#account-root button {
+  min-height: 44px;
+}
+#account-message {
+  color: #dfc48f;
+}
+#account-member > button {
+  margin: 5px;
+}
+#account-action {
+  border: 1px solid #b59860;
+  padding: 14px;
+  border-radius: 6px;
+}
+#account-action h3 {
+  font-size: 15px;
+}
+#cloud-user,
+#player-name,
+#hero-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#cloud-user {
+  max-width: 60%;
+  text-align: right;
+}

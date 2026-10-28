@@ -1,0 +1,79 @@
+name: V0.4 Cloud PR validation
+
+on:
+  push:
+    branches:
+      - feat/firebase-cloud-save
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'firebase/**'
+      - 'package*.json'
+      - '.github/workflows/cloud-pr-validation.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-pr-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Build and test (no production writes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out PR code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Set up Java for Firebase Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Clean install with strict engine validation
+        run: npm ci --engine-strict
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install test Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Configure Playwright Chromium
+        shell: bash
+        run: |
+          echo "CHROMIUM_PATH=$(node --input-type=module -e 'import { chromium } from "playwright"; process.stdout.write(chromium.executablePath())')" >> "$GITHUB_ENV"
+
+      - name: Start local Vite preview (not public)
+        shell: bash
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/endless-abyss-preview.log 2>&1 &
+          echo $! > /tmp/endless-abyss-preview.pid
+
+      - name: V0.3 game and save compatibility (mobile and desktop)
+        run: npm run test:browser
+
+      - name: Cloud sync UI, conflict and backup scenarios (mock transport)
+        run: npm run test:cloud-browser
+
+      - name: Firebase SDK with isolated local Auth and Firestore emulators
+        shell: bash
+        run: |
+          npm exec --yes --package firebase-tools@15.34.1 --             firebase emulators:exec --project demo-endless-abyss             --config firebase/emulator.json --only auth,firestore             "npm run test:firestore && npm run test:account-browser"
+
+      - name: Show local preview server log if a step failed
+        if: failure()
+        run: cat /tmp/endless-abyss-preview.log || true

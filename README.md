@@ -62,3 +62,9 @@ CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 存檔沿用 `endless-abyss-v1` key，version 1／2 升級為 3，保留角色、裝備、金幣、目前樓層場次與輪迴。新設定預設自動推進、失敗留原地；本輪解鎖上限取舊存檔當前樓層。第一次升級另保留 `endless-abyss-v1-before-v03` 原始備份，匯入前備份及 JSON 匯入匯出照常保留。未知／損壞資料停止自動覆寫。升級後不應直接回退 V0.2（舊版不識別 version 3）；回退前先下載備份。
 
 本版本是獨立內容 PR，需人工審核，不包含自動合併或 Pages 流程修改。
+
+## 跨裝置雲端存檔（公開設定已套用，待線上驗收）
+
+新增 Google 登入、Firestore revision transaction 同步與衝突選擇，原本 localStorage 遊戲及 JSON 匯入匯出保留。設定、文件合約、測試及限制請見 [雲端存檔說明](docs/cloud-save.md)。未設定 Firebase 時仍可離線遊玩；本次不更改 GitHub Pages 部署流程，也不引入自動合併。
+
+玩家帳號已在同一雲端功能中加入電子郵件註冊／暱稱、登入與持續登入、驗證信、忘記／重設密碼，並保留 Google 登入及需確認的登入方式連結。Firebase Console 需另行啟用 Email/Password 和單一信箱單一帳號設定；設定步驟與實際 Auth Emulator 測試見雲端存檔說明。

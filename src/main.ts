@@ -1,3 +1,4 @@
+import { mountCloudUI } from "./cloud-ui";
 import { BALANCE as B } from "./balance";
 import Phaser from "phaser";
 import { createRareDropNotice } from "./rare-drop";
@@ -62,7 +63,7 @@ const escape = (s: string) =>
       ]!,
   );
 $("app").innerHTML =
-  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">放置冒險 · 第一章</span></header><main><div class="topline"><div><h1>深入黑暗，尋找微光。</h1><p>三十層地下迷宮。無數次戰鬥。屬於你的傳說。</p></div><span class="status" id="save-status"><span class="dot"></span>自動存檔已啟用</span></div><div class="layout"><section class="panel"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div id="rare-drop" role="status" hidden></div><div id="stage" role="img" aria-label="像素地下城自動戰鬥場景"></div><div class="battle-info"><div><strong>流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character"><div class="portrait"><div class="avatar">♜</div><div><h2>流浪騎士 <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q, i) => `<option value="${i}">${q}</option>`).join("")}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動出售<select id="auto-sell"><option value="0">關閉</option><option value="1">普通</option><option value="2">普通＋優良</option></select></label></div><p class="tiny bag-note">史詩／傳說永不自動出售；滿包時優先替換低品質裝備，無空位則保留於溢出背包。</p><div class="items" id="items"></div></section><section class="panel save-tools"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">V0.3 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
+  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">放置冒險 · 第一章</span></header><main><div class="topline"><div><h1>深入黑暗，尋找微光。</h1><p>三十層地下迷宮。無數次戰鬥。屬於你的傳說。</p></div><span class="status" id="save-status"><span class="dot"></span>自動存檔已啟用</span></div><div class="layout"><section class="panel"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div id="rare-drop" role="status" hidden></div><div id="stage" role="img" aria-label="像素地下城自動戰鬥場景"></div><div class="battle-info"><div><strong id="hero-name">流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character"><div class="portrait"><div class="avatar">♜</div><div><h2><span id="player-name">流浪騎士</span> <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q, i) => `<option value="${i}">${q}</option>`).join("")}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動出售<select id="auto-sell"><option value="0">關閉</option><option value="1">普通</option><option value="2">普通＋優良</option></select></label></div><p class="tiny bag-note">史詩／傳說永不自動出售；滿包時優先替換低品質裝備，無空位則保留於溢出背包。</p><div class="items" id="items"></div></section><section class="panel save-tools"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">V0.3 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
 const notifyRareDrop = createRareDropNotice($("rare-drop"));
 function log(message: string) {
   const row = document.createElement("div");
@@ -628,3 +629,37 @@ $("fallback").onchange = () => {
   state.fallback = $<HTMLSelectElement>("fallback").value === "farm";
   save();
 };
+
+const cloudRoot = document.createElement("section");
+cloudRoot.className = "panel cloud-panel";
+document
+  .querySelector("main")!
+  .insertBefore(cloudRoot, document.querySelector("footer"));
+mountCloudUI(
+  cloudRoot,
+  () => {
+    if (blocked) throw Error("cloud/local-save-protected");
+    return state;
+  },
+  (candidate) => {
+    if (blocked) throw Error("cloud/local-save-protected");
+    // Both writes must succeed before changing the running character. Never skip backup.
+    const copy = parseSave(JSON.stringify(candidate));
+    copy.savedAt = Date.now();
+    localStorage.setItem(KEY + "-before-cloud", JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify(copy));
+    state = copy;
+    heroHP = stats(state).hp;
+    foeHP = monster(state).hp;
+    recovery = 0;
+    encounter++;
+    closeModal();
+    render();
+    save();
+    log("已備份本機並載入雲端進度；雲端讀檔不重複發放離線收益。");
+  },
+  (name) => {
+    $("player-name").textContent = name;
+    $("hero-name").textContent = name;
+  },
+);

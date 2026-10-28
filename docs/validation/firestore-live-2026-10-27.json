@@ -1,0 +1,60 @@
+{
+  "project": "endless-abyss-game",
+  "created": [
+    {
+      "uid": "u2jBynAsP9XbaTDWauL0gYZAQpA3",
+      "document": "users/u2jBynAsP9XbaTDWauL0gYZAQpA3/saves/main"
+    },
+    {
+      "uid": "x0OQkNoU14bKzmMKdCSbP4CHnOi2",
+      "document": "users/x0OQkNoU14bKzmMKdCSbP4CHnOi2/saves/main"
+    }
+  ],
+  "checks": [
+    "two real Auth clients share the same UID",
+    "new owner document initially absent",
+    "real transaction creates revision 1",
+    "second Auth client reads exact cloud payload",
+    "concurrent transaction: exactly one succeeds",
+    "stale device receives explicit RevisionConflict",
+    "concurrent update preserves monotonic revision 2",
+    "anonymous read denied by live rules",
+    "different UID read denied by live rules",
+    "different UID update denied by live rules",
+    "owner delete denied by live rules",
+    "owner collection list denied by live rules",
+    "different document path denied by live rules",
+    "different UID create denied by live rules",
+    "second UID can write only its own document",
+    "other-owner operations do not change first owner revision"
+  ],
+  "cleanup": [
+    {
+      "uid": "u2jBynAsP9XbaTDWauL0gYZAQpA3",
+      "authDeleted": true
+    },
+    {
+      "uid": "x0OQkNoU14bKzmMKdCSbP4CHnOi2",
+      "authDeleted": true
+    }
+  ],
+  "executedAt": "2026-10-27T14:55:53.789Z",
+  "errors": [],
+  "database": "(default)",
+  "firebaseSdk": "12.19.0",
+  "scope": "Live backend SDK integration using temporary unverified Email/Password QA UIDs; not full verified-player UI or Google OAuth acceptance.",
+  "transport": "Browser SDK through the normal HTTPS proxy with trusted environment CA; QA connection uses long polling.",
+  "safety": "Only newly-created QA UID documents were accessed for writes; existing player documents were not accessed. Generated passwords and tokens were kept in memory and are not in this report.",
+  "remainingCleanup": "Two QA Firestore main documents remain because client delete is denied; both temporary Auth users have already been deleted. Console owner may delete only these two test documents.",
+  "authorizedDomainsCheck": {
+    "check": "auth-project-config",
+    "http": 200,
+    "authorizedDomains": [
+      "localhost",
+      "endless-abyss-game.firebaseapp.com",
+      "endless-abyss-game.web.app",
+      "damx2002.github.io"
+    ],
+    "projectId": "536637921692"
+  }
+}
