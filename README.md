@@ -74,3 +74,9 @@ CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 以 main 的 V0.4 帳號／雲端存檔為基礎，加入原創日系魔法劍士、星輝遺跡及骸骨敵人美術、Phaser 視覺 adapter、手機導航和獨立特效偏好。角色存檔仍為 version 3，戰鬥與掉落數值不變。
 
 功能範圍、素材規格與尚待改善項目見 [V0.5 原型](docs/v05/README.md)。本機開發時可在 `/endless-abyss/visual-demo.html` 操作不讀寫角色的動畫展示。`npm run test:visual` 產生手機／桌機截圖、影片與效能 smoke 紀錄。
+
+## V0.5.1 手機真分頁
+
+手機冒險、角色、背包、設定互斥顯示，切頁保留同一 Phaser 與雲端同步實例；桌機保留完整概覽。背包改為單一主捲動、完整比較與出售確認，首頁戰鬥優先。主要圖片無損 WebP 約減少 43% 請求體積，PNG 備援仍保留。
+
+[功能、截圖、相容性與已知限制](docs/v051/README.md)。`npm run test:tabs` 驗證 390×844、360×800、1440×1000、跨頁戰鬥／存檔、深層連結與載入備援；雲端 UI 回歸另覆蓋設定頁隱藏時的自動同步與衝突保護。

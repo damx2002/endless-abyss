@@ -1,3 +1,4 @@
+import { openTab, blockProduction } from "./navigation.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
@@ -13,6 +14,7 @@ try {
     ["desktop", { width: 1440, height: 1000 }],
   ]) {
     const context = await browser.newContext({ viewport });
+    await blockProduction(context);
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -80,6 +82,7 @@ try {
     );
     assert.ok((await page.locator("#gold").textContent()).length > 0);
     await page.getByRole("button", { name: "暫停探索" }).click();
+    await openTab(page, "inventory");
     await page.locator('[data-item="test-sword"]').click();
     await page.getByRole("button", { name: "裝備", exact: true }).click();
     assert.ok(
@@ -95,6 +98,7 @@ try {
         "測試長劍",
       ),
     );
+    await openTab(page, "inventory");
     await page.locator("#quality").selectOption("4");
     assert.ok((await page.locator("#items .item:not(.q4)").count()) === 0);
     await page.locator("#sort").selectOption("level");
@@ -104,6 +108,7 @@ try {
     const before = await page.evaluate(() =>
       localStorage.getItem("endless-abyss-v1"),
     );
+    await openTab(page, "settings");
     await page.locator("#save-file").setInputFiles({
       name: "invalid.json",
       mimeType: "application/json",
@@ -180,6 +185,7 @@ try {
     await page.waitForFunction(() =>
       document.querySelector("#floor").textContent.includes("10"),
     );
+    await openTab(page, "adventure");
     if (
       await page.getByRole("button", { name: "暫停探索", exact: true }).count()
     )
@@ -193,13 +199,16 @@ try {
     assert.ok(
       (await page.locator("#progress").textContent()).includes("5 / 5"),
     );
+    await openTab(page, "inventory");
     await page.locator("#quality").selectOption("-1");
     await page.locator('[data-item="locked-test"]').click();
     await page.getByRole("button", { name: "鎖定裝備", exact: true }).click();
     assert.equal(await page.locator("#sell-item").isDisabled(), true);
     await page.getByRole("button", { name: "關閉", exact: true }).click();
+    page.once("dialog", d => d.accept());
     await page.locator("#sell").click();
     assert.equal(await page.locator('[data-item="locked-test"]').count(), 1);
+    await openTab(page, "adventure");
     await page.locator("#fallback").selectOption("farm");
     await page.reload();
     assert.equal(await page.locator("#fallback").inputValue(), "farm");

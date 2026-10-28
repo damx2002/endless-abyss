@@ -1,3 +1,4 @@
+import { mountGameNavigation, mountCloudSummary } from "./mobile-tabs";
 import { BattleStage } from "./battle-stage";
 import { mountVisualUI, equipmentIcon } from "./visual-ui";
 import { mountCloudUI } from "./cloud-ui";
@@ -65,7 +66,7 @@ const escape = (s: string) =>
       ]!,
   );
 $("app").innerHTML =
-  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">V0.5 <b>VISUAL PROTOTYPE</b></span></header><main><div class="topline"><div><h1>以星光為刃，向未知啟程。</h1><p>星輝遺跡 · 魔法劍士的異世界旅途</p></div><span class="status" id="save-status"><span class="dot"></span>自動存檔已啟用</span></div><div class="layout"><section class="panel battle-panel" id="adventure"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="scene-heading"><div><span class="section-eyebrow">CHAPTER I · ASTRAL SANCTUM</span><h2>星輝古代遺跡</h2></div><span class="scene-tag">魔法劍士 · 美術原型</span></div><div class="stage-wrap"><div id="stage" role="img" aria-label="銀髮魔法劍士在星輝古代遺跡自動戰鬥"></div><div id="rare-drop" role="status" hidden></div><span class="stage-caption">星骸劍士／骸骨騎士 · 本章示範造型</span></div><div class="battle-info"><div><strong id="hero-name">流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character" id="character"><div class="portrait"><div class="avatar"><img src="${import.meta.env.BASE_URL}art/v05/swordsman-idle.png" alt="銀髮魔法劍士"></div><div><h2><span id="player-name">流浪騎士</span> <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory" id="inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q, i) => `<option value="${i}">${q}</option>`).join("")}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動出售<select id="auto-sell"><option value="0">關閉</option><option value="1">普通</option><option value="2">普通＋優良</option></select></label></div><p class="tiny bag-note">史詩／傳說永不自動出售；滿包時優先替換低品質裝備，無空位則保留於溢出背包。</p><div class="items" id="items"></div></section><section class="panel save-tools" id="save-backup"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">V0.5 美術原型 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
+  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">V0.5.1 <b>星輝旅途</b></span></header><main><div class="topline"><div><h1>以星光為刃，向未知啟程。</h1><p>星輝遺跡 · 魔法劍士的異世界旅途</p></div><span class="status" id="save-status"><span class="dot"></span>本機自動儲存</span><a id="cloud-summary" class="cloud-summary" href="#cloud-account">雲端：未登入</a></div><div class="layout"><section class="panel battle-panel" id="adventure" data-mobile-tab="adventure"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="scene-heading"><div><span class="section-eyebrow">CHAPTER I · ASTRAL SANCTUM</span><h2>星輝古代遺跡</h2></div><span class="scene-tag">魔法劍士 · 自動探索</span></div><div class="stage-wrap"><div id="stage-loading" class="stage-loading" role="status">正在開啟星輝遺跡…</div><div id="stage" role="img" aria-label="銀髮魔法劍士在星輝古代遺跡自動戰鬥"></div><div id="rare-drop" role="status" hidden></div></div><div class="battle-info"><div><strong id="hero-name">流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character" id="character" data-mobile-tab="character"><div class="portrait"><div class="avatar"><picture><source srcset="${import.meta.env.BASE_URL}art/v05/swordsman-idle.webp" type="image/webp"><img src="${import.meta.env.BASE_URL}art/v05/swordsman-idle.png" alt="銀髮魔法劍士"></picture></div><div><h2><span id="player-name">流浪騎士</span> <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory" id="inventory" data-mobile-tab="inventory"><div class="panel-head"><span>戰利品背包 <span class="tiny" id="bag-count"></span></span><button id="sell" style="font-size:11px;padding:6px 10px">出售普通裝備</button></div><div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q, i) => `<option value="${i}">${q}</option>`).join("")}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動出售<select id="auto-sell"><option value="0">關閉</option><option value="1">普通</option><option value="2">普通＋優良</option></select></label></div><p class="tiny bag-note">史詩／傳說永不自動出售；滿包時優先替換低品質裝備，無空位則保留於溢出背包。</p><div class="items" id="items"></div></section><section class="panel save-tools" id="save-backup" data-mobile-tab="settings"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">備份與還原 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
 const notifyRareDrop = createRareDropNotice($("rare-drop"));
 function log(message: string) {
   const row = document.createElement("div");
@@ -86,7 +87,7 @@ function save() {
     storageOK = false;
   }
   $("save-status").textContent = storageOK
-    ? "● 進度已自動儲存"
+    ? "● 本機已儲存"
     : "⚠ 無法儲存，請檢查瀏覽器空間";
 }
 const names: Record<keyof Stats, string> = {
@@ -101,6 +102,9 @@ const format = (key: keyof Stats, n: number) =>
     ? `${Math.round(n * 100)}%`
     : `${Math.round(n)}`;
 function render() {
+  const focused = document.activeElement as HTMLElement | null;
+  const focusId = focused?.closest<HTMLElement>("[data-item]")?.dataset.item;
+  const focusSlot = focused?.closest<HTMLElement>("[data-slot]")?.dataset.slot;
   $<HTMLSelectElement>("mode").value = state.mode;
   $<HTMLSelectElement>("farm-floor").innerHTML = Array.from(
     { length: state.progress.floor },
@@ -142,18 +146,14 @@ function render() {
     ? visible
         .map(
           (i) =>
-            `<button class="item q${i.quality}" data-item="${escape(i.id)}">${equipmentIcon(i.slot)}${i.locked ? "🔒 " : ""}${escape(i.name)}<small>${qualities[i.quality]} · ${i.slot} · 地下 ${i.level} 層</small><small>${Object.entries(
-              i.stats,
-            )
-              .filter(([, n]) => n > 0)
-              .map(
-                ([k, n]) =>
-                  `${names[k as keyof Stats]} +${format(k as keyof Stats, n)}`,
-              )
-              .join(" / ")}</small></button>`,
+            `<button class="item q${i.quality}" data-item="${escape(i.id)}">${equipmentIcon(i.slot)}<span class="item-copy"><strong class="item-name">${i.locked ? '<span class="lock-label">🔒 已鎖定</span> ' : ""}${escape(i.name)}</strong><small>${qualities[i.quality]} · ${i.slot} · 地下 ${i.level} 層</small><span class="item-summary">${Object.entries(i.stats).filter(([, n]) => n > 0).slice(0, 2).map(([k, n]) => `${names[k as keyof Stats]} +${format(k as keyof Stats, n)}`).join(" · ")}</span><span class="power-delta ${power(i) >= power(state.gear[i.slot]) ? "positive" : "negative"}">戰力參考 ${power(i) - power(state.gear[i.slot]) >= 0 ? "+" : ""}${power(i) - power(state.gear[i.slot])}</span></span><span class="item-open">比較 ›</span></button>`,
         )
         .join("")
     : '<div class="empty">沒有符合條件的裝備。繼續探索或調整篩選。</div>';
+  if (focusId || focusSlot) {
+    const node = Array.from(document.querySelectorAll<HTMLElement>(focusId ? "[data-item]" : "[data-slot]")).find(el => focusId ? el.dataset.item === focusId : el.dataset.slot === focusSlot);
+    node?.focus({ preventScroll: true });
+  }
   updateBars();
 }
 function updateBars() {
@@ -175,12 +175,12 @@ function showItem(item: Item, equipped = false) {
   selected = item;
   const old = state.gear[item.slot];
   $("modal-body").innerHTML =
-    `<p class="label">${equipped ? "目前裝備" : "戰利品比較"} · ${item.slot}</p><h2 class="q${item.quality}">${escape(item.name)}</h2><p>${qualities[item.quality]} · ${item.rolls ? item.rolls.map((r) => `${names[r.key]} +${format(r.key, r.value)}`).join(" / ") : item.affixes.map(escape).join(" / ") + "（舊版裝備，總加成見下方）"}</p>${!equipped ? `<p>目前：${old ? escape(old.name) : "未裝備"}</p>` : ""}<p>戰力參考：${power(old)} → ${power(item)}（僅供參考，請自行選擇）</p><div class="comparison">${(
+    `<p class="label">${equipped ? "目前裝備" : "戰利品比較"} · ${item.slot}</p><h2 class="q${item.quality}">${escape(item.name)}</h2><p>${qualities[item.quality]} · ${item.rolls ? item.rolls.map((r) => `${names[r.key]} +${format(r.key, r.value)}`).join(" / ") : item.affixes.map(escape).join(" / ") + "（舊版裝備，總加成見下方）"}</p>${!equipped ? `<p>目前：${old ? escape(old.name) : "未裝備"}</p>` : ""}<p class="comparison-power">戰力參考：${power(old)} → ${power(item)} <strong class="${power(item) >= power(old) ? "positive" : "negative"}">${power(item) >= power(old) ? "+" : ""}${power(item) - power(old)}</strong></p><p class="tiny">估值僅供參考，請比較完整屬性後自行換裝。</p><div class="comparison">${(
       Object.keys(names) as (keyof Stats)[]
     )
       .map((k) => {
         const diff = item.stats[k] - (old?.stats[k] ?? 0);
-        return `<div>${names[k]}：${format(k, old?.stats[k] ?? 0)} → ${format(k, item.stats[k])}${!equipped ? ` <span class="${diff >= 0 ? "positive" : "negative"}">（${diff >= 0 ? "+" : ""}${format(k, diff)}）</span>` : ""}</div>`;
+        return `<div class="comparison-row"><span>${names[k]}</span><span>${format(k, old?.stats[k] ?? 0)} → ${format(k, item.stats[k])}</span>${!equipped ? `<strong class="${diff >= 0 ? "positive" : "negative"}">${diff >= 0 ? "+" : ""}${format(k, diff)}</strong>` : ""}</div>`;
       })
       .join("")}</div>`;
   $("modal-actions").innerHTML =
@@ -190,6 +190,7 @@ function showItem(item: Item, equipped = false) {
     save();
     render();
     showItem(item, equipped);
+    $("lock-item").focus();
   };
   if (!equipped) {
     $<HTMLButtonElement>("sell-item").disabled = !!item.locked;
@@ -212,6 +213,7 @@ function showItem(item: Item, equipped = false) {
       closeModal();
     };
     $("sell-item").onclick = () => {
+      if (!confirm(`出售「${item.name}」？出售後無法復原。`)) return;
       if (!sellItem(state, item.id)) return;
       save();
       render();
@@ -247,6 +249,7 @@ $("pause").onclick = () => {
 };
 $("sell").onclick = () => {
   const count = state.bag.filter((i) => i.quality === 0 && !i.locked).length;
+  if (!count || !confirm(`出售 ${count} 件未鎖定的普通裝備？已鎖定裝備會保留，出售後無法復原。`)) return;
   state.bag = state.bag.filter((i) => i.quality !== 0 || i.locked);
   state.gold += count * 10;
   log(`出售 ${count} 件普通裝備，獲得 ${count * 10} 金幣`);
@@ -356,7 +359,7 @@ class Dungeon extends BattleStage {
 mountVisualUI();
 render();
 log("營火漸暗。你的深淵探索，從此刻開始。");
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "stage",
   width: 960,
@@ -496,6 +499,7 @@ $("fallback").onchange = () => {
 const cloudRoot = document.createElement("section");
 cloudRoot.className = "panel cloud-panel";
 cloudRoot.id = "cloud-account";
+cloudRoot.dataset.mobileTab = "settings";
 document
   .querySelector("main")!
   .insertBefore(cloudRoot, document.querySelector("footer"));
@@ -527,3 +531,6 @@ mountCloudUI(
     $("hero-name").textContent = name;
   },
 );
+
+mountCloudSummary();
+mountGameNavigation(() => { if (game.isBooted) game.scale.refresh(); });
