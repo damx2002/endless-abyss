@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {fresh,loot,stats,parseSave,receiveItem,offline,win,claimLoot,type Item} from '../src/game';
 import {combatRandom} from '../src/combat';
 import {lootGrowth,LOOT} from '../src/loot-balance';
-import {allStored,stash,dominated,protection,cleanPreview,shouldAutoSell,sellMany,undoSale,equipStored,storageBlocked,moveStash} from '../src/inventory';
+import {allStored,stash,dominated,protection,defaultBulkSelection,cleanPreview,shouldAutoSell,sellMany,undoSale,equipStored,storageBlocked,moveStash} from '../src/inventory';
 import {CloudSync,RevisionConflict,payloadFor,type CloudRecord} from '../src/cloud-sync';
 const item=(id:string,q=0,slot:Item['slot']='武器'):Item=>({...loot(30,()=>0),id,slot,quality:q,affixes:[],rolls:undefined,stats:{hp:0,atk:10,def:0,crit:0,critDmg:0}});
 test('cycle curves improve flat rolls gradually and bound percentage growth, with quality/roll overlap',()=>{
@@ -40,12 +40,60 @@ test('new policies are opt-in; empty-slot candidates are kept; legacy policy rem
   assert.equal(parseSave(JSON.stringify(s)).lootPolicy,undefined);assert.equal(s.autoSell,0);
   s.autoSell=2;assert.equal(shouldAutoSell(s,a),true);
   s.lootPolicy='conservative';assert.equal(shouldAutoSell(s,a),false);receiveItem(s,a);
-  assert.equal(shouldAutoSell(s,item('second')),true);
+  assert.equal(shouldAutoSell(s,item('equal')),false);
+  assert.equal(shouldAutoSell(s,{...item('weaker'),stats:{...a.stats,atk:9}}),true);
   s.gear.武器={...item('gear'),stats:{hp:0,atk:20,def:0,crit:0,critDmg:0}};
   assert.equal(shouldAutoSell(s,item('rare',2)),false);s.lootPolicy='smart';assert.equal(shouldAutoSell(s,item('rare',2)),true);
   for(const q of [3,4])assert.equal(shouldAutoSell(s,item('protected'+q,q)),false);
   assert.equal(shouldAutoSell(s,{...a,locked:true}),false);
   s.lootPolicy='off';assert.equal(shouldAutoSell(s,a),false);
+});
+test('default bulk selection skips every high rarity, lock and special protection without modifying items',()=>{
+  const items=[item('common'),item('good',1),item('rare',2),item('epic',3),item('legendary',4),{...item('locked'),locked:true},{...item('special'),setId:'future'} as Item];
+  const raw=JSON.stringify(items);assert.deepEqual(defaultBulkSelection(items),['common','good','rare']);assert.equal(JSON.stringify(items),raw);
+  assert.deepEqual(defaultBulkSelection(items.filter(i=>i.quality>=3)),[]);
+  assert.deepEqual(defaultBulkSelection(items.map(i=>({...i,locked:true}))),[]);
+});
+test('empty slots compare all five attributes: upgrades, sidegrades and equal candidates survive in both policies',()=>{
+  for(const policy of ['conservative','smart'] as const){
+    const s=fresh();s.lootPolicy=policy;const baseline={hp:20,atk:20,def:20,crit:.02,critDmg:.1};
+    assert.equal(shouldAutoSell(s,item('first')),false);
+    s.bag=[{...item('weak'),stats:{...baseline,atk:1}}];assert.equal(shouldAutoSell(s,{...item('strong'),stats:baseline}),false);
+    s.bag=[{...item('candidate'),stats:baseline}];
+    assert.equal(shouldAutoSell(s,{...item('better-good',1),stats:{...baseline,atk:21}}),false);
+    for(const k of ['hp','atk','def','crit','critDmg'] as const){
+      const sidegrade={...item('side-'+k),stats:{hp:0,atk:0,def:0,crit:0,critDmg:0,[k]:baseline[k]+.001}};
+      assert.equal(shouldAutoSell(s,sidegrade),false,`${policy} must retain the ${k} advantage`);
+    }
+    assert.equal(shouldAutoSell(s,{...item('equal'),stats:{...baseline}}),false);
+    assert.equal(shouldAutoSell(s,item('dominated')),true);
+    assert.equal(shouldAutoSell(s,item('rare-dominated',2)),policy==='smart');
+    assert.equal(shouldAutoSell(s,{...item('locked'),locked:true}),false);
+    assert.equal(shouldAutoSell(s,{...item('special'),setId:'future'} as Item),false);
+    for(const q of [3,4])assert.equal(shouldAutoSell(s,item('protected'+q,q)),false);
+  }
+});
+test('empty-slot comparison uses a real same-slot candidate from bag/stash and never combines tradeoffs',()=>{
+  const s=fresh();s.lootPolicy='smart';const n={...item('new'),stats:{hp:10,atk:10,def:1,crit:.01,critDmg:.1}};
+  s.bag=[{...item('attack'),stats:{hp:0,atk:20,def:2,crit:.02,critDmg:.2}}];
+  s.stash=[{...item('health'),stats:{hp:20,atk:0,def:2,crit:.02,critDmg:.2}}];
+  assert.equal(shouldAutoSell(s,n),false,'no single candidate dominates; a fictional union must not discard it');
+  const strong={...item('strong'),locked:true,stats:{hp:20,atk:20,def:2,crit:.02,critDmg:.2}};
+  s.stash=[strong];const raw=JSON.stringify(s);assert.equal(shouldAutoSell(s,n),true);assert.equal(JSON.stringify(s),raw,'locked reference is compared but never mutated or sold');
+  s.stash=[{...strong,slot:'鞋子'}];assert.equal(shouldAutoSell(s,n),false);
+  s.bag=[];s.stash=[];assert.equal(shouldAutoSell(s,n),false);
+});
+test('online and offline empty-slot loot preserve better/tradeoff candidates and sell only dominated drops',()=>{
+  for(const policy of ['conservative','smart'] as const)for(const strongReference of [false,true]){
+    const base=fresh();base.level=170;base.mode='farm';base.lootPolicy=policy;
+    base.bag=[{...item('existing'),stats:strongReference?{hp:999,atk:999,def:999,crit:.1,critDmg:.5}:{hp:0,atk:1,def:0,crit:0,critDmg:0}}];
+    const direct=structuredClone(base),idle=structuredClone(base);
+    for(let i=0;i<20;i++)win(direct,()=>0);
+    const r=offline(idle,idle.savedAt+8*3600000,()=>0)!;
+    const content=(s:typeof base)=>s.bag.map(({id,...i})=>i);
+    assert.deepEqual(content(direct),content(idle));assert.equal(idle.gold-r.fights*12,direct.gold-20*12);
+    assert.equal(idle.bag.length,strongReference?1:21);assert.equal(idle.bag[0].id,'existing');
+  }
 });
 test('batch sale is atomic and cannot sell equipped or locked gear; undo preserves later XP/drops/progress',()=>{
   const s=fresh();s.gold=100;s.bag=[item('a'),item('b',2),{...item('locked'),locked:true}];s.gear.武器=item('gear');

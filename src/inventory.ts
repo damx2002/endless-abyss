@@ -17,13 +17,23 @@ export function dominated(item: Item, equipped: Item | undefined) {
     statKeys.every(k => item.stats[k] <= equipped.stats[k]) &&
     statKeys.some(k => item.stats[k] < equipped.stats[k]);
 }
+// Bulk selection is conservative; individually selected high-rarity items remain
+// sellable after the UI's explicit high-rarity confirmation.
+export function defaultBulkSelection(items: Item[]) {
+  return items.filter(item => !protection(item)).map(item => item.id);
+}
 export function shouldAutoSell(s: State, item: Item) {
   if (protection(item)) return false;
   // Preserve legacy 0/1/2 exactly unless the player explicitly opts into a new policy.
   if (s.lootPolicy === undefined) return item.quality < 2 && item.quality < s.autoSell;
   if (s.lootPolicy === 'off') return false;
-  const missingCandidate = !s.gear[item.slot] && !allStored(s).some(i => i.slot === item.slot);
-  if (missingCandidate) return false;
+  if (!s.gear[item.slot]) {
+    const allowed = item.quality < 2 || (s.lootPolicy === 'smart' && item.quality < 3);
+    // One actual candidate must dominate every stat. Never combine the best
+    // attributes of several items into a fictional equipped item, or sell a
+    // sidegrade/equal roll merely because this empty slot already has a candidate.
+    return allowed && allStored(s).some(candidate => candidate.id !== item.id && dominated(item, candidate));
+  }
   return item.quality < 2 || (s.lootPolicy === 'smart' && dominated(item, s.gear[item.slot]));
 }
 export function storageBytes(s: State) { return new TextEncoder().encode(JSON.stringify(s)).byteLength; }

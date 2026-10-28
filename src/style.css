@@ -860,4 +860,6 @@ dialog p { color:#bdcce0; }
 .sale-undo {border:1px solid #72aab8;padding:12px;display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.sale-undo small {width:100%;line-height:1.7;color:#aebed3}
 .sale-undo[hidden],#batch-tools[hidden] {display:none}
 .sale-preview-list {border-top:1px solid #43516a;padding-top:8px;font-size:13px;overflow-wrap:anywhere}
+.high-quality-warning {border:2px solid #efbd68;background:#392b25;padding:14px;margin-bottom:16px;color:#ffe1a4;border-radius:6px}
+.high-quality-warning strong {display:block;font-size:16px;line-height:1.6}.high-quality-warning p {color:#ffe1a4;font-size:14px;line-height:1.8;margin-top:6px}
 @media(max-width:760px){.inventory .panel-head {gap:8px;flex-wrap:wrap}.inventory .panel-head>span {flex:1;min-width:140px}.inventory .panel-head .tiny {display:block;margin-top:5px}.inventory-actions button {flex:1}.storage-switch button {flex:1}.loot-row .item {padding:12px 10px;gap:8px}.item-open {font-size:12px}.sale-preview-list p {line-height:1.6}#batch-tools .primary {width:100%}.inventory .items {overflow:visible;max-height:none}}

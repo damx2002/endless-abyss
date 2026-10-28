@@ -1,5 +1,5 @@
 import { inventory, power, qualities, claimLoot, type Item, type State, type Stats, type SortOrder } from './game';
-import { allStored, stash, protection, dominated, cleanPreview, sellMany, undoSale, moveStash, saleValue, storageBytes, type SaleReceipt } from './inventory';
+import { allStored, stash, protection, dominated, defaultBulkSelection, cleanPreview, sellMany, undoSale, moveStash, saleValue, storageBytes, type SaleReceipt } from './inventory';
 import { LOOT } from './loot-balance';
 import { equipmentIcon } from './visual-ui';
 const escape = (s:string) => s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
@@ -10,10 +10,10 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks) {
   root.innerHTML=`<div class="panel-head"><span>深淵戰利品 <span class="tiny" id="bag-count"></span></span><button id="batch-mode" aria-pressed="false">批量管理</button></div>
   <div class="inventory-actions"><button id="smart-clean">智能清理預覽</button><button id="sell">出售普通裝備</button></div>
   <div class="bag-tools"><label>品質<select id="quality"><option value="-1">全部</option>${qualities.map((q,i)=>`<option value="${i}">${q}</option>`).join('')}</select></label><label>排序<select id="sort"><option value="acquired">取得順序（新→舊）</option><option value="quality">品質（高→低）</option><option value="level">裝備等級（高→低）</option></select></label><label>新掉落自動處理<select id="auto-sell"><option value="0">關閉</option><option value="conservative">保守：普通＋優良</option><option value="smart">智能：再清理全面落後稀有</option><option value="1">沿用舊設定：普通</option><option value="2">沿用舊設定：普通＋優良</option></select></label></div>
-  <p class="tiny bag-note">只處理新掉落，不會自動清理舊背包。保守／智能會保留空缺部位的首件候選；史詩、傳說、鎖定與特殊用途永不自動出售。</p>
+  <p class="tiny bag-note">只處理新掉落，不會自動清理舊背包。空缺部位會保留升級與屬性取捨候選；只有被現存同部位候選全面壓過才依設定出售。史詩、傳說、鎖定與特殊用途永不自動出售。</p>
   <div class="storage-switch"><button id="view-bag" aria-pressed="true">背包</button><button id="view-stash" aria-pressed="false">暫存箱</button></div>
   <div id="storage-warning" role="status"></div><div id="pending-loot"></div>
-  <div id="batch-tools" hidden><div class="inventory-actions"><button id="select-visible">全選目前結果</button><button id="clear-selection">取消選取</button></div><p id="selection-summary" role="status"></p><button id="sell-selected" class="primary">預覽批量出售</button></div>
+  <div id="batch-tools" hidden><div class="inventory-actions"><button id="select-visible">全選目前結果</button><button id="clear-selection">取消選取</button></div><p class="tiny">全選略過史詩、傳說、鎖定及特殊用途；未鎖定高品質裝備須逐件選取並再次確認。</p><p id="selection-summary" role="status"></p><button id="sell-selected" class="primary">預覽批量出售</button></div>
   <div class="sale-undo" id="sale-undo" hidden><span id="sale-result"></span><button id="undo-sale">撤銷本次出售</button><small>30 秒內；容量、金幣或同步衝突時會安全拒絕，不回復整份存檔。</small></div><p id="inventory-message" role="status"></p><div class="items" id="items"></div>`;
   const $=<T extends HTMLElement=HTMLElement>(id:string)=>root.querySelector<T>('#'+id)!;
   let filter=-1,sort:SortOrder='acquired',source:'bag'|'stash'='bag',batch=false;
@@ -30,13 +30,16 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks) {
     const dialog=document.getElementById('modal') as HTMLDialogElement;
     const body=document.getElementById('modal-body')!,actions=document.getElementById('modal-actions')!;
     const plan=smart?cleanPreview(s,visible()):undefined;
+    const highQuality=items.filter(i=>i.quality>=3);
     body.innerHTML=`<p class="label">${smart?'智能清理預覽':'批量出售預覽'}</p><h2>出售 ${items.length} 件 · +${items.reduce((n,i)=>n+saleValue(i),0)} 金幣</h2><p>${counts}</p><p>${smart?'只標記同部位五項屬性皆不優於已裝備、至少一項更差的稀有以下裝備；不依戰力分數刪除。':'僅出售本次明確選取的裝備。'}</p>${plan?`<p>保留：${Object.entries(plan.retained).map(([k,n])=>`${k} ${n} 件`).join(' · ')||'無'}</p>`:''}<p class="tiny">預覽不改動角色。鎖定與已穿戴裝備不可出售；期間新掉落不會加入本次清單。</p><div class="sale-preview-list">${items.map(i=>`<p class="q${i.quality}">${escape(i.name)} · ${i.slot} · ${qualities[i.quality]}</p>`).join('')}</div>`;
     actions.innerHTML='<button id="confirm-sale" class="primary">確認出售本次清單</button><button id="cancel-sale">取消</button>';
+    if(highQuality.length)body.insertAdjacentHTML('afterbegin',`<div class="high-quality-warning" role="alert"><strong>警告：即將出售史詩／傳說裝備</strong><p>史詩 ${highQuality.filter(i=>i.quality===3).length} 件、傳說 ${highQuality.filter(i=>i.quality===4).length} 件。這些是您逐件選取的高品質物品；確認出售時還需再次確認。</p></div>`);
     document.getElementById('cancel-sale')!.onclick=()=>dialog.close();
     document.getElementById('confirm-sale')!.onclick=()=>{
       try {
         if(hooks.local()!==snapshot || hooks.conflict())throw Error('存檔已切換或雲端待選擇，請重新預覽');
         if(smart){const eligible=new Set(cleanPreview(s,visible()).ids);if(ids.some(id=>!eligible.has(id)))throw Error('裝備或比較基準已改變，請重新預覽');}
+        if(highQuality.length&&!confirm(`再次確認：確定出售這份清單中的史詩 ${highQuality.filter(i=>i.quality===3).length} 件、傳說 ${highQuality.filter(i=>i.quality===4).length} 件及其他選取裝備？取消將保留整份清單。`))return;
         receipt=sellMany(s,ids);selected.clear();dialog.close();
         say(`已出售 ${receipt.items.length} 件，獲得 ${receipt.gold} 金幣。`);changed();
       }catch(e){say((e as Error).message);dialog.close();}
@@ -82,7 +85,7 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks) {
     if(batch){if(item.locked)return;selected.has(item.id)?selected.delete(item.id):selected.add(item.id);render();}else hooks.inspect(item);
   };
   $('batch-mode').onclick=()=>{batch=!batch;if(!batch)selected.clear();render();};
-  $('select-visible').onclick=()=>{for(const i of visible())if(!i.locked)selected.add(i.id);render();};
+  $('select-visible').onclick=()=>{for(const id of defaultBulkSelection(visible()))selected.add(id);render();};
   $('clear-selection').onclick=()=>{selected.clear();render();};
   $('sell-selected').onclick=()=>showSale([...selected]);
   $('smart-clean').onclick=()=>{

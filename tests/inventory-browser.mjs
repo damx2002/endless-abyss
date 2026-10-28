@@ -24,7 +24,22 @@ try{
  let ready=false;for(let i=0;i<100;i++){try{if((await fetch(base)).ok){ready=true;break;}}catch{}await delay(100);}assert.ok(ready);
  for(const [name,viewport] of [['phone390',{width:390,height:844}],['phone360',{width:360,height:800}],['desktop',{width:1440,height:1000}]]){
   const {c,p,errors}=await create(viewport,fixture,name==='phone390');await openTab(p,'inventory');
-  assert.equal(await p.locator('#auto-sell').inputValue(),'0');await p.locator('#batch-mode').click();await p.locator('#quality').selectOption('0');await p.locator('#select-visible').click();
+  assert.equal(await p.locator('#auto-sell').inputValue(),'0');await p.locator('#batch-mode').click();
+  await p.locator('#select-visible').click();assert.equal(await p.locator('#items .q3[aria-pressed=true],#items .q4[aria-pressed=true]').count(),0);
+  assert.equal(await p.locator('#items [disabled][aria-pressed=true]').count(),0);await p.locator('#clear-selection').click();
+  for(const quality of ['3','4']){await p.locator('#quality').selectOption(quality);await p.locator('#select-visible').click();assert.equal(await p.locator('#items [aria-pressed=true]').count(),0);}
+  await p.locator('#quality').selectOption('-1');
+  for(const id of ['epic-0','legend-0','weak-0'])await p.locator(`[data-item="${id}"]`).click();
+  await p.locator('#sell-selected').click();assert.equal(await p.locator('.high-quality-warning[role=alert]').isVisible(),true);
+  assert.ok((await p.locator('.high-quality-warning').textContent()).includes('史詩 1 件、傳說 1 件'));
+  p.once('dialog',d=>{assert.ok(d.message().includes('再次確認'));return d.dismiss();});await p.locator('#confirm-sale').click();
+  assert.equal(await p.locator('#modal').evaluate(d=>d.open),true);
+  for(const id of ['epic-0','legend-0','weak-0'])assert.ok((await saved(p)).bag.some(i=>i.id===id),'rejecting extra confirmation preserves the complete list');
+  await p.screenshot({path:`${output}/${name}-high-quality-warning.png`});
+  p.once('dialog',d=>d.accept());await p.locator('#confirm-sale').click();
+  for(const id of ['epic-0','legend-0','weak-0'])assert.ok(!(await saved(p)).bag.some(i=>i.id===id));
+  await p.locator('#undo-sale').click();for(const id of ['epic-0','legend-0','weak-0'])assert.ok((await saved(p)).bag.some(i=>i.id===id));
+  await p.locator('#quality').selectOption('0');await p.locator('#select-visible').click();
   const ids=await p.locator('#items [aria-pressed=true]').evaluateAll(els=>els.map(e=>e.dataset.item));assert.ok(ids.length>=8);assert.ok(ids.every(id=>!id.startsWith('locked-')));
   const before=await saved(p);await p.waitForFunction(k=>JSON.parse(localStorage.getItem('endless-abyss-v1')).kills>=k+2,before.kills,{timeout:15000});
   for(const id of ids)assert.equal(await p.locator(`[data-item="${id}"]`).getAttribute('aria-pressed'),'true');
@@ -47,7 +62,7 @@ try{
   assert.equal(await p.evaluate(()=>localStorage.getItem('endless-abyss-v1-before-cloud')),'original-backup');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(viewport.width<760)assert.equal(await p.locator('#items').evaluate(el=>getComputedStyle(el).overflowY),'visible');
   await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:`${output}/${name}-inventory.png`});assert.deepEqual(errors,[]);
-  report.sizes.push({name,viewport,selected:ids.length,killsDuringSelection:sold.kills-before.kills,previewReadOnly:true,undoKeptNewDrops:true,protectedKept:true,noOverflow:true});await c.close();
+  report.sizes.push({name,viewport,selected:ids.length,killsDuringSelection:sold.kills-before.kills,bulkSkipsHighQuality:true,explicitHighQualityConfirmation:'reject retains whole list; accept sells manual selection; undo restores',previewReadOnly:true,undoKeptNewDrops:true,protectedKept:true,noOverflow:true});await c.close();
  }
  const full=structuredClone(fixture);full.bag=Array.from({length:120},(_,i)=>item('full-'+i,4,'武器',{locked:true}));full.stash=Array.from({length:40},(_,i)=>item('box-'+i,3,'武器',{locked:true}));full.pendingLoot=item('pending-id',4,'武器',{locked:true});
  const {c,p,errors}=await create({width:390,height:844},full);await p.waitForTimeout(1800);assert.equal((await saved(p)).kills,full.kills);assert.equal(await p.locator('#loot-alert').isVisible(),true);
