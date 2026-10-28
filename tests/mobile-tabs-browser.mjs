@@ -10,7 +10,7 @@ const server=process.env.TABS_TEST_URL?null:spawn(process.execPath,['node_module
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
 const item=(id,quality=0)=>({id,name:['旅人長劍','星輝魔劍','精準符文劍','秘紋長劍','月光魔劍'][quality],slot:'武器',quality,level:15,locked:true,affixes:['猛攻'],stats:{hp:30,atk:25+quality*9,def:3,crit:.01,critDmg:.08}});
 const fixture={version:3,autoSell:0,mode:'farm',progress:{floor:10,battle:5},fallback:true,level:50,xp:12,gold:78910,floor:2,battle:1,clears:2,kills:300,bag:[...Array.from({length:12},(_,i)=>item(`retained-bag-${i}`,i%5)),{...item('sell-confirm'),locked:false}],gear:{武器:item('retained-gear-id',4)},savedAt:0};
-const report={date:new Date().toISOString(),base:'a95a955',sizes:[],productionWrites:0};
+const report={date:new Date().toISOString(),version:JSON.parse(await fs.readFile('package.json','utf8')).version,sizes:[],productionWrites:0};
 try{
  let ready=false;for(let i=0;i<100;i++){try{if((await fetch(base)).ok){ready=true;break}}catch{}await delay(100)}assert.ok(ready);
  for(const [name,viewport] of [['phone390',{width:390,height:844}],['phone360',{width:360,height:800}],['desktop',{width:1440,height:1000}]]){

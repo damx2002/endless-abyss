@@ -4,12 +4,15 @@ on:
   push:
     branches:
       - feat/firebase-cloud-save
+      - feat/v0.5.2-combat-renewal
   pull_request:
     paths:
       - 'public/**'
       - 'visual-demo.html'
+      - 'combat-lab.html'
       - 'src/**'
       - 'tests/**'
+      - 'scripts/**'
       - 'firebase/**'
       - 'package*.json'
       - '.github/workflows/cloud-pr-validation.yml'
@@ -48,6 +51,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Combat balance simulations and legacy progression
+        run: npm run simulate:combat
+
       - name: Production build
         run: npm run build
 
@@ -77,6 +83,9 @@ jobs:
       - name: V0.5.1 true mobile pages and background combat
         run: npm run test:tabs
 
+      - name: V0.5.2 actual combat, visual parity and resource lifetime
+        run: npm run test:combat-browser
+
       - name: Upload V0.5 screenshots and animation exhibit
         if: always()
         uses: actions/upload-artifact@v4
@@ -85,6 +94,9 @@ jobs:
           path: |
             .local/v05-validation/
             .local/v051-validation/
+            .local/v052-validation/
+            docs/v052/simulation.json
+            docs/v052/campaigns.json
           if-no-files-found: ignore
 
       - name: Firebase SDK with isolated local Auth and Firestore emulators
