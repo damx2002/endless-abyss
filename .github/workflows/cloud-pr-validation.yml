@@ -6,6 +6,7 @@ on:
       - feat/firebase-cloud-save
       - feat/v0.5.2-combat-renewal
       - feat/v0.5.3-abyss-loot
+      - feat/v0.5.4-fast-inventory
   pull_request:
     paths:
       - 'public/**'
@@ -90,7 +91,7 @@ jobs:
       - name: V0.5.2 actual combat, visual parity and resource lifetime
         run: npm run test:combat-browser
 
-      - name: V0.5.3 mobile inventory, batch sale, undo and capacity
+      - name: Mobile inventory, 67-item UX, direct sales, undo and capacity
         run: npm run test:inventory-browser
 
       - name: Upload V0.5 screenshots and animation exhibit
@@ -103,6 +104,7 @@ jobs:
             .local/v051-validation/
             .local/v052-validation/
             .local/v053-validation/
+            .local/v054-validation/
             docs/v053/loot-simulation.json
             docs/v053/progression.csv
             docs/v052/simulation.json

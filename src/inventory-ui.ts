@@ -57,7 +57,7 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks){
  function render(){
   const s=hooks.local();if(owner!==s){owner=s;receipt=undefined;selected.clear();if(expiry)clearTimeout(expiry);limit=20;}
   const existing=new Set([...s.bag,...stash(s)].filter(canManuallySell).map(i=>i.id));for(const id of selected)if(!existing.has(id))selected.delete(id);
-  const rules=cleanupRules(s),plan=quickPlan(s,list()),clean=new Set(plan.ids),rows=filtered(),shown=rows.slice(0,limit),chosen=[...s.bag,...stash(s)].filter(i=>selected.has(i.id));
+  const rules=cleanupRules(s),plan=quickPlan(s,list()),clean=new Set(plan.ids),rows=listItems(s,list(),{quality,slot,group,sort},plan),shown=rows.slice(0,limit),chosen=[...s.bag,...stash(s)].filter(i=>selected.has(i.id));
   $('bag-count').textContent=`${s.bag.length}/120 · 暫存 ${stash(s).length}/40`;
   $('quick-clean').textContent=`快速整理：可清理 ${plan.ids.length} 件`;$<HTMLButtonElement>('quick-clean').disabled=!plan.ids.length;
   $('quick-rule-summary').textContent=`${rules.mode==='safe'?'安全：同部位五屬性全面落後':'積極：稀有以下可能含屬性優勢'}${rules.highQuality?' · 已授權清理全面落後高品質':' · 保護史詩／傳說'}。範圍：${source==='bag'?'整個背包':'整個暫存箱'}，不受列表篩選影響。`;

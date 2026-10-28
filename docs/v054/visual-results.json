@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-28T12:49:57.455Z",
+  "environment": "headless Chromium on cloud host; viewport emulation, not physical Android",
+  "productionWrites": 0,
+  "checks": [
+    "mobile: no overflow/assets/errors; old v04 equipment, locks/cycle/Boss retained; preferences isolated; floor switches; 44px controls; account/backup entries",
+    "desktop: no overflow/assets/errors; old v04 equipment, locks/cycle/Boss retained; preferences isolated; floor switches; 44px controls; account/backup entries",
+    "normal/magic/hurt/death/victory/Boss/rare exhibit; 8 restarts and 30 FX bursts without retained objects or errors"
+  ],
+  "performance": [
+    {
+      "name": "animation exhibit rAF sampling; software-host smoke only",
+      "frames": 47,
+      "elapsedMs": 3012,
+      "medianMs": 50,
+      "p95Ms": 133.30000000000018,
+      "sceneObjects": 30,
+      "restarts": 8,
+      "burstAttacks": 30
+    }
+  ]
+}

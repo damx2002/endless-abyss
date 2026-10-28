@@ -1,4 +1,4 @@
-import {openTab} from "./navigation.mjs";
+import {openTab,loadInventoryItem} from "./navigation.mjs";
 import {spawn} from "node:child_process";
 import {setTimeout as delay} from "node:timers/promises";
 import {chromium} from "playwright";
@@ -44,7 +44,7 @@ try {
   await page.screenshot({path:`${directory}/${name}-battle.png`});
   await page.screenshot({path:`${directory}/${name}-full.png`,fullPage:true});
   await openTab(page,"inventory");
-  await page.locator('[data-item="legacy-bag-id"]').click();
+  await loadInventoryItem(page,'legacy-bag-id');await page.locator('[data-item="legacy-bag-id"]').click();
   assert.equal(await page.locator('#sell-item').isDisabled(),true);
   await page.getByRole('button',{name:'關閉',exact:true}).click();
   await openTab(page,"settings");

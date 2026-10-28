@@ -3,7 +3,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {openTab,blockProduction,openInventorySettings} from './navigation.mjs';
+import {openTab,blockProduction,openInventorySettings,loadInventoryItem} from './navigation.mjs';
 const output='.local/v051-validation';await fs.mkdir(output,{recursive:true});
 const base=process.env.TABS_TEST_URL || 'http://127.0.0.1:4189/endless-abyss/';
 const server=process.env.TABS_TEST_URL?null:spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','4189','--strictPort'],{stdio:'ignore'});
@@ -60,7 +60,7 @@ try{
   await openTab(page,'inventory');
   const scrolling=await page.locator('#items').evaluate(el=>({overflow:getComputedStyle(el).overflowY,maxHeight:getComputedStyle(el).maxHeight}));
   if(mobile){assert.equal(scrolling.overflow,'visible');assert.equal(scrolling.maxHeight,'none');}
-  await page.locator('[data-item="retained-bag-0"]').click();
+  await loadInventoryItem(page,'retained-bag-0');await page.locator('[data-item="retained-bag-0"]').click();
   assert.equal(await page.locator('#sell-item').isDisabled(),true);
   assert.equal(await page.locator('.comparison-row').count(),5);
   assert.ok(await page.locator('.comparison-power').textContent());

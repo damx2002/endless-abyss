@@ -1,4 +1,4 @@
-import { openTab, blockProduction, openInventorySettings } from "./navigation.mjs";
+import { openTab, blockProduction, openInventorySettings, loadInventoryItem } from "./navigation.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
@@ -83,7 +83,7 @@ try {
     assert.ok((await page.locator("#gold").textContent()).length > 0);
     await page.getByRole("button", { name: "暫停探索" }).click();
     await openTab(page, "inventory");
-    await page.locator('[data-item="test-sword"]').click();
+    await loadInventoryItem(page,'test-sword');await page.locator('[data-item="test-sword"]').click();
     await page.getByRole("button", { name: "裝備", exact: true }).click();
     assert.ok(
       (await page.locator('[data-slot="武器"]').textContent()).includes(
@@ -202,7 +202,7 @@ try {
     );
     await openTab(page, "inventory");
     await page.locator("#quality").selectOption("-1");
-    await page.locator('[data-item="locked-test"]').click();
+    await loadInventoryItem(page,'locked-test');await page.locator('[data-item="locked-test"]').click();
     await page.getByRole("button", { name: "鎖定裝備", exact: true }).click();
     assert.equal(await page.locator("#sell-item").isDisabled(), true);
     await page.getByRole("button", { name: "關閉", exact: true }).click();

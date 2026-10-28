@@ -13,3 +13,9 @@ export async function openInventorySettings(page) {
   if (!(await page.locator('#inventory-settings').evaluate(el=>el.open)))
     await page.locator('#inventory-settings summary').click();
 }
+export async function loadInventoryItem(page,id) {
+  const target=page.locator(`[data-item="${id}"]`);
+  while(!(await target.count())&&await page.locator('#load-more').isVisible())
+    await page.locator('#load-more').click();
+  await target.waitFor();
+}

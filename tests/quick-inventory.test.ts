@@ -40,3 +40,8 @@ test('slot/group filters and delta sorting leave acquisition order and protected
  const s=setup();s.bag=[item('junk'),{...item('better'),stats:{...emptyStats(),atk:200}},item('high',4),{...item('boots'),slot:'鞋子'}];const raw=JSON.stringify(s);
  const base={quality:-1,slot:'' as const,group:'all' as const,sort:'delta' as const};assert.equal(listItems(s,s.bag,base)[0].id,'better');assert.deepEqual(listItems(s,s.bag,{...base,group:'cleanable'}).map(i=>i.id),['junk']);assert.deepEqual(listItems(s,s.bag,{...base,group:'protected'}).map(i=>i.id),['high']);assert.deepEqual(listItems(s,s.bag,{...base,slot:'鞋子'}).map(i=>i.id),['boots']);assert.equal(JSON.stringify(s),raw);
 });
+test('oversized legacy high-quality bags retain data and one actual candidate under opt-in cleanup',()=>{
+ const s=setup();s.bag=Array.from({length:5000},(_,i)=>({...item('legacy'+i,4),stats:{...emptyStats(),atk:i%80},locked:i===4999}));
+ const raw=JSON.stringify(s);assert.equal(parseSave(raw).bag.length,5000);assert.equal(quickPlan(s,s.bag).ids.length,0);
+ const plan=quickPlan(s,s.bag,{mode:'safe',highQuality:true});assert.equal(plan.ids.length,4998);assert.equal(plan.retained['每部位保留候選'],1);assert.equal(plan.retained['已鎖定'],1);assert.equal(JSON.stringify(s),raw);
+});

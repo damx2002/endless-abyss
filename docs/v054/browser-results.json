@@ -1,0 +1,67 @@
+{
+  "date": "2026-10-28T12:49:57.555Z",
+  "productionWrites": 0,
+  "sizes": [
+    {
+      "name": "phone390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "initialItems": 106,
+      "sold": 67,
+      "gold": 1980,
+      "quickCleanupTaps": 1,
+      "batchCleanupTaps": 3,
+      "lowSingleSaleTaps": 1,
+      "nativeSaleDialogs": 0,
+      "initialRendered": 20,
+      "lastRowClear": true,
+      "highConfirm": "custom; cancel preserves, confirm sells, undo restores"
+    },
+    {
+      "name": "phone360",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "initialItems": 106,
+      "sold": 67,
+      "gold": 1980,
+      "quickCleanupTaps": 1,
+      "batchCleanupTaps": 3,
+      "lowSingleSaleTaps": 1,
+      "nativeSaleDialogs": 0,
+      "initialRendered": 20,
+      "lastRowClear": true,
+      "highConfirm": "custom; cancel preserves, confirm sells, undo restores"
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "initialItems": 106,
+      "sold": 67,
+      "gold": 1980,
+      "quickCleanupTaps": 1,
+      "batchCleanupTaps": 3,
+      "lowSingleSaleTaps": 1,
+      "nativeSaleDialogs": 0,
+      "initialRendered": 20,
+      "lastRowClear": true,
+      "highConfirm": "custom; cancel preserves, confirm sells, undo restores"
+    }
+  ],
+  "videos": [
+    {
+      "name": "phone390",
+      "path": "media/inventory-comparison.mp4 (second segment)"
+    }
+  ],
+  "background": "selected IDs stable; new battle loot excluded; undo retains new progress and drops",
+  "advanced": "cancel/accept explicit authorization; lower rarity opt-in retains auto-sale setting; high-quality cleanup retains six per-slot candidates and locks",
+  "capacity": "120+40+1 retained; locked pending protected; equip preserves previous gear",
+  "legacyLarge": "5000 old items preserved; only 20 rows rendered; oversized cloud payload warning"
+}

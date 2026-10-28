@@ -8,9 +8,15 @@ export function quickPlan(s:State,items:Item[],rules=cleanupRules(s)):CleanPlan 
   // Opt-in high-quality cleanup still keeps one actual Pareto-frontier candidate
   // per slot in this storage. Equipped items are never in the sale list.
   const keep=new Set<string>();
-  for(const item of items.filter(i=>i.quality>=3)) {
-    const same=items.filter(i=>i.slot===item.slot&&i.quality>=3);
-    if(![...keep].some(id=>same.some(i=>i.id===id))&&!same.some(i=>dominated(item,i)))keep.add(item.id);
+  if(rules.highQuality){
+    const candidates=new Map<Slot,Item>();
+    // A monotonically dominating replacement leaves a real Pareto candidate.
+    // Linear work even for oversized legacy bags; no score-based deletion.
+    for(const item of items.filter(i=>i.quality>=3)){
+      const prior=candidates.get(item.slot);
+      if(!prior||dominated(prior,item))candidates.set(item.slot,item);
+    }
+    for(const item of candidates.values())keep.add(item.id);
   }
   for(const i of items){
     let reason:string|undefined;
