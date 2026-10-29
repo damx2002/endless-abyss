@@ -82,8 +82,8 @@ try {
  }));
  await page.clock.install();
  async function poseShot(button, texture, file) {
-  // Leave room for the cross-process RPC; a 50ms target flakes on cloud hosts.
-  // The explicit attack still runs for exactly 140ms after the clock is paused.
+  // Keep the target ahead of the cross-process RPC on slower CI runners.
+  // The attack itself is still checked after exactly runFor(140).
   await page.clock.pauseAt(await page.evaluate(()=>Date.now()+2000));
   await page.locator(button).click();
   await page.clock.runFor(140);
@@ -113,4 +113,9 @@ try {
  await context.close();
  await fs.writeFile(`${directory}/results.json`,JSON.stringify(report,null,2)+'\n');
  console.log(JSON.stringify(report,null,2));
+} catch(error) {
+ const detail=String(error?.stack||error);
+ await fs.writeFile(`${directory}/failure.txt`,detail+'\n');
+ console.error('::error title=Visual regression::'+detail.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));
+ throw error;
 } finally {await browser.close();server?.kill();}

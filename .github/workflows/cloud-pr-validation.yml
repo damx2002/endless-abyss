@@ -8,6 +8,8 @@ on:
       - feat/v0.5.3-abyss-loot
       - feat/v0.5.4-fast-inventory
       - feat/v0.6-forging
+      - fix/v0.5.4.1-cloud-sell-resume
+      - feat/v1-full-core-rpg
   pull_request:
     paths:
       - 'public/**'
@@ -83,6 +85,9 @@ jobs:
       - name: V0.3 game and save compatibility (mobile and desktop)
         run: npm run test:browser
 
+      - name: Cloud resume and local-only sale safety (five restarts per viewport)
+        run: npm run test:cloud-sell-resume
+
       - name: Cloud sync UI, conflict and backup scenarios (mock transport)
         run: npm run test:cloud-browser
 
@@ -115,6 +120,7 @@ jobs:
             .local/v06-validation/
             docs/v06/forge-simulation.json
             docs/v06/forge-simulation.csv
+            .local/issue13-validation/
             docs/v053/loot-simulation.json
             docs/v053/progression.csv
             docs/v052/simulation.json

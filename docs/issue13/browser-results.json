@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-29T02:37:15.206Z",
+  "productionWrites": 0,
+  "sizes": [
+    {
+      "name": "phone360",
+      "reopens": 5,
+      "singleBatchQuickAndUndo": true,
+      "forcedUploads": 0,
+      "noOverflow": true
+    },
+    {
+      "name": "phone390",
+      "reopens": 5,
+      "singleBatchQuickAndUndo": true,
+      "forcedUploads": 0,
+      "noOverflow": true
+    },
+    {
+      "name": "desktop",
+      "reopens": 5,
+      "singleBatchQuickAndUndo": true,
+      "forcedUploads": 0,
+      "noOverflow": true
+    }
+  ],
+  "scenarios": [
+    "first choice: explicit local-only single/batch/quick sale+undo; protected high confirmation; no remote writes; latest backup on cloud load",
+    "newer remote: conflict retained while explicitly local-only sale/undo succeeds",
+    "late Auth: local guest sale persists; binding change invalidates old undo, no duplicate coins",
+    "backup and save quota errors: no item/gold loss, error visible in fixed dock",
+    "initial network failure and different UID: local-only actions safe, zero blind writes",
+    "same UID online recovery preserves live undo receipt and rechecks revision without uploading",
+    "disabled Firebase: local sale/undo; corrupt original save stays blocked and exportable, no new-character overwrite",
+    "logout + another UID invalidates old sale receipt/authorization, both cloud accounts remain untouched"
+  ]
+}

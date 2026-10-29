@@ -20,7 +20,8 @@
     "test:inventory-browser": "node tests/inventory-browser.mjs",
     "record:inventory-baseline": "node tests/record-inventory-baseline.mjs",
     "simulate:forge": "tsx scripts/simulate-forge.ts",
-    "test:forge-browser": "node tests/forge-browser.mjs"
+    "test:forge-browser": "node tests/forge-browser.mjs",
+    "test:cloud-sell-resume": "node tests/cloud-sell-resume-browser.mjs"
   },
   "dependencies": {
     "firebase": "12.19.0",

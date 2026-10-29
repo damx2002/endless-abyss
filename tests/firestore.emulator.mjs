@@ -173,3 +173,20 @@ test('V0.5.3 inventory sale/undo and overflow metadata round-trip through real S
     const latest=await b.read();assert.equal(latest.revision,3);assert.equal(parseSave(latest.payload).bag.length,0);assert.equal(parseSave(latest.payload).gold,read.gold);assert.equal(parseSave(latest.payload).forge.武器,2);assert.equal(s.forge.武器,1);await assertFails(getDoc(doc(env.authenticatedContext('different-forge-owner').firestore(),'users/loot-owner/saves/main')));
   }finally{await env.cleanup();}
 });
+
+test('Issue13 actual Firestore transactions: five safe restarts, local sale/undo, offline base and stale-device conflict',async()=>{
+ if(!process.env.FIRESTORE_EMULATOR_HOST)throw Error('Start Firestore emulator first');
+ const {ResumeJournal}=await import('../src/cloud-resume.ts');const {CloudSync}=await import('../src/cloud-sync.ts');const {persistSale,persistUndo}=await import('../src/inventory-persistence.ts');
+ const env=await initializeTestEnvironment({projectId:'demo-endless-abyss',firestore:{rules:fs.readFileSync('firebase/firestore.rules','utf8')}});
+ try{
+  await env.clearFirestore();const port=createCloudPort(env.authenticatedContext('resume-owner').firestore(),'resume-owner'),other=createCloudPort(env.authenticatedContext('resume-owner').firestore(),'resume-owner');
+  const records=new Map(),storage={getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v)},key='endless-abyss-v1';
+  const initial=fresh();initial.gold=500;initial.bag=[loot(30,()=>0,13)];initial.cleanup={mode:'safe',highQuality:false};initial.bag[0].locked=false;storage.setItem(key,JSON.stringify(initial));let now=100000;
+  const launch=()=>{let state=parseSave(storage.getItem(key));const journal=new ResumeJournal(state,storage),save=()=>{storage.setItem(key,JSON.stringify(state));void journal.track(state);return true;},backup=()=>storage.setItem(key+'-before-local-sale',JSON.stringify(state));const sync=new CloudSync(()=>state,s=>{storage.setItem(key+'-before-cloud',JSON.stringify(state));state=s;save();},()=>{},()=>now,journal);return {sync,journal,save,backup,get state(){return state}};};
+  let app=launch();await app.sync.connect(port,'resume-owner');await app.sync.choose('local');assert.equal((await port.read()).revision,1);
+  for(let n=0;n<5;n++){app=launch();await app.sync.connect(port,'resume-owner');assert.equal(app.sync.view.choice,undefined);const r=persistSale(app.state,[initial.bag[0].id],app.save,app.backup);persistUndo(app.state,r,app.save,app.backup);await app.journal.settled();await app.sync.sync(true);assert.equal((await port.read()).revision,1);assert.equal(app.state.gold,500);assert.deepEqual(app.state.bag,initial.bag);app.sync.disconnect();}
+  app.state.gold+=77;app.save();await app.journal.settled();app=launch();await app.sync.connect(port,'resume-owner');now+=60000;await app.sync.sync(true);assert.equal((await port.read()).revision,2);assert.equal(parseSave((await other.read()).payload).gold,577);
+  const newer={...app.state,gold:12345};await other.write(payloadFor(newer),2);const receipt=persistSale(app.state,[initial.bag[0].id],app.save,app.backup);now+=60000;await app.sync.sync(true);assert.equal(app.sync.view.choice.reason,'conflict');persistUndo(app.state,receipt,app.save,app.backup);await app.sync.sync(true);assert.equal((await port.read()).revision,3);assert.equal(parseSave((await port.read()).payload).gold,12345);assert.equal(app.state.gold,577);
+  await assertFails(getDoc(doc(env.authenticatedContext('someone-else').firestore(),'users/resume-owner/saves/main')));
+ }finally{await env.cleanup();}
+});
