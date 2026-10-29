@@ -37,3 +37,5 @@ test('opt-in automatic dismantling preserves valuable candidates and all protect
 test('new loot alone gets set/effect metadata; 1000 boss rolls preserve raw stats, rolls and every ID',()=>{
  const seen=new Set<string>(),effects=new Set<string>();for(let n=0;n<1000;n++){const i=loot(30,()=>.99,13),raw=JSON.stringify({id:i.id,stats:i.stats,rolls:i.rolls});enrichDrop(i,()=>((n%6)+.1)/6,'boss');seen.add(i.id);if(i.effectId)effects.add(i.effectId);assert.equal(JSON.stringify({id:i.id,stats:i.stats,rolls:i.rolls}),raw);}assert.equal(seen.size,1000);assert.ok(effects.size>=3);
 });
+
+test('duplicate incoming IDs and blocked pending loot can never mint automatic dismantling materials',()=>{const s=fresh();s.rpg!.autoDismantle='surplus';s.gear.武器=item('gear',100);s.bag=[item('duplicate',1)];const raw=JSON.stringify(s);assert.throws(()=>receiveItem(s,s.bag[0]));assert.equal(JSON.stringify(s),raw);s.pendingLoot=item('pending',20);const before=JSON.stringify(s);assert.throws(()=>receiveItem(s,item('new',1)));assert.equal(JSON.stringify(s),before);});

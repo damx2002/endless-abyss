@@ -1,9 +1,11 @@
+import {updateBlockReason} from './pwa-safety';
+import {mountPwaUI} from './pwa-ui';
 import {mountGoalsUI} from './rpg-goals-ui';
 import {mountGrowthUI,mountCraftUI,mountDismantleUI,itemEffects} from './rpg-growth-ui';
 import {acquireLocalWriter} from './local-writer';
 import {mountWorldUI,type RpgPort} from './rpg-ui';
 import {REGIONS} from './rpg-content';
-import {regionFor} from './rpg-world';
+import {regionFor,abandonTrial} from './rpg-world';
 import {battleEffects} from './rpg-effects';
 import {mountForgeUI} from "./forge-ui";
 import {effectiveItemStats,forgeLevel} from "./forge";
@@ -61,8 +63,10 @@ try {
   blocked = true;
 }
 const resumeJournal=new ResumeJournal(state,{getItem:key=>localStorage.getItem(key),setItem:(key,raw)=>localStorage.setItem(key,raw)},!blocked);
+if(!blocked&&state.rpg?.trial)abandonTrial(state); // Closing a trial returns to exploration; never refill midway through its waves.
 const reward = blocked?null:offline(state);
 let paused = blocked;
+let updating=false;
 let heroHP = stats(state).hp;
 let foeHP = monster(state).hp;
 const combatSeed = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -176,6 +180,7 @@ function render() {
 }
 const rpgPort:RpgPort={local:()=>state,blocked:()=>blocked||!storageOK||!!cloudSync?.view.choice||cloudSync?.view.phase==="正在讀取雲端存檔",log,
  transact(change,combatReset=false){
+  if(updating)throw Error("正在安全更新，請稍候");
   if(this.blocked())throw Error('請先處理雲端選檔或存檔保護，未更動資料');
   const candidate=parseSave(JSON.stringify(state));change(candidate);parseSave(JSON.stringify(candidate));candidate.savedAt=Math.max(state.savedAt,candidate.rpg?.lastOfflineAt??0,Date.now());
   localStorage.setItem(KEY+'-before-rpg',JSON.stringify(state));localStorage.setItem(KEY,JSON.stringify(candidate));
@@ -327,7 +332,7 @@ setInterval(() => {
     seenEncounter=encounter;combat.effects=battleEffects(state);combat.updateHero(stats(state),state.level);combat.heroHP=heroHP;combat.start(monster(state));presentEncounter();
     $("combat-warning").textContent="";
   }
-  if(blocked||paused||document.hidden||lootBlocked)return;
+  if(updating||blocked||paused||document.hidden||lootBlocked)return;
   if(recovery){
     if(now>=recovery){
       recovery=0;heroHP=stats(state).hp;combat.effects=battleEffects(state);combat.updateHero(stats(state),state.level);combat.heroHP=heroHP;combat.rest(3500);combat.start(monster(state));foeHP=combat.enemyHP;presentEncounter();updateBars();
@@ -349,7 +354,7 @@ setInterval(() => {
     const m=monster(state),oldLevel=state.level,oldFloor=state.floor;
     const item=win(state,lootRng);
     heroHP=Math.min(stats(state).hp,heroHP+Math.round(stats(state).hp*(m.trial==='famine'?0:B.healOnWin+battleEffects(state).heal)));
-    if(state.level>oldLevel){heroHP=stats(state).hp;log(`升級！現在是 Lv.${state.level}，技能能力依等級成長。`);}
+    if(state.level>oldLevel){if(m.trial!=='famine')heroHP=stats(state).hp;log(`升級！現在是 Lv.${state.level}，技能能力依等級成長。`);}
     if(item){notifyRareDrop(item);try{if(canPresent())stage?.rareDrop(item.quality);}catch{}}
     if(item)log(`擊敗${m.name}，發現【${qualities[item.quality]}】${item.name}${state.pendingLoot?.id===item.id?'（安全待領，請整理）':(state.stash??[]).some(i=>i.id===item.id)?'（已存暫存箱）':state.bag.some(i=>i.id===item.id)?'':'（依規則自動處理）'}`);
     else log(`擊敗${m.name}，經驗 +${m.xp} / 金幣 +${m.gold}`);
@@ -393,7 +398,7 @@ document.addEventListener("visibilitychange", () => {
   previousCombatTick=performance.now();
   if (document.hidden) save();
   else {
-    const r = blocked?null:offline(state);
+    const r = blocked||updating?null:offline(state);
     if (r) {
       heroHP = stats(state).hp;
       log(`離線收益：經驗 +${r.xp}、金幣 +${r.gold}、裝備 +${r.items}`);
@@ -452,7 +457,7 @@ $("save-file").onchange = async () => {
     resetCombatSession();
     encounter++;
     closeModal();
-    const r = blocked?null:offline(state);
+    const r = blocked||updating?null:offline(state);
     if (r) log(`匯入離線收益：經驗 +${r.xp}、金幣 +${r.gold}`);
     save();
     render();
@@ -534,4 +539,10 @@ cloudSync = mountCloudUI(
 
 new MutationObserver(()=>{forgeUI.render();bagUI.render();}).observe(cloudRoot,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
 mountCloudSummary();
+const pwaRoot=document.createElement('section');pwaRoot.id='pwa-settings';pwaRoot.className='panel';pwaRoot.dataset.mobileTab='settings';document.querySelector('main')!.insertBefore(pwaRoot,document.querySelector('footer'));
+mountPwaUI(pwaRoot,{
+ blocked:()=>updateBlockReason({writer,protectedSave:blocked,saved:storageOK,modal:$<HTMLDialogElement>('modal').open,undo:bagUI.hasPendingUndo(),cloudChoice:!!cloudSync?.view.choice,cloudBusy:/正在/.test(cloudSync?.view.phase??'')}),
+ freeze:()=>{updating=true;document.body.classList.add('pwa-updating');},unfreeze:()=>{updating=false;document.body.classList.remove('pwa-updating');},
+ flush:async()=>{if(!save())return false;await resumeJournal.settled();return save();},
+});
 mountGameNavigation(() => { if (game.isBooted) game.scale.refresh(); });

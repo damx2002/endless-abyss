@@ -7,7 +7,7 @@ import {effectiveItemStats, forgeLevel} from "./forge";
 import {enemyProfile} from "./combat-balance";
 import {simulateCombat} from "./combat";
 import { lootGrowth, LOOT } from './loot-balance';
-import { acceptLoot, movePending, storageBlocked, sellMany } from './inventory';
+import { allStored, acceptLoot, movePending, storageBlocked, sellMany } from './inventory';
 import { BALANCE as B } from "./balance";
 export const slots = ["武器", "頭盔", "盔甲", "手套", "鞋子", "戒指"] as const;
 export type Slot = (typeof slots)[number];
@@ -409,6 +409,8 @@ export function load(raw: string | null): State {
   }
 }
 export function receiveItem(s: State, item: Item): boolean {
+  if(allStored(s).some(i=>i.id===item.id)||Object.values(s.gear).some(i=>i?.id===item.id))throw Error("裝備 ID 重複");
+  if(s.pendingLoot)throw Error("請先整理待領戰利品");
   if(s.rpg&&autoDismantle(s,item))return false;
   if(item.setId&&s.rpg&&!s.rpg.codex.includes('set:'+item.setId))s.rpg.codex.push('set:'+item.setId);
   return acceptLoot(s, item) !== 'sold';

@@ -122,11 +122,12 @@ export function mountCloudUI(
           " 請檢查網路是否可存取 Google 登入服務後再重試。";
       if (
         code === "auth/popup-blocked" ||
-        code === "auth/operation-not-supported-in-this-environment"
+        code === "auth/operation-not-supported-in-this-environment" ||
+        code === "auth/internal-error"
       ) {
         $("cloud-redirect").hidden = false;
         $("cloud-status").textContent +=
-          " 請允許此網站彈出視窗後重試。亦可自行選擇整頁跳轉；GitHub Pages 上若瀏覽器阻擋跨網站儲存，跳轉登入可能無法完成，請改用允許 popup 的瀏覽器。";
+          " 請允許此網站彈出視窗後重試，或使用下方電子郵件／密碼登入（已明確連結的同一帳號沿用相同 UID）。安裝版也可返回原瀏覽器完成登入後再開啟；不同瀏覽器不保證共享登入狀態。亦可自行選擇整頁跳轉；GitHub Pages 上若瀏覽器阻擋跨網站儲存，跳轉登入可能無法完成，請改用允許 popup 的瀏覽器。";
       }
     };
     $("cloud-login").onclick = () => {

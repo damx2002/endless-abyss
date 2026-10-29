@@ -1,3 +1,4 @@
+import {parseSave} from '../src/game.ts';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createHash} from 'node:crypto';
@@ -12,7 +13,7 @@ const server=process.env.RESUME_TEST_URL?null:spawn(process.execPath,['node_modu
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
 const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const digest=s=>createHash('sha256').update(JSON.stringify(canonical({...s,savedAt:0}))).digest('hex');
-const seed=structuredClone(fixture);seed.floor=2;seed.battle=1;seed.bag=[item('single',0),item('batch-a',1),item('batch-b',2),item('quick',0),item('locked',0,'頭盔',{locked:true}),item('legendary',4),item('sidegrade',1,'武器',{stats:{hp:0,atk:999,def:0,crit:0,critDmg:0}})];
+const seed=parseSave(JSON.stringify(fixture));seed.floor=2;seed.battle=1;seed.bag=[item('single',0),item('batch-a',1),item('batch-b',2),item('quick',0),item('locked',0,'頭盔',{locked:true}),item('legendary',4),item('sidegrade',1,'武器',{stats:{hp:0,atk:999,def:0,crit:0,critDmg:0}})];
 const user=uid=>({uid,email:uid+'@example.test',displayName:'續接測試騎士',emailVerified:true,isAnonymous:false,providerData:[{providerId:'google.com'}]});
 const adapter=`import {RevisionConflict} from '/endless-abyss/src/cloud-sync.ts';
 export const configured=true;

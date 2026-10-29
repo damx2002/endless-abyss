@@ -68,6 +68,9 @@ jobs:
       - name: V1 builds, materials and trial matrix
         run: npm run simulate:v1
 
+      - name: Connected new-character and legacy RPG journey
+        run: npm run simulate:v1-loop
+
       - name: Production build
         run: npm run build
 
@@ -118,6 +121,9 @@ jobs:
       - name: V1 goals, reward idempotency and codex mobile workflow
         run: npm run test:goals
 
+      - name: PWA standalone window, offline cold launch and safe updates
+        run: xvfb-run -a npm run test:pwa
+
       - name: Upload V0.5 screenshots and animation exhibit
         if: always()
         uses: actions/upload-artifact@v4
@@ -133,6 +139,9 @@ jobs:
             .local/v1-world/
             .local/v1-growth/
             .local/v1-goals/
+            .local/v1-pwa/*.json
+            .local/v1-pwa/*.png
+            docs/v1/gameplay-loops.json
             docs/v1/rpg-matrix.csv
             docs/v1/rpg-matrix.json
             docs/v06/forge-simulation.json
@@ -147,7 +156,17 @@ jobs:
       - name: Firebase SDK with isolated local Auth and Firestore emulators
         shell: bash
         run: |
-          npm exec --yes --package firebase-tools@15.34.1 --             firebase emulators:exec --project demo-endless-abyss             --config firebase/emulator.json --only auth,firestore             "npm run test:firestore && npm run test:account-browser"
+          npm exec --yes --package firebase-tools@15.34.1 --             firebase emulators:exec --project demo-endless-abyss             --config firebase/emulator.json --only auth,firestore             "npm run test:firestore && npm run test:account-browser && xvfb-run -a npm run test:pwa-auth"
+
+      - name: Upload standalone Firebase Emulator validation (no browser profiles)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v1-standalone-auth-validation
+          path: |
+            .local/v1-pwa-auth/*.json
+            .local/v1-pwa-auth/*.png
+          if-no-files-found: ignore
 
       - name: Show local preview server log if a step failed
         if: failure()

@@ -1,0 +1,1206 @@
+{
+  "notes": [
+    "Actual fixed-clock Combat results feed win(), inventory, resource costs, forging, crafting, talent allocation, trial rewards and unique claims.",
+    "Player decisions are automated in this simulation, not hidden game auto-equip. Fresh journey equips chosen improvements; legacy journey deliberately retains every old equipped ID/stat.",
+    "This deterministic domain playthrough is separate from the real UI recording and Emulator tests."
+  ],
+  "reports": [
+    {
+      "character": "fresh level1 cycle1",
+      "fights": 153,
+      "losses": 0,
+      "elapsedCombatSeconds": 233.44,
+      "finalLevel": 25,
+      "cycle": 2,
+      "frontier": {
+        "floor": 1,
+        "battle": 1
+      },
+      "gold": 11311,
+      "materials": {
+        "dust": 285,
+        "iron": 93,
+        "core": 8
+      },
+      "crafts": 1,
+      "craftID": "e871b3d7-03d2-4fa4-9428-471d27d708c6",
+      "forge": {
+        "武器": 1
+      },
+      "trialClears": {
+        "aegis": 1,
+        "tempest": 0,
+        "famine": 0
+      },
+      "metrics": {
+        "kills": 153,
+        "elite": 57,
+        "boss": 3,
+        "events": 22,
+        "craft": 1,
+        "dismantle": 52,
+        "trial": 1,
+        "forge": 0
+      },
+      "claimed": [
+        "first-steps",
+        "astral-gate",
+        "new-cycle"
+      ],
+      "codex": 35,
+      "trace": [
+        {
+          "floor": 1,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 1.82,
+          "level": 1
+        },
+        {
+          "floor": 1,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 2.58,
+          "level": 1
+        },
+        {
+          "floor": 1,
+          "battle": 4,
+          "kind": "normal",
+          "seconds": 2.58,
+          "level": 1
+        },
+        {
+          "floor": 1,
+          "battle": 5,
+          "kind": "normal",
+          "seconds": 2.58,
+          "level": 1
+        },
+        {
+          "floor": 2,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 2.58,
+          "level": 2
+        },
+        {
+          "floor": 2,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 2.58,
+          "level": 2
+        },
+        {
+          "floor": 2,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 2
+        },
+        {
+          "floor": 2,
+          "battle": 4,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 2
+        },
+        {
+          "floor": 2,
+          "battle": 5,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 3
+        },
+        {
+          "floor": 3,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 3
+        },
+        {
+          "floor": 3,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 3
+        },
+        {
+          "floor": 3,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 3
+        },
+        {
+          "floor": 3,
+          "battle": 4,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 3
+        },
+        {
+          "floor": 3,
+          "battle": 5,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 3
+        },
+        {
+          "floor": 4,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 3
+        },
+        {
+          "floor": 4,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 3
+        },
+        {
+          "floor": 4,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 4
+        },
+        {
+          "floor": 4,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 9.46,
+          "level": 4
+        },
+        {
+          "floor": 4,
+          "battle": 5,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 4
+        },
+        {
+          "floor": 5,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 4
+        },
+        {
+          "floor": 5,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 4
+        },
+        {
+          "floor": 5,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 4
+        },
+        {
+          "floor": 5,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 6.02,
+          "level": 5
+        },
+        {
+          "floor": 5,
+          "battle": 5,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 5
+        },
+        {
+          "floor": 6,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 5
+        },
+        {
+          "floor": 6,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 1.72,
+          "level": 5
+        },
+        {
+          "floor": 6,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 5
+        },
+        {
+          "floor": 6,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 6.02,
+          "level": 5
+        },
+        {
+          "floor": 6,
+          "battle": 5,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 6
+        },
+        {
+          "floor": 7,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.34,
+          "level": 6
+        },
+        {
+          "floor": 7,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.52,
+          "level": 6
+        },
+        {
+          "floor": 7,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 6
+        },
+        {
+          "floor": 7,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 5.16,
+          "level": 6
+        },
+        {
+          "floor": 7,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 2.7,
+          "level": 6
+        },
+        {
+          "floor": 8,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 7
+        },
+        {
+          "floor": 8,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 7
+        },
+        {
+          "floor": 8,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 7
+        },
+        {
+          "floor": 8,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 2.9,
+          "level": 7
+        },
+        {
+          "floor": 8,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 3.44,
+          "level": 7
+        },
+        {
+          "floor": 9,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 8
+        },
+        {
+          "floor": 9,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 8
+        },
+        {
+          "floor": 9,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 8
+        },
+        {
+          "floor": 9,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 2.04,
+          "level": 8
+        },
+        {
+          "floor": 9,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 3.44,
+          "level": 8
+        },
+        {
+          "floor": 10,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 8
+        },
+        {
+          "floor": 10,
+          "battle": 1,
+          "kind": "shield",
+          "trial": "aegis",
+          "seconds": 2.04,
+          "level": 9
+        },
+        {
+          "floor": 10,
+          "battle": 1,
+          "kind": "shield",
+          "trial": "aegis",
+          "seconds": 3.44,
+          "level": 9
+        },
+        {
+          "floor": 10,
+          "battle": 1,
+          "kind": "mage",
+          "trial": "aegis",
+          "seconds": 3.44,
+          "level": 9
+        },
+        {
+          "floor": 10,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 9
+        },
+        {
+          "floor": 10,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 9
+        },
+        {
+          "floor": 10,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 3.44,
+          "level": 10
+        },
+        {
+          "floor": 10,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 2.28,
+          "level": 10
+        },
+        {
+          "floor": 11,
+          "battle": 1,
+          "kind": "boss",
+          "seconds": 7.2,
+          "level": 10
+        },
+        {
+          "floor": 11,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 10
+        },
+        {
+          "floor": 11,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 10
+        },
+        {
+          "floor": 11,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 3.44,
+          "level": 11
+        },
+        {
+          "floor": 11,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 2.5,
+          "level": 11
+        },
+        {
+          "floor": 12,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 11
+        },
+        {
+          "floor": 12,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 11
+        },
+        {
+          "floor": 12,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 11
+        },
+        {
+          "floor": 12,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 2.58,
+          "level": 11
+        },
+        {
+          "floor": 12,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 2.72,
+          "level": 12
+        },
+        {
+          "floor": 13,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 12
+        },
+        {
+          "floor": 13,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 12
+        },
+        {
+          "floor": 13,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 12
+        },
+        {
+          "floor": 13,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 2.58,
+          "level": 12
+        },
+        {
+          "floor": 13,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.72,
+          "level": 12
+        },
+        {
+          "floor": 14,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.56,
+          "level": 12
+        },
+        {
+          "floor": 14,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 13
+        },
+        {
+          "floor": 14,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 13
+        },
+        {
+          "floor": 14,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 2.58,
+          "level": 13
+        },
+        {
+          "floor": 14,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.72,
+          "level": 13
+        },
+        {
+          "floor": 15,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 13
+        },
+        {
+          "floor": 15,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.78,
+          "level": 13
+        },
+        {
+          "floor": 15,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 13
+        },
+        {
+          "floor": 15,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.72,
+          "level": 14
+        },
+        {
+          "floor": 15,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.72,
+          "level": 14
+        },
+        {
+          "floor": 16,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 14
+        },
+        {
+          "floor": 16,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 14
+        },
+        {
+          "floor": 16,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 14
+        },
+        {
+          "floor": 16,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.2,
+          "level": 14
+        },
+        {
+          "floor": 16,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 0.4,
+          "level": 15
+        },
+        {
+          "floor": 17,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 15
+        },
+        {
+          "floor": 17,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 15
+        },
+        {
+          "floor": 17,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 15
+        },
+        {
+          "floor": 17,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 2.58,
+          "level": 15
+        },
+        {
+          "floor": 17,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.22,
+          "level": 15
+        },
+        {
+          "floor": 18,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.5,
+          "level": 15
+        },
+        {
+          "floor": 18,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 16
+        },
+        {
+          "floor": 18,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 16
+        },
+        {
+          "floor": 18,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.72,
+          "level": 16
+        },
+        {
+          "floor": 18,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.72,
+          "level": 16
+        },
+        {
+          "floor": 19,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 16
+        },
+        {
+          "floor": 19,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.68,
+          "level": 16
+        },
+        {
+          "floor": 19,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 16
+        },
+        {
+          "floor": 19,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.72,
+          "level": 17
+        },
+        {
+          "floor": 19,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.72,
+          "level": 17
+        },
+        {
+          "floor": 20,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 17
+        },
+        {
+          "floor": 20,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 17
+        },
+        {
+          "floor": 20,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 17
+        },
+        {
+          "floor": 20,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.32,
+          "level": 17
+        },
+        {
+          "floor": 20,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.72,
+          "level": 18
+        },
+        {
+          "floor": 21,
+          "battle": 1,
+          "kind": "boss",
+          "seconds": 4.3,
+          "level": 18
+        },
+        {
+          "floor": 21,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.64,
+          "level": 18
+        },
+        {
+          "floor": 21,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 18
+        },
+        {
+          "floor": 21,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 2.58,
+          "level": 18
+        },
+        {
+          "floor": 21,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.56,
+          "level": 19
+        },
+        {
+          "floor": 22,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 19
+        },
+        {
+          "floor": 22,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 19
+        },
+        {
+          "floor": 22,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 19
+        },
+        {
+          "floor": 22,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 0.96,
+          "level": 19
+        },
+        {
+          "floor": 22,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.26,
+          "level": 19
+        },
+        {
+          "floor": 23,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 19
+        },
+        {
+          "floor": 23,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 19
+        },
+        {
+          "floor": 23,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 20
+        },
+        {
+          "floor": 23,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 2.08,
+          "level": 20
+        },
+        {
+          "floor": 23,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 0.86,
+          "level": 20
+        },
+        {
+          "floor": 24,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 20
+        },
+        {
+          "floor": 24,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 20
+        },
+        {
+          "floor": 24,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 20
+        },
+        {
+          "floor": 24,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.72,
+          "level": 20
+        },
+        {
+          "floor": 24,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.72,
+          "level": 21
+        },
+        {
+          "floor": 25,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 21
+        },
+        {
+          "floor": 25,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.78,
+          "level": 21
+        },
+        {
+          "floor": 25,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 21
+        },
+        {
+          "floor": 25,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 0.86,
+          "level": 21
+        },
+        {
+          "floor": 25,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 0.86,
+          "level": 21
+        },
+        {
+          "floor": 26,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 21
+        },
+        {
+          "floor": 26,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 22
+        },
+        {
+          "floor": 26,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 22
+        },
+        {
+          "floor": 26,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.72,
+          "level": 22
+        },
+        {
+          "floor": 26,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.2,
+          "level": 22
+        },
+        {
+          "floor": 27,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 22
+        },
+        {
+          "floor": 27,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 22
+        },
+        {
+          "floor": 27,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 1.06,
+          "level": 22
+        },
+        {
+          "floor": 27,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.26,
+          "level": 23
+        },
+        {
+          "floor": 27,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.72,
+          "level": 23
+        },
+        {
+          "floor": 28,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 23
+        },
+        {
+          "floor": 28,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.62,
+          "level": 23
+        },
+        {
+          "floor": 28,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 23
+        },
+        {
+          "floor": 28,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.72,
+          "level": 23
+        },
+        {
+          "floor": 28,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.72,
+          "level": 24
+        },
+        {
+          "floor": 29,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.7,
+          "level": 24
+        },
+        {
+          "floor": 29,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.4,
+          "level": 24
+        },
+        {
+          "floor": 29,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 24
+        },
+        {
+          "floor": 29,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.4,
+          "level": 24
+        },
+        {
+          "floor": 29,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 1.26,
+          "level": 24
+        },
+        {
+          "floor": 30,
+          "battle": 1,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 24
+        },
+        {
+          "floor": 30,
+          "battle": 2,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 25
+        },
+        {
+          "floor": 30,
+          "battle": 3,
+          "kind": "normal",
+          "seconds": 0.86,
+          "level": 25
+        },
+        {
+          "floor": 30,
+          "battle": 4,
+          "kind": "shield",
+          "seconds": 1.72,
+          "level": 25
+        },
+        {
+          "floor": 30,
+          "battle": 5,
+          "kind": "mage",
+          "seconds": 0.78,
+          "level": 25
+        },
+        {
+          "floor": 1,
+          "battle": 1,
+          "kind": "boss",
+          "seconds": 2.26,
+          "level": 25
+        }
+      ]
+    },
+    {
+      "character": "legacy Lv170 cycle13",
+      "fights": 4,
+      "losses": 0,
+      "elapsedCombatSeconds": 35.74,
+      "finalLevel": 170,
+      "cycle": 14,
+      "frontier": {
+        "floor": 1,
+        "battle": 1
+      },
+      "gold": 102003,
+      "materials": {
+        "dust": 5,
+        "iron": 5,
+        "core": 6
+      },
+      "crafts": 1,
+      "craftID": "018a3cff-d4ea-4c4b-9a53-672fbe6afff6",
+      "forge": {
+        "武器": 1
+      },
+      "trialClears": {
+        "aegis": 1,
+        "tempest": 0,
+        "famine": 0
+      },
+      "metrics": {
+        "kills": 4,
+        "elite": 4,
+        "boss": 1,
+        "events": 0,
+        "craft": 1,
+        "dismantle": 2,
+        "trial": 1,
+        "forge": 0
+      },
+      "claimed": [
+        "first-steps",
+        "astral-gate",
+        "new-cycle"
+      ],
+      "codex": 4,
+      "trace": [
+        {
+          "floor": 1,
+          "battle": 1,
+          "kind": "boss",
+          "seconds": 20.66,
+          "level": 170
+        },
+        {
+          "floor": 1,
+          "battle": 1,
+          "kind": "shield",
+          "trial": "aegis",
+          "seconds": 5.56,
+          "level": 170
+        },
+        {
+          "floor": 1,
+          "battle": 1,
+          "kind": "shield",
+          "trial": "aegis",
+          "seconds": 4.76,
+          "level": 170
+        },
+        {
+          "floor": 1,
+          "battle": 1,
+          "kind": "mage",
+          "trial": "aegis",
+          "seconds": 4.76,
+          "level": 170
+        }
+      ]
+    }
+  ]
+}

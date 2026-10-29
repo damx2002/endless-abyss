@@ -32,7 +32,7 @@ import { nickname } from "./account-policy";
 import { createCloudPort } from "./cloud-firestore";
 const e = import.meta.env;
 const emulated =
-  import.meta.env.DEV &&
+  (import.meta.env.DEV || import.meta.env.MODE === "emulator-test") &&
   e.VITE_FIREBASE_EMULATORS === "true" &&
   ["localhost", "127.0.0.1"].includes(location.hostname);
 export const firebaseConfig = {
