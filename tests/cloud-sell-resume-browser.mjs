@@ -22,16 +22,16 @@ export function startFirebase(changed){let current=null;const make=uid=>({uid,em
  return {ready:async()=>{},current:()=>current,observe:()=>{setTimeout(()=>{const uid=localStorage.getItem('qa-auth-uid');current=uid?make(uid):null;changed(current)},Number(localStorage.getItem('qa-auth-delay')||0));},redirectResult:async()=>{},login,logout:async()=>{localStorage.removeItem('qa-auth-uid');current=null;changed(null)},port:uid=>({read:()=>request('GET',uid),write:(payload,expected)=>request('POST',uid,{payload,expected})}),emailLogin:login,register:async()=>{},verifyEmail:async()=>{},refresh:async()=>changed(current),resetEmail:async()=>{},rename:async()=>{},linkPassword:async()=>{},linkGoogle:async()=>{},redirect:async()=>{}};}
 `;
 const report={date:new Date().toISOString(),productionWrites:0,sizes:[],scenarios:[]};
-async function create(viewport,{cursor=true,remoteGold=seed.gold,uid='alice',offline=false,authDelay=0,auth=true}={}){
+async function create(viewport,{cursor=true,remoteGold=seed.gold,uid='alice',offline=false,authDelay=0,auth=true,disabled=false,corrupt=false}={}){
  const c=await browser.newContext({viewport,isMobile:viewport.width<760,hasTouch:viewport.width<760});await blockProduction(c);
  let records=new Map([['alice',{revision:7,payload:JSON.stringify({...seed,gold:remoteGold,savedAt:Date.now()}),updatedAt:1}],['bob',{revision:1,payload:JSON.stringify({...seed,gold:88888,savedAt:Date.now()}),updatedAt:1}]]),writes=0,fail=offline;
  const initialCursor={version:1,uid:'alice',revision:7,base:digest(seed),local:digest(seed)};
- await c.addInitScript(({seed,cursor,initialCursor,uid,authDelay,auth})=>{
-  if(sessionStorage.getItem('resume-fixture'))return;sessionStorage.setItem('resume-fixture','1');localStorage.setItem('endless-abyss-v1',JSON.stringify({...seed,savedAt:Date.now()}));
+ await c.addInitScript(({seed,cursor,initialCursor,uid,authDelay,auth,corrupt})=>{
+  if(sessionStorage.getItem('resume-fixture'))return;sessionStorage.setItem('resume-fixture','1');localStorage.setItem('endless-abyss-v1',corrupt?'{damaged-save':JSON.stringify({...seed,savedAt:Date.now()}));
   if(cursor)localStorage.setItem('endless-abyss-v1-cloud-resume',JSON.stringify(initialCursor));
   if(auth)localStorage.setItem('qa-auth-uid',uid);localStorage.setItem('qa-auth-delay',String(authDelay));
- },{seed,cursor,initialCursor,uid,authDelay,auth});
- await c.route('**/src/firebase.ts*',r=>r.fulfill({contentType:'application/javascript',body:adapter}));
+ },{seed,cursor,initialCursor,uid,authDelay,auth,corrupt});
+ await c.route('**/src/firebase.ts*',r=>r.fulfill({contentType:'application/javascript',body:disabled?`export const configured=false;export function startFirebase(){throw Error('disabled SDK must not start')}`:adapter}));
  await c.route('**/__resume_cloud?*',r=>{
   if(fail)return r.fulfill({status:503,json:{}});
   const uid=new URL(r.request().url()).searchParams.get('uid'),record=records.get(uid)??null;
@@ -39,7 +39,7 @@ async function create(viewport,{cursor=true,remoteGold=seed.gold,uid='alice',off
   const body=JSON.parse(r.request().postData());if((record?.revision??null)!==body.expected)return r.fulfill({status:409,json:record});
   writes++;const next={revision:(body.expected??0)+1,payload:body.payload,updatedAt:Date.now()};records.set(uid,next);return r.fulfill({json:next});
  });
- const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base);await p.locator('#stage[data-ready=true]').waitFor();await p.locator('#pause').click();
+ const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base);await p.locator('#stage[data-ready=true]').waitFor();if(!corrupt)await p.locator('#pause').click();
  return {p,c,errors,get writes(){return writes},get remote(){return records.get(uid)},set remote(r){records.set(uid,r)},set fail(value){fail=value},records};
 }
 const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')));
@@ -79,5 +79,9 @@ try{
  for(const scenario of ['offline','different-account']){
   const q=await create({width:390,height:844},{offline:scenario==='offline',uid:scenario==='different-account'?'bob':'alice'});await status(q.p,scenario==='offline'?'無法讀取':'帳號不同');await openTab(q.p,'inventory');await q.p.locator('[data-sell="single"]').click();if(scenario!=='offline')await q.p.locator('#confirm-sale').click();await q.p.locator('#undo-sale').click();assert.equal(q.writes,0);await q.c.close();
  }report.scenarios.push('initial network failure and different UID: local-only actions safe, zero blind writes');
+ const reconnect=await create({width:390,height:844},{offline:true});await status(reconnect.p,'無法讀取');await openTab(reconnect.p,'inventory');await reconnect.p.locator('[data-sell="single"]').click();const reconnectGold=(await saved(reconnect.p)).gold;reconnect.fail=false;await reconnect.p.evaluate(()=>dispatchEvent(new Event('online')));await status(reconnect.p,'安全續接');assert.equal(await reconnect.p.locator('#undo-sale').isVisible(),true);await reconnect.p.locator('#undo-sale').click();assert.equal((await saved(reconnect.p)).gold,reconnectGold-10);assert.equal(reconnect.writes,0);assert.deepEqual(reconnect.errors,[]);await reconnect.c.close();report.scenarios.push('same UID online recovery preserves live undo receipt and rechecks revision without uploading');
+ const disabled=await create({width:390,height:844},{disabled:true});await openTab(disabled.p,'inventory');await saleAndUndo(disabled.p,'single');assert.equal(disabled.writes,0);assert.equal(await disabled.p.locator('#cloud-login').isDisabled(),true);assert.deepEqual(disabled.errors,[]);await disabled.c.close();
+ const damaged=await create({width:390,height:844},{corrupt:true});await status(damaged.p,'local-save-protected');await openTab(damaged.p,'inventory');assert.equal(await damaged.p.locator('#quick-clean').isDisabled(),true);await damaged.p.waitForTimeout(5200);assert.equal(await damaged.p.evaluate(()=>localStorage.getItem('endless-abyss-v1')),'{damaged-save');assert.equal(damaged.writes,0);await openTab(damaged.p,'settings');const download=damaged.p.waitForEvent('download');await damaged.p.locator('#export').click();assert.equal(await fs.readFile(await(await download).path(),'utf8'),'{damaged-save');assert.deepEqual(damaged.errors,[]);await damaged.c.close();report.scenarios.push('disabled Firebase: local sale/undo; corrupt original save stays blocked and exportable, no new-character overwrite');
+ const swap=await create({width:390,height:844});await status(swap.p,'安全續接');await openTab(swap.p,'inventory');await swap.p.locator('[data-sell="single"]').click();const sold=await saved(swap.p);await openTab(swap.p,'settings');await swap.p.locator('#cloud-logout').click();await status(swap.p,'未登入');await swap.p.evaluate(()=>localStorage.setItem('qa-next-uid','bob'));await swap.p.locator('#cloud-login').click();await status(swap.p,'帳號不同');await openTab(swap.p,'inventory');assert.equal(await swap.p.locator('#undo-sale').isVisible(),false);assert.equal((await saved(swap.p)).gold,sold.gold);assert.equal(swap.writes,0);assert.equal(JSON.parse(swap.records.get('bob').payload).gold,88888);assert.deepEqual(swap.errors,[]);await swap.c.close();report.scenarios.push('logout + another UID invalidates old sale receipt/authorization, both cloud accounts remain untouched');
  await fs.writeFile(output+'/results.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 }finally{await browser.close();server?.kill();}

@@ -82,3 +82,15 @@ test('changing character while resume proof/confirmation awaits never authorizes
 test('logout invalidates an awaiting journal confirmation instead of stamping another UID',async()=>{
  const f=fixture(),l=f.launch(),old=f.storage.getItem(RESUME_KEY);assert.equal(await l.journal.confirm('alice',{revision:1,payload:payloadFor(l.state),updatedAt:1},l.state,()=>false),false);assert.equal(f.storage.getItem(RESUME_KEY),old);
 });
+
+test('protected local getter during explicit upload is caught; never writes damaged data',async()=>{
+ let protectedSave=false,writes=0;const state=fresh();const c=new CloudSync(()=>{if(protectedSave)throw Error('cloud/local-save-protected');return state;},()=>{},()=>{});
+ await c.connect({read:async()=>null,write:async()=>{writes++;return {revision:1,payload:payloadFor(state),updatedAt:1}}});protectedSave=true;await c.choose('local');assert.equal(writes,0);assert.match(c.view.phase,/無效/);
+});
+
+test('same UID network retry preserves sale identity/undo; automatic recovery verifies before any upload',async()=>{
+ const f=await bound(),l=f.launch();f.fail=true;await l.sync.connect(f.port,'alice');const identity=l.sync.scope;
+ const r=persistSale(l.state,[l.state.bag[0].id],l.save,l.backup);await l.journal.settled();
+ f.fail=false;await l.sync.sync();assert.equal(l.sync.scope,identity);assert.match(l.sync.view.phase,/無法讀取/);f.advance();await l.sync.sync();assert.equal(l.sync.scope,identity);assert.equal(l.sync.view.choice,undefined);assert.equal(f.writes,1);
+ persistUndo(l.state,r,l.save,l.backup);assert.equal(l.state.gold,1000);assert.equal(l.state.bag.length,1);l.sync.disconnect();assert.notEqual(l.sync.scope,identity);
+});

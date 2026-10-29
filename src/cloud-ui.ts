@@ -166,7 +166,7 @@ export function mountCloudUI(
     setInterval(() => {
       if (navigator.onLine) void sync.sync();
     }, 60_000);
-    window.addEventListener("online", () => void sync.sync());
+    window.addEventListener("online", () => void sync.sync(true));
     window.addEventListener("offline", () => sync.offline());
   } catch (e) {
     $("cloud-status").textContent =

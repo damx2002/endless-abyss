@@ -63,7 +63,8 @@ export interface SyncView {
 export class CloudSync {
   private port: CloudPort | null = null;
   private uid:string|undefined;
-  get scope(){return this.session;}
+  private identityEpoch=0;
+  get scope(){return this.identityEpoch;}
   private session = 0;
   private busy = false;
   private expected: number | null = null;
@@ -84,10 +85,9 @@ export class CloudSync {
     this.view = { phase, lastSync: this.view.lastSync, choice, error };
     this.notify(this.view);
   }
-  disconnect() {
+  private resetConnection() {
     this.session++;
     this.port = null;
-    this.uid=undefined;
     this.busy = false;
     this.blocked = true;
     this.lastWrite = -Infinity;
@@ -96,12 +96,17 @@ export class CloudSync {
     this.view = { phase: "未登入 · 本機遊玩", lastSync: null };
     this.notify(this.view);
   }
+  disconnect(){
+    if(this.uid!==undefined)this.identityEpoch++;
+    this.uid=undefined;this.resetConnection();
+  }
   offline() {
     if (this.port)
       this.emit("目前離線；本機進度保留，恢復連線後再同步", this.view.choice);
   }
   async connect(port: CloudPort,uid?:string) {
-    this.disconnect();
+    if(this.uid!==uid)this.identityEpoch++;
+    this.resetConnection();
     this.port = port;
     this.uid=uid;
     const token = this.session;
@@ -127,8 +132,10 @@ export class CloudSync {
         this.emit(reason==="conflict"?"其他裝置已有變更，請選擇存檔":reason==="account"?"帳號不同，請選擇保留的存檔":"請選擇保留的存檔",{remote,reason});
       }
     } catch (e) {
-      if (token === this.session)
+      if (token === this.session){
+        this.nextAttempt=this.now()+30000;
         this.emit("無法讀取雲端；本機進度保留", undefined, errorCode(e));
+      }
     } finally {
       if (token === this.session) this.busy = false;
     }
@@ -150,12 +157,14 @@ export class CloudSync {
         }
         const s = parseSave(remote.payload);
         this.replace(s);
+        const chosen=this.local();
         this.expected = remote.revision;
-        this.baseline = fingerprint(this.local());
+        this.baseline = fingerprint(chosen);
         this.blocked = false;
         this.view.lastSync = this.now();
-        await this.remember(remote,this.local(),token);
+        await this.remember(remote,chosen,token);
         if(token!==this.session)return;
+        if(this.local()!==chosen){this.blocked=true;this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
         this.emit("已載入雲端存檔");
       } catch (e) {
         if (token === this.session)
@@ -188,13 +197,13 @@ export class CloudSync {
   async sync(manual = false) {
     if (!this.port || this.busy || this.view.choice) return;
     if (this.blocked) {
-      if (manual) await this.connect(this.port,this.uid);
+      if (manual||this.now()>=this.nextAttempt) await this.connect(this.port,this.uid);
       return;
     }
     if (!manual && this.now() < this.nextAttempt) return;
-    let current: string;
+    let current: string,owner:State;
     try {
-      current = fingerprint(this.local());
+      owner=this.local();current = fingerprint(owner);
     } catch (e) {
       this.emit("本機存檔受保護，未同步", undefined, errorCode(e));
       return;
@@ -207,6 +216,7 @@ export class CloudSync {
         const remote = await this.port.read();
         if (token !== this.session) return;
         if (remote) decodeRecord(remote);
+        if(this.local()!==owner){this.blocked=true;this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
         if ((remote?.revision ?? null) !== this.expected) {
           this.blocked = true;
           this.emit("其他裝置已有變更，請選擇存檔", { remote,reason:"conflict" });
@@ -214,6 +224,7 @@ export class CloudSync {
           this.view.lastSync = this.now();
           if(remote)await this.remember(remote,this.local(),token);
           if(token!==this.session)return;
+          if(this.local()!==owner){this.blocked=true;this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
           this.emit("已是最新，沒有需要上傳的變更");
         }
       } catch (e) {
@@ -238,11 +249,10 @@ export class CloudSync {
     const token = this.session,
       port = this.port,
       expected = this.expected;
-    let payload: string, snapshot: string;
-    const owner=this.local();
+    let payload: string, snapshot: string,owner:State;
     try {
-      payload = payloadFor(this.local());
-      snapshot = fingerprint(this.local());
+      owner=this.local();payload = payloadFor(owner);
+      snapshot = fingerprint(owner);
     } catch (e) {
       this.emit(
         "雲端存檔過大或無效；請匯出備份並整理背包",
@@ -266,6 +276,7 @@ export class CloudSync {
       this.view.lastSync = this.now();
       await this.remember(result,owner,token);
       if(token!==this.session)return;
+      if(this.local()!==owner){this.blocked=true;this.emit("同步期間本機角色已切換，請選擇存檔",{remote:result,reason:"first"});return;}
       this.emit("同步完成");
     } catch (e) {
       if (token !== this.session) return;

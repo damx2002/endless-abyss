@@ -19,7 +19,7 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks){
  const $=<T extends HTMLElement=HTMLElement>(id:string)=>root.querySelector<T>('#'+id)!;
  const modal=document.getElementById('modal') as HTMLDialogElement,body=document.getElementById('modal-body')!,actions=document.getElementById('modal-actions')!;
  let quality=-1,slot:Slot|''='',group:ItemGroup='all',sort:'acquired'|'quality'|'level'|'delta'='acquired',source:'bag'|'stash'='bag',limit=20,batch=false;
- const selected=new Set<string>();let receipt:SaleReceipt|undefined,owner=hooks.local(),busy=false,expiry:number|undefined,lastSale=-Infinity,scope=hooks.scope();
+ const selected=new Set<string>();let receipt:SaleReceipt|undefined,owner=hooks.local(),busy=false,expiry:number|undefined,arm:number|undefined,lastSale=-Infinity,scope=hooks.scope();
  let allowance:{owner:State;scope:unknown;choice:unknown}|undefined;
  const list=()=>source==='bag'?hooks.local().bag:stash(hooks.local());
  const filtered=()=>listItems(hooks.local(),list(),{quality,slot:slot as Slot|'',group,sort});
@@ -48,6 +48,10 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks){
   if(busy)return;busy=true;
   try{assertOwner(snapshot,token);if(!ids.length){say('沒有可出售的裝備。');return;}
    const next=persistSale(snapshot,ids,hooks.save,hooks.beforeSale);receipt=next;lastSale=Date.now();selected.clear();modal.close();
+   // A fixed undo control can appear under the second tap of a sale double-tap.
+   // Arm it after the existing sale guard window, rather than undoing by accident.
+   $<HTMLButtonElement>('undo-sale').disabled=true;if(arm)clearTimeout(arm);
+   arm=window.setTimeout(()=>{if(receipt===next&&hooks.local()===snapshot&&hooks.scope()===token)$<HTMLButtonElement>('undo-sale').disabled=false;},310);
    if(expiry)clearTimeout(expiry);expiry=window.setTimeout(()=>{$('sale-undo').hidden=true;dockLayout();},LOOT.undoMs+1);
    say(`已出售 ${next.items.length} 件，獲得 ${next.gold} 金幣。`);changed();
   }catch(e){say((e as Error).message,true);modal.close();}finally{busy=false;}
@@ -75,7 +79,7 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks){
  }
  function render(){
   const s=hooks.local();if(owner!==s||scope!==hooks.scope()){
-   const hadReceipt=!!receipt&&!receipt.used;owner=s;scope=hooks.scope();receipt=undefined;allowance=undefined;selected.clear();if(expiry)clearTimeout(expiry);limit=20;
+   const hadReceipt=!!receipt&&!receipt.used;owner=s;scope=hooks.scope();receipt=undefined;allowance=undefined;selected.clear();if(expiry)clearTimeout(expiry);if(arm)clearTimeout(arm);limit=20;
    if(hadReceipt)say('帳號／存檔已切換，先前出售撤銷已失效；出售前備份仍保留。',true);
   }
   for(const id of ['inventory-sync-top','inventory-sync-dock']){
@@ -110,8 +114,9 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks){
  $('sell-selected').onclick=()=>requestSell([...selected]);$('view-selection').onclick=()=>showList([...selected]);$('smart-clean').onclick=()=>showList(quickPlan(hooks.local(),list()).ids);
  $('quick-clean').onclick=()=>{const s=hooks.local(),plan=quickPlan(s,list());submit(plan.ids,s);};$('sell').onclick=()=>requestSell(hooks.local().bag.filter(i=>i.quality===0&&canManuallySell(i)).map(i=>i.id));
  $('undo-sale').onclick=()=>{
-  if(!receipt)return;const prior=receipt,snapshot=hooks.local(),token=hooks.scope();
-  const undo=()=>{try{assertOwner(snapshot,token);if(receipt!==prior)throw Error('撤銷憑證已失效');persistUndo(snapshot,prior,hooks.save,hooks.beforeSale);lastSale=-Infinity;if(expiry)clearTimeout(expiry);say('已撤銷本次出售；新掉落、經驗與進度保留。');changed();}catch(e){say((e as Error).message,true);}};
+  if(scope!==hooks.scope()){render();say('帳號已切換，先前撤銷憑證已失效；未更動裝備與金幣',true);return;}
+  if(!receipt||Date.now()-lastSale<300)return;const prior=receipt,snapshot=hooks.local(),token=hooks.scope();
+  const undo=()=>{try{assertOwner(snapshot,token);if(receipt!==prior)throw Error('撤銷憑證已失效');persistUndo(snapshot,prior,hooks.save,hooks.beforeSale);lastSale=-Infinity;if(expiry)clearTimeout(expiry);if(arm)clearTimeout(arm);say('已撤銷本次出售；新掉落、經驗與進度保留。');changed();}catch(e){say((e as Error).message,true);}};
   if(!localAllowed()){say('雲端待選擇：撤銷也只存本機，請明確確認。',true);permission(undo,snapshot,token);}else undo();
  };
  root.querySelectorAll<HTMLButtonElement>('[data-local-sales]').forEach(button=>button.onclick=()=>permission(()=>{say('已允許本機出售／撤銷，雲端上傳仍停止。');render();}));
@@ -119,5 +124,5 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks){
  $('quality').onchange=()=>{quality=Number($<HTMLSelectElement>('quality').value);limit=20;render();};$('sort').onchange=()=>{sort=$<HTMLSelectElement>('sort').value as typeof sort;limit=20;render();};$('item-slot').onchange=()=>{slot=$<HTMLSelectElement>('item-slot').value as Slot;limit=20;render();};$('item-group').onchange=()=>{group=$<HTMLSelectElement>('item-group').value as ItemGroup;limit=20;render();};
  $('cleanup-mode').onchange=()=>authorize({...cleanupRules(hooks.local()),mode:$<HTMLSelectElement>('cleanup-mode').value as CleanupRules['mode']});$('cleanup-high').onchange=()=>authorize({...cleanupRules(hooks.local()),highQuality:$<HTMLInputElement>('cleanup-high').checked});
  $('auto-sell').onchange=()=>{const s=hooks.local(),value=$<HTMLSelectElement>('auto-sell').value;if(value==='1'||value==='2'){delete s.lootPolicy;s.autoSell=Number(value) as 1|2;}else{s.lootPolicy=value==='0'?'off':value as 'conservative'|'smart';s.autoSell=value==='0'?0:2;}hooks.save();render();};
- return {render,sell:requestSell,invalidate(){selected.clear();receipt=undefined;allowance=undefined;if(expiry)clearTimeout(expiry);}};
+ return {render,sell:requestSell,invalidate(){selected.clear();receipt=undefined;allowance=undefined;if(expiry)clearTimeout(expiry);if(arm)clearTimeout(arm);}};
 }
