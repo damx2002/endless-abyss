@@ -19,8 +19,9 @@ export class ResumeJournal implements ResumePort {
   try{if(enabled)prior=decode(storage.getItem(RESUME_KEY));}catch{}
   this.priorUid=prior?.uid;
   // Capture BEFORE offline rewards/gameplay can mutate the running State.
-  const initialFingerprint=fingerprint(initial);
-  this.ready=(async()=>{try{if(prior&&await digest(initialFingerprint)===prior.local)this.cursor=prior;}catch{/* Unavailable crypto/metadata never authorizes upload. */}})();
+  let initialFingerprint:string|undefined;
+  try{initialFingerprint=fingerprint(initial);}catch{/* Optional metadata cannot block a valid local save/UI. */}
+  this.ready=(async()=>{try{if(prior&&initialFingerprint!==undefined&&await digest(initialFingerprint)===prior.local)this.cursor=prior;}catch{/* Unavailable crypto/metadata never authorizes upload. */}})();
   this.queue=this.ready;
  }
  async assess(uid:string,remote:CloudRecord|null,local:State){
@@ -39,7 +40,8 @@ export class ResumeJournal implements ResumePort {
   this.storage.setItem(RESUME_KEY,JSON.stringify(c));return true;
  }
  confirm(uid:string,remote:CloudRecord,owner:State,valid:()=>boolean){
-  const snapshot=fingerprint(owner),base=fingerprint(parseSave(remote.payload));
+  let snapshot:string,base:string;
+  try{snapshot=fingerprint(owner);base=fingerprint(parseSave(remote.payload));}catch{return Promise.resolve(false);}
   return this.enqueue(async()=>{
    try{
     const [baseHash,localHash]=await Promise.all([digest(base),digest(snapshot)]);
@@ -50,7 +52,8 @@ export class ResumeJournal implements ResumePort {
   });
  }
  track(owner:State){
-  const snapshot=fingerprint(owner);
+  let snapshot:string;
+  try{snapshot=fingerprint(owner);}catch{return Promise.resolve();}
   return this.enqueue(async()=>{
    try{if(this.owner!==owner||!this.cursor)return;
     const c={...this.cursor,local:await digest(snapshot)};

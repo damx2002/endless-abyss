@@ -27,7 +27,7 @@
 
 ## 驗證與檔案
 
-- `npm test`：90/90，包含五次重開、線下本機進度、未知／不同UID／損毀基準、遠端更新／刪除／相同revision不同內容、CAS衝突、非同步切換角色、備份／存檔失敗原子性與安全撤銷。
+- `npm test`：91/91，包含五次重開、線下本機進度、未知／不同UID／損毀基準、遠端更新／刪除／相同revision不同內容、CAS衝突、非同步切換角色、備份／存檔失敗原子性與安全撤銷。
 - `npm run build`：TypeScript/Vite通過，仍有既有大型bundle警告。
 - `npm run test:cloud-sell-resume`：360×800、390×844、1440×1000各重開5次；每次單件／批量／快速清理＋撤銷，不要求上傳、不增加雲端revision。另有首次選檔、本機授權、真正衝突、Google初始化晚到、離線、不同UID、備份／寫入quota失敗。
 - 真實Firestore SDK＋Emulator：5/5，包含同UID五次重開、出售／撤銷、離線續接、跨裝置stale revision、其他UID隔離。Auth Emulator桌機及Android註冊／驗證／重設／保持登入／同UID回歸通過。
@@ -42,3 +42,7 @@
 連點回歸捕捉到第二下可能命中新出現的撤銷列（點擊紀錄確認），因此撤銷按鈕在出售後約310ms才啟用；仍保留30秒期限，不會誤賣下一列或被同一次連點立即撤銷。
 
 同UID網路重試使用獨立連線世代，不改帳號身分世代；尚在30秒內的同角色撤銷仍有效。恢復連線會先核對revision／base再續接，不因此直接上傳。
+
+最終整合提交bf7f3c8的Actions在既有美術測試步驟失敗（公開job annotation確認；詳細log需登入，未猜測為已通過）。測試clock.pauseAt原本只留50ms，已加大跨程序RPC等待餘裕至2000ms，仍精確runFor(140ms)檢查攻擊pose，不改動畫時序或斷言；增加失敗annotation與artifact診斷。完整CI另重跑。
+
+續接fingerprint屬於可選metadata；計算失敗時不會讓已成功寫入的本機存檔被誤報失敗或回滾交易，缺少可驗證proof時仍要求選檔。

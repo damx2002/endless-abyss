@@ -94,3 +94,9 @@ test('same UID network retry preserves sale identity/undo; automatic recovery ve
  f.fail=false;await l.sync.sync();assert.equal(l.sync.scope,identity);assert.match(l.sync.view.phase,/無法讀取/);f.advance();await l.sync.sync();assert.equal(l.sync.scope,identity);assert.equal(l.sync.view.choice,undefined);assert.equal(f.writes,1);
  persistUndo(l.state,r,l.save,l.backup);assert.equal(l.state.gold,1000);assert.equal(l.state.bag.length,1);l.sync.disconnect();assert.notEqual(l.sync.scope,identity);
 });
+
+test('optional fingerprint failures do not turn a persisted local character into a failed sale',async()=>{
+ const s=fresh() as State&{future?:unknown};let nested:unknown='future';for(let n=0;n<2500;n++)nested={next:nested};s.future=nested;
+ const raw=JSON.stringify(s),storage={getItem:()=>raw,setItem:()=>{throw Error('no metadata writes expected')}};
+ let journal!:ResumeJournal;assert.doesNotThrow(()=>{journal=new ResumeJournal(s,storage)});await journal.track(s);await journal.settled();assert.equal(storage.getItem(),raw);assert.equal(await journal.assess('alice',null,s),'unverified');
+});
