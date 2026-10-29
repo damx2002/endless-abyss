@@ -9,6 +9,10 @@ export interface CloudPort {
   read(): Promise<CloudRecord | null>;
   write(payload: string, expected: number | null): Promise<CloudRecord>;
 }
+export interface ResumePort {
+  assess(uid:string,remote:CloudRecord|null,local:State):Promise<'verified'|'unverified'|'changed'|'different-account'>;
+  confirm(uid:string,remote:CloudRecord,local:State,valid:()=>boolean):Promise<boolean>;
+}
 export class RevisionConflict extends Error {
   constructor(public remote: CloudRecord | null) {
     super("revision-conflict");
@@ -53,11 +57,14 @@ export function fingerprint(s: State) {
 export interface SyncView {
   phase: string;
   lastSync: number | null;
-  choice?: { remote: CloudRecord | null };
+  choice?: { remote: CloudRecord | null; reason?: "first"|"conflict"|"account" };
   error?: string;
 }
 export class CloudSync {
   private port: CloudPort | null = null;
+  private uid:string|undefined;
+  private identityEpoch=0;
+  get scope(){return this.identityEpoch;}
   private session = 0;
   private busy = false;
   private expected: number | null = null;
@@ -72,12 +79,13 @@ export class CloudSync {
     private replace: (s: State) => void,
     private notify: (view: SyncView) => void,
     private now = Date.now,
+    private resume?:ResumePort,
   ) {}
   private emit(phase: string, choice?: SyncView["choice"], error?: string) {
     this.view = { phase, lastSync: this.view.lastSync, choice, error };
     this.notify(this.view);
   }
-  disconnect() {
+  private resetConnection() {
     this.session++;
     this.port = null;
     this.busy = false;
@@ -88,13 +96,19 @@ export class CloudSync {
     this.view = { phase: "未登入 · 本機遊玩", lastSync: null };
     this.notify(this.view);
   }
+  disconnect(){
+    if(this.uid!==undefined)this.identityEpoch++;
+    this.uid=undefined;this.resetConnection();
+  }
   offline() {
     if (this.port)
       this.emit("目前離線；本機進度保留，恢復連線後再同步", this.view.choice);
   }
-  async connect(port: CloudPort) {
-    this.disconnect();
+  async connect(port: CloudPort,uid?:string) {
+    if(this.uid!==uid)this.identityEpoch++;
+    this.resetConnection();
     this.port = port;
+    this.uid=uid;
     const token = this.session;
     this.busy = true;
     this.emit("正在讀取雲端存檔");
@@ -102,10 +116,26 @@ export class CloudSync {
       const remote = await port.read();
       if (token !== this.session) return;
       if (remote) decodeRecord(remote);
-      this.emit("請選擇保留的存檔", { remote });
+      const local=this.local();
+      const verdict=uid&&this.resume?await this.resume.assess(uid,remote,local):"unverified";
+      if(token!==this.session)return;
+      if(this.local()!==local){this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
+      const identical=!!uid&&!!remote&&verdict==="unverified"&&fingerprint(parseSave(remote.payload))===fingerprint(local);
+      if(remote&&(verdict==="verified"||identical)){
+        this.expected=remote.revision;this.baseline=fingerprint(parseSave(remote.payload));
+        await this.remember(remote,local,token);
+        if(token!==this.session)return;
+        if(this.local()!==local){this.blocked=true;this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
+        this.blocked=false;this.view.lastSync=this.now();this.emit("已安全續接雲端；本機進度保留");
+      }else{
+        const reason=verdict==="changed"?"conflict":verdict==="different-account"?"account":"first";
+        this.emit(reason==="conflict"?"其他裝置已有變更，請選擇存檔":reason==="account"?"帳號不同，請選擇保留的存檔":"請選擇保留的存檔",{remote,reason});
+      }
     } catch (e) {
-      if (token === this.session)
+      if (token === this.session){
+        this.nextAttempt=this.now()+30000;
         this.emit("無法讀取雲端；本機進度保留", undefined, errorCode(e));
+      }
     } finally {
       if (token === this.session) this.busy = false;
     }
@@ -122,15 +152,19 @@ export class CloudSync {
         if (token !== this.session) return;
         if (latest) decodeRecord(latest);
         if (latest?.revision !== remote.revision) {
-          this.emit("雲端又有變更，請重新選擇", { remote: latest });
+          this.emit("雲端又有變更，請重新選擇", { remote: latest,reason:"conflict" });
           return;
         }
         const s = parseSave(remote.payload);
         this.replace(s);
+        const chosen=this.local();
         this.expected = remote.revision;
-        this.baseline = fingerprint(this.local());
+        this.baseline = fingerprint(chosen);
         this.blocked = false;
         this.view.lastSync = this.now();
+        await this.remember(remote,chosen,token);
+        if(token!==this.session)return;
+        if(this.local()!==chosen){this.blocked=true;this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
         this.emit("已載入雲端存檔");
       } catch (e) {
         if (token === this.session)
@@ -163,13 +197,13 @@ export class CloudSync {
   async sync(manual = false) {
     if (!this.port || this.busy || this.view.choice) return;
     if (this.blocked) {
-      if (manual) await this.connect(this.port);
+      if (manual||this.now()>=this.nextAttempt) await this.connect(this.port,this.uid);
       return;
     }
     if (!manual && this.now() < this.nextAttempt) return;
-    let current: string;
+    let current: string,owner:State;
     try {
-      current = fingerprint(this.local());
+      owner=this.local();current = fingerprint(owner);
     } catch (e) {
       this.emit("本機存檔受保護，未同步", undefined, errorCode(e));
       return;
@@ -182,11 +216,15 @@ export class CloudSync {
         const remote = await this.port.read();
         if (token !== this.session) return;
         if (remote) decodeRecord(remote);
+        if(this.local()!==owner){this.blocked=true;this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
         if ((remote?.revision ?? null) !== this.expected) {
           this.blocked = true;
-          this.emit("其他裝置已有變更，請選擇存檔", { remote });
+          this.emit("其他裝置已有變更，請選擇存檔", { remote,reason:"conflict" });
         } else {
           this.view.lastSync = this.now();
+          if(remote)await this.remember(remote,this.local(),token);
+          if(token!==this.session)return;
+          if(this.local()!==owner){this.blocked=true;this.emit("本機角色已變更，請選擇保留的存檔",{remote,reason:"first"});return;}
           this.emit("已是最新，沒有需要上傳的變更");
         }
       } catch (e) {
@@ -199,6 +237,9 @@ export class CloudSync {
     }
     await this.upload(manual);
   }
+  private async remember(remote:CloudRecord,owner:State,token:number){
+    if(this.resume&&this.uid)await this.resume.confirm(this.uid,remote,owner,()=>token===this.session&&this.local()===owner);
+  }
   private async upload(manual: boolean) {
     if (!this.port || this.busy || this.blocked) return;
     if (this.now() - this.lastWrite < 15_000) {
@@ -208,10 +249,10 @@ export class CloudSync {
     const token = this.session,
       port = this.port,
       expected = this.expected;
-    let payload: string, snapshot: string;
+    let payload: string, snapshot: string,owner:State;
     try {
-      payload = payloadFor(this.local());
-      snapshot = fingerprint(this.local());
+      owner=this.local();payload = payloadFor(owner);
+      snapshot = fingerprint(owner);
     } catch (e) {
       this.emit(
         "雲端存檔過大或無效；請匯出備份並整理背包",
@@ -226,18 +267,22 @@ export class CloudSync {
       const result = await port.write(payload, expected);
       if (token !== this.session) return;
       decodeRecord(result);
+      if(this.local()!==owner){this.blocked=true;this.emit("同步期間本機角色已切換，請選擇存檔",{remote:result,reason:"first"});return;}
       this.expected = result.revision;
       this.baseline = snapshot;
       this.lastWrite = this.now();
       this.nextAttempt = 0;
       this.failures = 0;
       this.view.lastSync = this.now();
+      await this.remember(result,owner,token);
+      if(token!==this.session)return;
+      if(this.local()!==owner){this.blocked=true;this.emit("同步期間本機角色已切換，請選擇存檔",{remote:result,reason:"first"});return;}
       this.emit("同步完成");
     } catch (e) {
       if (token !== this.session) return;
       if (e instanceof RevisionConflict) {
         this.blocked = true;
-        this.emit("版本衝突：自動上傳已停止，請選擇存檔", { remote: e.remote });
+        this.emit("版本衝突：自動上傳已停止，請選擇存檔", { remote: e.remote,reason:"conflict" });
       } else {
         this.failures++;
         this.nextAttempt =

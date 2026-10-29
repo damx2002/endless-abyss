@@ -20,7 +20,7 @@ test("V0.4 save roundtrip preserves old equipment IDs, locked legacy rolls and p
   assert.deepEqual(parseSave(raw),s);
   assert.equal(payloadFor(parseSave(raw)), cloud);
   assert.deepEqual(stats(s),beforeStats);assert.deepEqual(monster(s),beforeBoss);
-  assert.equal(s.version,3); assert.equal(s.gear[old.slot]!.id,"legacy-v04-unchanged");
+  assert.equal(s.version,4); assert.equal(s.gear[old.slot]!.id,"legacy-v04-unchanged");
 });
 test("presentation modules cannot consume combat RNG or import save, balance, Firebase or game runtime", () => {
   for (const file of ["battle-stage.ts","visual-settings.ts","visual-ui.ts","visual-demo.ts"]) {

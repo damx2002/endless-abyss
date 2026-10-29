@@ -1,6 +1,6 @@
 {
   "name": "endless-abyss",
-  "version": "0.5.4",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,7 +18,21 @@
     "simulate:combat": "tsx scripts/simulate-combat.ts",
     "simulate:loot": "tsx scripts/simulate-loot.ts",
     "test:inventory-browser": "node tests/inventory-browser.mjs",
-    "record:inventory-baseline": "node tests/record-inventory-baseline.mjs"
+    "record:inventory-baseline": "node tests/record-inventory-baseline.mjs",
+    "simulate:forge": "tsx scripts/simulate-forge.ts",
+    "test:forge-browser": "node tests/forge-browser.mjs",
+    "test:cloud-sell-resume": "node --import tsx tests/cloud-sell-resume-browser.mjs",
+    "test:world": "node tests/v1-world-browser.mjs",
+    "simulate:v1": "tsx scripts/simulate-v1.ts",
+    "test:growth": "node --import tsx tests/v1-growth-browser.mjs",
+    "test:goals": "node --import tsx tests/v1-goals-browser.mjs",
+    "test:pwa": "node --import tsx tests/pwa-browser.mjs",
+    "test:pwa-auth": "node --import tsx tests/pwa-auth-emulator.mjs",
+    "simulate:v1-loop": "tsx scripts/play-v1-loop.ts",
+    "icons:pwa": "node scripts/render-pwa-icons.mjs",
+    "test:v1-loop": "node tests/v1-loop-browser.mjs",
+    "test:v1-lifetime": "node tests/v1-lifetime-browser.mjs",
+    "simulate:v1-economy": "tsx scripts/simulate-v1-economy.ts"
   },
   "dependencies": {
     "firebase": "12.19.0",
@@ -30,6 +44,7 @@
     "playwright": "^1.56.1",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
-    "vite": "^6.4.1"
+    "vite": "^6.4.1",
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

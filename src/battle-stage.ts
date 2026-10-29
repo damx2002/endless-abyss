@@ -64,6 +64,7 @@ export class BattleStage extends Phaser.Scene {
     });
     for (const [key, file] of assets) this.load.image(key, ROOT + file.replace(".png", ".webp"));
   }
+  setRegion(region:number){this.sky?.setTint([0xffffff,0xc6bcf3,0xffd4b4][region]??0xffffff);}
   create() {
     this.motes = [];
     this.audioContext = undefined;

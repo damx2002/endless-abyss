@@ -115,10 +115,15 @@ try {
   await status(desktop.p, "同步完成");
   assert.equal(remote.revision, 1);
   await phone.p.locator("#cloud-login").click();
-  await status(phone.p, "請選擇");
+  await phone.p.waitForFunction(()=>/請選擇|安全續接/.test(document.querySelector('#cloud-status').textContent));
   assert.equal(remote.revision, 1);
-  await phone.p.locator("#keep-cloud").click();
-  await status(phone.p, "已載入");
+  if(await phone.p.locator('#cloud-choice').isVisible()){
+    await phone.p.locator("#keep-cloud").click();await status(phone.p,"已載入");
+  }else{
+    await status(phone.p,"安全續接");
+    const equal=await phone.p.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')));
+    assert.deepEqual({...equal,savedAt:0},{...JSON.parse(remote.payload),savedAt:0});
+  }
   await importGold(desktop.p, 444);
   await desktop.p.clock.fastForward(16000);
   await desktop.p.locator("#cloud-sync").click();
@@ -291,19 +296,22 @@ try {
   const lootPage=await pageFor({viewport:{width:390,height:844}}),lp=lootPage.p;
   const seeded=await lp.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')));
   const gear=(id)=>({id,name:'雲端測試裝備',slot:'武器',quality:0,level:30,cycle:13,affixes:[],locked:false,stats:{hp:10,atk:20,def:2,crit:0,critDmg:0}});
-  seeded.bag=[gear('cloud-sale-a'),gear('cloud-sale-b')];seeded.stash=[{...gear('cloud-stash'),quality:4,locked:true}];seeded.lootPolicy='smart';seeded.cleanup={mode:'low',highQuality:true};seeded.savedAt=Date.now();
+  seeded.bag=[gear('cloud-sale-a'),gear('cloud-sale-b')];seeded.stash=[{...gear('cloud-stash'),quality:4,locked:true}];seeded.gear={武器:gear('cloud-forge-gear')};seeded.gold=10000;seeded.forge={武器:2};seeded.lootPolicy='smart';seeded.cleanup={mode:'low',highQuality:true};seeded.savedAt=Date.now();
   await lp.locator('#save-file').setInputFiles({name:'inventory.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(seeded))});
-  await lp.getByText('匯入成功。',{exact:false}).waitFor();await lp.locator('#cloud-login').click();await status(lp,'請選擇');await lp.locator('#keep-local').click();await status(lp,'同步完成');
+  await lp.getByText('匯入成功。',{exact:false}).waitFor();await lp.locator('#cloud-login').click();await status(lp,'請選擇');await openTab(lp,'forge');assert.equal(await lp.locator('#forge-upgrade').isDisabled(),true);assert.equal((await lp.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')))).forge.武器,2);await openTab(lp,'character');await lp.locator('#growth-menu summary').click();assert.equal(await lp.locator('[data-talent=edge]').isDisabled(),true);await openTab(lp,'settings');await lp.locator('#keep-local').click();await status(lp,'同步完成');await openTab(lp,'character');assert.equal(await lp.locator('[data-talent=edge]').isDisabled(),false,'paused character controls unlock immediately after cloud choice');
   await lp.clock.fastForward(16000);await openTab(lp,'inventory');await lp.locator('#batch-mode').click();await lp.locator('[data-item="cloud-sale-a"]').click();await lp.locator('#sell-selected').click();
   await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'同步完成');assert.ok(!JSON.parse(remote.payload).bag.some(i=>i.id==='cloud-sale-a'));assert.equal(JSON.parse(remote.payload).stash[0].id,'cloud-stash');assert.deepEqual(JSON.parse(remote.payload).cleanup,seeded.cleanup);
-  await openTab(lp,'inventory');await lp.locator('#undo-sale').click();await lp.clock.fastForward(16000);await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'同步完成');assert.ok(JSON.parse(remote.payload).bag.some(i=>i.id==='cloud-sale-a'));
+  await openTab(lp,'forge');await lp.locator('#forge-upgrade').click();assert.equal((await lp.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')))).forge.武器,3);
+  await openTab(lp,'inventory');await lp.locator('#undo-sale').click();await lp.clock.fastForward(16000);await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'同步完成');assert.ok(JSON.parse(remote.payload).bag.some(i=>i.id==='cloud-sale-a'));assert.equal(JSON.parse(remote.payload).forge.武器,3);
+  const forgeOther=await pageFor({viewport:{width:1440,height:1000}});await forgeOther.p.locator('#cloud-login').click();await status(forgeOther.p,'請選擇');await forgeOther.p.locator('#keep-cloud').click();await status(forgeOther.p,'已載入');await openTab(forgeOther.p,'forge');assert.equal((await forgeOther.p.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')))).forge.武器,3);assert.deepEqual(forgeOther.errors,[]);await forgeOther.c.close();
+  unavailable=true;await openTab(lp,'forge');await lp.locator('#forge-upgrade').click();assert.equal((await lp.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')))).forge.武器,4);await lp.clock.fastForward(16000);await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'同步失敗');assert.equal(JSON.parse(remote.payload).forge.武器,3);unavailable=false;await lp.locator('#cloud-sync').click();await status(lp,'同步完成');assert.equal(JSON.parse(remote.payload).forge.武器,4);
   await openTab(lp,'inventory');await lp.locator('[data-item="cloud-sale-b"]').click();await lp.locator('#sell-selected').click();
   remote={...remote,revision:remote.revision+1,payload:JSON.stringify({...JSON.parse(remote.payload),gold:123987})};
   await lp.clock.fastForward(16000);await openTab(lp,'settings');await lp.locator('#cloud-sync').click();await status(lp,'版本衝突');await openTab(lp,'inventory');
   const beforeUndo=await lp.evaluate(()=>localStorage.getItem('endless-abyss-v1'));await lp.locator('#undo-sale').click();assert.ok((await lp.locator('#inventory-message').textContent()).includes('雲端待選擇'));
-  assert.equal(await lp.evaluate(()=>localStorage.getItem('endless-abyss-v1')),beforeUndo);assert.equal(JSON.parse(remote.payload).gold,123987);assert.deepEqual(lootPage.errors,[]);await lootPage.c.close();
+  assert.equal(await lp.evaluate(()=>localStorage.getItem('endless-abyss-v1')),beforeUndo);assert.equal(JSON.parse(remote.payload).gold,123987);assert.ok((await lp.locator('#confirm-sale').textContent()).includes('僅本機'));await lp.locator('#cancel-sale').click();await openTab(lp,'forge');assert.equal(await lp.locator('#forge-upgrade').isDisabled(),true);assert.equal((await lp.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')))).forge.武器,4);assert.deepEqual(lootPage.errors,[]);await lootPage.c.close();
   console.log(
-    "PASS desktop + Android Chrome emulation: explicit first choice, cross-device load, conflict, backup, offline recovery, logout, popup-blocked fallback, email verification gate, explicit provider linking/cancellation; V0.5.3 batch sale/undo sync and conflict rejection (Firebase transport mocked)",
+    "PASS desktop + Android Chrome emulation: explicit first choice, cross-device load, conflict, backup, offline recovery, logout, popup-blocked fallback, email verification gate, explicit provider linking/cancellation; V0.5.3 batch sale/undo sync; V0.6 forge cross-device persistence, offline recovery, first-choice/conflict purchase gate (Firebase transport mocked)",
   );
 } finally {
   await browser.close();

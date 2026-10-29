@@ -33,7 +33,7 @@ try{
   const stageTop=await page.locator('#stage').evaluate(el=>el.getBoundingClientRect().top);
   if(mobile){assert.ok(stageTop<210,'combat occupies first screen');assert.equal(await page.locator('#character').isVisible(),false);}
   const pages=[];
-  for(const tab of ['adventure','character','inventory','settings']){
+  for(const tab of ['adventure','character','inventory','forge','settings']){
    await openTab(page,tab);
    await page.waitForFunction(tab=>document.body.dataset.activeTab===tab,tab);
    assert.equal(await page.locator('.rpg-nav [aria-current]').count(),1);
@@ -96,7 +96,7 @@ try{
   const rendered=await page.locator('canvas').screenshot();assert.ok(rendered.length>30_000,'restored stage is not black');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')));
   assert.ok(saved.gold>start.gold);assert.ok(saved.kills>start.kills);assert.ok(saved.bag.filter(i=>i.id.startsWith('retained-bag-')).length===12);
-  assert.equal(saved.version,3);assert.equal(saved.gear.武器.id,'retained-gear-id');assert.equal(saved.clears,2);assert.equal(saved.floor,2);
+  assert.equal(saved.version,4);assert.equal(saved.gear.武器.id,'retained-gear-id');assert.equal(saved.clears,2);assert.equal(saved.floor,2);
   assert.deepEqual(saved.progress,{floor:10,battle:5});assert.ok(saved.bag.some(i=>i.id==='retained-bag-0'&&i.locked));
   assert.equal(await page.evaluate(()=>localStorage.getItem('endless-abyss-v1-before-cloud')),'do-not-change-backup');
   assert.ok(await page.locator('#cloud-summary').textContent());
@@ -108,7 +108,7 @@ try{
    await page.setViewportSize(viewport);
   }
   await openTab(page,'adventure');
-  assert.equal(await page.locator('.rpg-nav button').isDisabled(),true);
+  assert.equal(await page.locator('.rpg-nav a[href="#forge"]').count(),1);
   assert.deepEqual(errors,[]);
   report.sizes.push({name,viewport,stageTop,pages,killsGained:saved.kills-start.kills,itemsGainedBeforeSale:earned.bag.length-start.bag.length,noOverflow:true,noPageErrors:true});
   await context.close();

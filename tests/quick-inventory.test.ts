@@ -11,7 +11,7 @@ test('safe quick cleanup plans exactly 67 items and 1980 gold without touching t
  const receipt=sellMany(s,plan.ids);assert.equal(s.bag.length,39);assert.equal(s.gold,1980);s.xp=15;s.kills=10;s.bag.push(item('new-drop',4));undoSale(s,receipt);assert.equal(s.bag.length,107);assert.equal(s.xp,15);assert.equal(s.kills,10);assert.ok(s.bag.some(i=>i.id==='new-drop'));assert.equal(s.gold,0);
 });
 test('safe default retains empty slots, equal stats, any stat advantage, unknown fields and locked gear',()=>{
- const s=setup();s.bag=[item('safe'),{...item('side'),stats:{...emptyStats(),crit:.1001}},{...item('equal'),stats:{...s.gear.武器!.stats}},item('high',3),{...item('locked'),locked:true},{...item('future'),setId:'future'} as Item,{...item('empty'),slot:'鞋子'}];
+ const s=setup();s.bag=[item('safe'),{...item('side'),stats:{...emptyStats(),crit:.1001}},{...item('equal'),stats:{...s.gear.武器!.stats}},item('high',3),{...item('locked'),locked:true},{...item('future'),setId:'future'} as unknown as Item,{...item('empty'),slot:'鞋子'}];
  assert.deepEqual(quickPlan(s,s.bag).ids,['safe']);
  const aggressive=quickPlan(s,s.bag,{mode:'low',highQuality:false});assert.deepEqual(aggressive.ids,['safe','side','equal','empty']);assert.equal(s.cleanup,undefined);assert.equal(s.autoSell,0);
 });
@@ -22,7 +22,7 @@ test('opt-in high-quality cleanup needs actual same-slot dominance and keeps one
  s.bag=[item('a',3),{...item('b',4),stats:{...emptyStats(),atk:20}}];assert.deepEqual(quickPlan(s,s.bag,{mode:'safe',highQuality:true}).ids,['a']);
 });
 test('batch API rejects unknown special uses atomically and repeated clicks cannot sell twice',()=>{
- const s=setup();s.bag=[item('a'),{...item('future'),setId:'set'} as Item];const raw=JSON.stringify(s);
+ const s=setup();s.bag=[item('a'),{...item('future'),setId:'set'} as unknown as Item];const raw=JSON.stringify(s);
  assert.throws(()=>sellMany(s,['a','future']));assert.equal(JSON.stringify(s),raw);assert.deepEqual(defaultBulkSelection(s.bag),['a']);
  sellMany(s,['a']);const after=JSON.stringify(s);assert.throws(()=>sellMany(s,['a']));assert.equal(JSON.stringify(s),after);
 });

@@ -1,7 +1,13 @@
+import {autoDismantle,enrichDrop} from './rpg-economy';
+import {worldProfile,worldVictory,abandonTrial,encounterFloor,worldRewardGold} from './rpg-world';
+import {createRpg,validateRpg,type RpgState} from "./rpg-state";
+import {applyCharacterEffects} from "./rpg-effects";
+import {SETS,EQUIPMENT_EFFECTS,type SetId,type EquipmentEffectId} from "./rpg-content";
+import {effectiveItemStats, forgeLevel} from "./forge";
 import {enemyProfile} from "./combat-balance";
 import {simulateCombat} from "./combat";
 import { lootGrowth, LOOT } from './loot-balance';
-import { acceptLoot, movePending, storageBlocked, sellMany } from './inventory';
+import { allStored, acceptLoot, movePending, storageBlocked, sellMany } from './inventory';
 import { BALANCE as B } from "./balance";
 export const slots = ["武器", "頭盔", "盔甲", "手套", "鞋子", "戒指"] as const;
 export type Slot = (typeof slots)[number];
@@ -24,9 +30,12 @@ export interface Item {
   locked?: boolean;
   rolls?: { key: keyof Stats; value: number }[];
   cycle?: number;
+  setId?:SetId;
+  effectId?:EquipmentEffectId;
 }
 export interface State {
-  version: 3;
+  version: 3|4;
+  rpg?:RpgState;
   autoSell: 0 | 1 | 2;
   mode: "advance" | "farm";
   progress: { floor: number; battle: number };
@@ -47,6 +56,7 @@ export interface State {
   pendingLoot?: Item;
   deferredLoot?: { floor: number; cycle: number; count: number };
   cleanup?: { mode:'safe'|'low'; highQuality:boolean };
+  forge?: Partial<Record<Slot, number>>;
 }
 export const emptyStats = (): Stats => ({
   hp: 0,
@@ -55,8 +65,8 @@ export const emptyStats = (): Stats => ({
   crit: 0,
   critDmg: 0,
 });
-export const fresh = (): State => ({
-  version: 3,
+export const fresh = (): State => {const state:State={
+  version: 4,
   autoSell: 0,
   mode: "advance",
   progress: { floor: 1, battle: 1 },
@@ -71,7 +81,7 @@ export const fresh = (): State => ({
   bag: [],
   gear: {},
   savedAt: Date.now(),
-});
+};state.rpg=createRpg(state);return state;};
 export const xpNeeded = (level: number) => 40 + level * 25;
 export function stats(s: State): Stats {
   const v: Stats = {
@@ -81,10 +91,12 @@ export function stats(s: State): Stats {
     crit: 0.08,
     critDmg: 1.5,
   };
-  for (const item of Object.values(s.gear))
-    for (const k of Object.keys(v) as (keyof Stats)[]) v[k] += item.stats[k];
+  for (const item of Object.values(s.gear)) {
+    const contribution=effectiveItemStats(item,forgeLevel(s,item.slot));
+    for (const k of Object.keys(v) as (keyof Stats)[]) v[k] += contribution[k];
+  }
   v.crit = Math.min(0.75, v.crit);
-  return v;
+  return applyCharacterEffects(s,v);
 }
 export function addXp(s: State, amount: number) {
   s.xp += amount;
@@ -148,10 +160,10 @@ export function loot(floor: number, rng = Math.random, cycle = 1): Item {
   };
 }
 export function monster(s: State) {
-  const enemy=enemyProfile(s);
-  const scale=1+(s.floor-1)*B.floorScale+s.clears*B.cycleScale;
+  const enemy=s.rpg?worldProfile(s):enemyProfile(s);
+  const scale=1+(encounterFloor(s)-1)*B.floorScale+s.clears*B.cycleScale;
   const reward=enemy.kind==="shield"||enemy.kind==="mage"?2:1;
-  return {...enemy,xp:Math.round((enemy.boss?B.bossXp:B.baseXp)*scale)*reward,gold:Math.round((enemy.boss?B.bossGold:B.baseGold)*scale)*reward};
+  return {...enemy,xp:Math.round((enemy.boss?B.bossXp:B.baseXp)*scale)*reward,gold:worldRewardGold(s,Math.round((enemy.boss?B.bossGold:B.baseGold)*scale)*reward)};
 }
 export function win(s: State, rng = Math.random) {
   if (storageBlocked(s) || s.deferredLoot) throw Error('戰利品待整理，探索已暫停');
@@ -161,9 +173,11 @@ export function win(s: State, rng = Math.random) {
   s.kills++;
   let item: Item | undefined;
   if (m.boss || rng() < B.dropRate) {
-    item = loot(s.floor, rng, Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1));
+    item = loot(encounterFloor(s), rng, Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1));
+    if(s.rpg)enrichDrop(item,rng,m.kind);
     receiveItem(s, item);
   }
+  if(s.rpg&&worldVictory(s,m,rng))return item;
   if (s.mode === "farm") {
     s.battle = (s.battle % 5) + 1;
     return item;
@@ -184,10 +198,12 @@ export function win(s: State, rng = Math.random) {
 // either mode. Never repeat the saved encounter (which may be a Boss), nor win
 // battles or mutate frontier/cycle state. A pending Boss remains pending.
 export function offlineEncounter(s: State): State {
-  return { ...s, battle: 1 };
+  return { ...s, battle: 1, ...(s.rpg?{rpg:{...s.rpg,trial:undefined,buff:undefined}}:{}) };
 }
 export function offline(s: State, now = Date.now(), rng = Math.random) {
-  const seconds = Math.max(0, Math.min(B.offlineMax, (now - s.savedAt) / 1000));
+  if(!Number.isSafeInteger(now)||now<0)throw Error("離線時間無效");
+  const highWater=Math.max(s.savedAt,s.rpg?.lastOfflineAt??0);
+  const seconds = Math.max(0, Math.min(B.offlineMax, (now - highWater) / 1000));
   if (seconds < 60) return null;
   const target = offlineEncounter(s);
   const capability = capacity(target),
@@ -205,13 +221,16 @@ export function offline(s: State, now = Date.now(), rng = Math.random) {
   let items = 0;
   const drops = Math.min(B.offlineLootCap, Math.floor(fights * B.dropRate));
   for (let i = 0; i < drops; i++) {
-    if (receiveItem(s, loot(s.floor, rng, Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1)))) items++;
+    const item=loot(s.floor,rng,Math.min(Number.MAX_SAFE_INTEGER,s.clears+1));
+    if(s.rpg)enrichDrop(item,rng,'normal');
+    if (receiveItem(s,item)) items++;
     if (storageBlocked(s)) {
       if (drops - i - 1 > 0) s.deferredLoot = { floor:s.floor, cycle:Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1), count:drops-i-1 };
       break;
     }
   }
-  s.savedAt = now;
+  if(s.rpg){s.rpg.lastOfflineAt=Math.max(highWater,now);s.rpg.materials.dust=Math.min(1_000_000,s.rpg.materials.dust+fights);}
+  s.savedAt = Math.max(highWater,now);
   return { seconds, fights, xp, gold: s.gold - initialGold, items, pending:!!s.pendingLoot, deferred:s.deferredLoot?.count ?? 0, blocked:storageBlocked(s) };
 }
 // Resolve existing pending loot before rolling deferred offline items; no rerolls,
@@ -221,6 +240,7 @@ export function claimLoot(s: State, rng = Math.random) {
   while (!storageBlocked(s) && s.deferredLoot) {
     const queue = s.deferredLoot;
     const item = loot(queue.floor, rng, queue.cycle);
+    if(s.rpg)enrichDrop(item,rng,'normal');
     receiveItem(s, item);
     if (--queue.count === 0) delete s.deferredLoot;
   }
@@ -231,6 +251,7 @@ export function capacity(s: State) {
   return {safe:fight.result==="victory"&&fight.incoming<=Math.round(hero.hp*B.healOnWin),seconds:fight.seconds+1.5};
 }
 export function setMode(s: State, mode: State["mode"], floor = s.floor) {
+  if(s.rpg?.trial)throw Error("請先退出試煉，再切換探索模式");
   if (
     mode === "farm" &&
     (!Number.isInteger(floor) || floor < 1 || floor > s.progress.floor)
@@ -247,6 +268,7 @@ export function setMode(s: State, mode: State["mode"], floor = s.floor) {
   }
 }
 export function onDefeat(s: State) {
+  if(abandonTrial(s))return;
   if (!s.fallback) return;
   const frontier = s.progress.floor;
   let floor = 1;
@@ -262,7 +284,7 @@ export function parseSave(raw: string): State {
   if (raw.length > 2_000_000 || new TextEncoder().encode(raw).byteLength > LOOT.importMaxBytes) throw new Error("存檔過大");
   const s = JSON.parse(raw);
   if (
-    ![1, 2, 3].includes(s.version) ||
+    ![1, 2, 3, 4].includes(s.version) ||
     !Number.isInteger(s.level) ||
     s.level < 1 ||
     s.level > 100000 ||
@@ -310,6 +332,7 @@ export function parseSave(raw: string): State {
   if (![0, 1, 2].includes(s.autoSell)) throw new Error("自動出售設定無效");
   if (s.lootPolicy !== undefined && !['off','conservative','smart'].includes(s.lootPolicy)) throw Error('自動清理設定無效');
   if (s.cleanup !== undefined && (!s.cleanup || Array.isArray(s.cleanup) || !['safe','low'].includes(s.cleanup.mode) || typeof s.cleanup.highQuality !== 'boolean' || Object.keys(s.cleanup).some(k=>!['mode','highQuality'].includes(k)))) throw Error('快速整理設定無效');
+  if (s.forge !== undefined && (!s.forge || typeof s.forge !== 'object' || Array.isArray(s.forge) || Object.entries(s.forge).some(([slot,level])=>!slots.includes(slot as Slot)||!Number.isInteger(level)||(level as number)<0||(level as number)>10))) throw Error('星紋資料無效');
   if (s.stash !== undefined && (!Array.isArray(s.stash) || s.stash.length > LOOT.stashCapacity || !s.stash.every(valid))) throw Error('暫存箱無效');
   if (s.pendingLoot !== undefined && !valid(s.pendingLoot)) throw Error('待領裝備無效');
   const queue = s.deferredLoot;
@@ -353,6 +376,7 @@ export function parseSave(raw: string): State {
   )
     throw Error("探索進度無效");
   for (const i of all) {
+    if(i.setId!==undefined&&!SETS.some(t=>t.id===i.setId)||i.effectId!==undefined&&!EQUIPMENT_EFFECTS.some(t=>t.id===i.effectId))throw Error("套裝／特殊效果無效");
     if (i.cycle !== undefined && (!Number.isSafeInteger(i.cycle) || i.cycle < 1)) throw Error('裝備輪迴無效');
     if (i.locked !== undefined && typeof i.locked !== "boolean")
       throw Error("鎖定狀態無效");
@@ -371,6 +395,8 @@ export function parseSave(raw: string): State {
     )
       throw Error("詞綴無效");
   }
+  if(s.version<4){s.version=4;if(s.rpg===undefined)s.rpg=createRpg(s);}
+  validateRpg(s.rpg,s);
   return s;
 }
 // Legacy API for callers that intentionally need a new-game fallback; startup uses strict parsing.
@@ -383,6 +409,10 @@ export function load(raw: string | null): State {
   }
 }
 export function receiveItem(s: State, item: Item): boolean {
+  if(allStored(s).some(i=>i.id===item.id)||Object.values(s.gear).some(i=>i?.id===item.id))throw Error("裝備 ID 重複");
+  if(s.pendingLoot)throw Error("請先整理待領戰利品");
+  if(s.rpg&&autoDismantle(s,item))return false;
+  if(item.setId&&s.rpg&&!s.rpg.codex.includes('set:'+item.setId))s.rpg.codex.push('set:'+item.setId);
   return acceptLoot(s, item) !== 'sold';
 }
 export type SortOrder = "quality" | "level" | "acquired";

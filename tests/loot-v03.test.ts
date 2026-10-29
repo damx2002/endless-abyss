@@ -157,7 +157,7 @@ test("v2 upgrades preserve character, equipment, cycle, balances and pending bos
     "gear",
   ] as const)
     assert.deepEqual(migrated[key], old[key]);
-  assert.equal(migrated.version, 3);
+  assert.equal(migrated.version, 4);
   assert.deepEqual(migrated.progress, { floor: 20, battle: 5 });
   assert.equal(migrated.fallback, false);
 });

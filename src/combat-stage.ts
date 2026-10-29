@@ -25,6 +25,7 @@ export class CombatStage extends BattleStage {
   presentEnemy(profile:EnemyProfile){
     this.telegraph?.destroy();this.label?.destroy();
     this.presentFoe(profile.boss);
+    this.setRegion(profile.region??0);
     this.foeArt.setTint(profile.kind==='mage'?0xd8bbff:profile.kind==='shield'?0xa9e9ff:0xffffff);
     this.enemyWard?.setVisible(visuals.effects&&profile.shield>0);
     if(profile.kind==='shield'||profile.kind==='mage')this.skillLabel(profile.kind==='shield'?'符鎧精英 · 護盾再構':'咒術精英 · 星骸詠唱','#c9e4ff');
@@ -36,8 +37,8 @@ export class CombatStage extends BattleStage {
   }
   combatEvent(event:CombatEvent){
     if(event.type==='cast'){
-      this.skillLabel({dance:'三連劍舞',thunder:'雷霆魔劍',ward:'星光護盾'}[event.skill]+` · Lv.${event.rank}`,event.skill==='ward'?'#b3efff':event.skill==='thunder'?'#dfc2ff':'#fff0bf');
-      if(event.skill==='thunder'){
+      this.skillLabel({dance:'三連劍舞',thunder:'雷霆魔劍',ward:'星光護盾',pierce:'破甲突刺',ember:'烈焰印記',renew:'回復劍印'}[event.skill]+` · Lv.${event.rank}`,event.skill==='ward'?'#b3efff':event.skill==='thunder'?'#dfc2ff':'#fff0bf');
+      if(event.skill==='thunder'||event.skill==='ember'){
         this.heroAttack(true);
         if(visuals.effects){
           const bolt=this.add.graphics().setPosition(355,285).setDepth(9);
@@ -46,8 +47,10 @@ export class CombatStage extends BattleStage {
           this.temporary(bolt,{x:visuals.reducedMotion?355:520,alpha:0,duration:440});
         }
       }
+    }else if(event.type==='heal'){
+      const t=this.add.text(260,225,`回復 +${event.amount}`,{fontSize:'20px',color:'#95edc1',stroke:'#14213e',strokeThickness:4}).setOrigin(.5).setDepth(21);this.temporary(t,{alpha:0,y:200,duration:700});
     }else if(event.type==='hit'){
-      if(event.target==='enemy'&&(event.attack==='basic'||event.attack==='dance'))this.heroAttack(false,event.attack==='dance'?event.index-1:this.style++%3);
+      if(event.target==='enemy'&&(event.attack==='basic'||event.attack==='dance'||event.attack==='pierce'||event.attack==='renew'))this.heroAttack(false,event.attack==='dance'?event.index-1:this.style++%3);
       if(event.target==='hero'){
         this.enemyAttack();
         if(event.attack==='arcane'||event.attack==='nova'){

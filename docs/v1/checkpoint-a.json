@@ -1,0 +1,23 @@
+{
+  "gate": "A",
+  "merge": "11e9dfa",
+  "sources": [
+    "acde13f8de170265e8b930acf914b59c7c5f3db9",
+    "fd21f5dbc05a9f3da5e5ed2c9b8d0ec8695310b6"
+  ],
+  "unitTests": 100,
+  "build": "pass",
+  "browserSuites": [
+    "game",
+    "cloud",
+    "5x restart/sale/undo",
+    "5 tabs",
+    "inventory",
+    "forge",
+    "combat",
+    "visual"
+  ],
+  "firebase": "Auth desktop+Android / actual Firestore emulator pass",
+  "productionWrites": false,
+  "testMergeFix": "Cancel explicit local-only undo dialog before navigating to forge; no protection bypass."
+}

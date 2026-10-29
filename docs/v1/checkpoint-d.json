@@ -1,0 +1,48 @@
+{
+  "unitTests": 122,
+  "build": "pass",
+  "goalsBrowser": [
+    {
+      "width": 360,
+      "milestoneExactlyOnce": true,
+      "repeatContract": true,
+      "achievement": true,
+      "codex": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "milestoneExactlyOnce": true,
+      "repeatContract": true,
+      "achievement": true,
+      "codex": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 412,
+      "milestoneExactlyOnce": true,
+      "repeatContract": true,
+      "achievement": true,
+      "codex": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "milestoneExactlyOnce": true,
+      "repeatContract": true,
+      "achievement": true,
+      "codex": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "freshCharacterActualGoalGate": true
+    }
+  ],
+  "legacyBrowser": "mobile and desktop pass, including pre-V1 raw backup, JSON import/export, equipment and floor switching",
+  "offline": "normal-only materials, opt-in shared dismantling, 8h cap, persisted high-water; no Boss/trial/auto-goal rewards",
+  "limits": "Offline client timestamps are conservative continuity evidence, not server-authoritative anti-cheat; restoring an older exported JSON intentionally restores that entire progress."
+}

@@ -7,6 +7,9 @@ on:
       - feat/v0.5.2-combat-renewal
       - feat/v0.5.3-abyss-loot
       - feat/v0.5.4-fast-inventory
+      - feat/v0.6-forging
+      - fix/v0.5.4.1-cloud-sell-resume
+      - feat/v1-full-core-rpg
   pull_request:
     paths:
       - 'public/**'
@@ -59,6 +62,18 @@ jobs:
       - name: Cycle loot distributions and upgrade progression
         run: npm run simulate:loot
 
+      - name: Permanent forging economy and combat parity
+        run: npm run simulate:forge
+
+      - name: V1 builds, materials and trial matrix
+        run: npm run simulate:v1
+
+      - name: Connected new-character and legacy RPG journey
+        run: npm run simulate:v1-loop
+
+      - name: V1 sustained farming, resource caps and actual economy
+        run: npm run simulate:v1-economy
+
       - name: Production build
         run: npm run build
 
@@ -76,8 +91,14 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/endless-abyss-preview.log 2>&1 &
           echo $! > /tmp/endless-abyss-preview.pid
 
+      - name: V1 complete RPG mobile loop and four viewport recording
+        run: npm run test:v1-loop
+
       - name: V0.3 game and save compatibility (mobile and desktop)
         run: npm run test:browser
+
+      - name: Cloud resume and local-only sale safety (five restarts per viewport)
+        run: npm run test:cloud-sell-resume
 
       - name: Cloud sync UI, conflict and backup scenarios (mock transport)
         run: npm run test:cloud-browser
@@ -94,6 +115,24 @@ jobs:
       - name: Mobile inventory, 67-item UX, direct sales, undo and capacity
         run: npm run test:inventory-browser
 
+      - name: Permanent forging mobile workflow, save safety and presentation
+        run: npm run test:forge-browser
+
+      - name: V1 world, events, trial return and schema migration
+        run: npm run test:world
+
+      - name: V1 talents, crafting, dismantling and same-origin writer safety
+        run: npm run test:growth
+
+      - name: V1 goals, reward idempotency and codex mobile workflow
+        run: npm run test:goals
+
+      - name: V1 new skills and Phaser lifetime
+        run: npm run test:v1-lifetime
+
+      - name: PWA standalone window, offline cold launch and safe updates
+        run: xvfb-run -a npm run test:pwa
+
       - name: Upload V0.5 screenshots and animation exhibit
         if: always()
         uses: actions/upload-artifact@v4
@@ -105,6 +144,23 @@ jobs:
             .local/v052-validation/
             .local/v053-validation/
             .local/v054-validation/
+            .local/v06-validation/
+            .local/v1-world/
+            .local/v1-growth/
+            .local/v1-goals/
+            .local/v1-loop/*.json
+            .local/v1-loop/*.png
+            .local/v1-loop/video/*.webm
+            .local/v1-lifetime/
+            docs/v1/economy.json
+            .local/v1-pwa/*.json
+            .local/v1-pwa/*.png
+            docs/v1/gameplay-loops.json
+            docs/v1/rpg-matrix.csv
+            docs/v1/rpg-matrix.json
+            docs/v06/forge-simulation.json
+            docs/v06/forge-simulation.csv
+            .local/issue13-validation/
             docs/v053/loot-simulation.json
             docs/v053/progression.csv
             docs/v052/simulation.json
@@ -114,7 +170,17 @@ jobs:
       - name: Firebase SDK with isolated local Auth and Firestore emulators
         shell: bash
         run: |
-          npm exec --yes --package firebase-tools@15.34.1 --             firebase emulators:exec --project demo-endless-abyss             --config firebase/emulator.json --only auth,firestore             "npm run test:firestore && npm run test:account-browser"
+          npm exec --yes --package firebase-tools@15.34.1 --             firebase emulators:exec --project demo-endless-abyss             --config firebase/emulator.json --only auth,firestore             "npm run test:firestore && npm run test:account-browser && xvfb-run -a npm run test:pwa-auth"
+
+      - name: Upload standalone Firebase Emulator validation (no browser profiles)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v1-standalone-auth-validation
+          path: |
+            .local/v1-pwa-auth/*.json
+            .local/v1-pwa-auth/*.png
+          if-no-files-found: ignore
 
       - name: Show local preview server log if a step failed
         if: failure()

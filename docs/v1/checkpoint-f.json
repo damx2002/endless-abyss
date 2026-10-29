@@ -1,0 +1,307 @@
+{
+  "node": "22",
+  "unitTests": 131,
+  "cleanInstallStrictEngine": "pass",
+  "typeScriptViteBuild": "pass",
+  "legacySuites": {
+    "game/save browser": "pass mobile + desktop",
+    "five-restart cloud sale/undo": "pass",
+    "cloud mock, provider linking, first choice, CAS, new paused talent gate": "pass",
+    "visual/lifetime": "pass",
+    "five mobile pages/background combat": "pass",
+    "combat skills/Boss/visual parity": "pass",
+    "67-item inventory/undo/capacity": "pass",
+    "six-slot permanent forge": "pass"
+  },
+  "world": [
+    {
+      "width": 360,
+      "schema4": true,
+      "backup": true,
+      "trialReturn": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "schema4": true,
+      "backup": true,
+      "trialReturn": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 412,
+      "schema4": true,
+      "backup": true,
+      "trialReturn": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "schema4": true,
+      "backup": true,
+      "trialReturn": true,
+      "noOverflow": true,
+      "errors": []
+    }
+  ],
+  "growth": [
+    {
+      "width": 360,
+      "talents": true,
+      "loadout": true,
+      "craftExactlyOnce": true,
+      "dismantle": true,
+      "highSetProtection": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "talents": true,
+      "loadout": true,
+      "craftExactlyOnce": true,
+      "dismantle": true,
+      "highSetProtection": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 412,
+      "talents": true,
+      "loadout": true,
+      "craftExactlyOnce": true,
+      "dismantle": true,
+      "highSetProtection": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "talents": true,
+      "loadout": true,
+      "craftExactlyOnce": true,
+      "dismantle": true,
+      "highSetProtection": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "sameOriginWriterLease": true,
+      "readOnlyTakeoverByReload": true,
+      "bfcacheResumeReacquiresLease": true
+    }
+  ],
+  "goals": [
+    {
+      "width": 360,
+      "milestoneExactlyOnce": true,
+      "repeatContract": true,
+      "achievement": true,
+      "codex": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "milestoneExactlyOnce": true,
+      "repeatContract": true,
+      "achievement": true,
+      "codex": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 412,
+      "milestoneExactlyOnce": true,
+      "repeatContract": true,
+      "achievement": true,
+      "codex": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "milestoneExactlyOnce": true,
+      "repeatContract": true,
+      "achievement": true,
+      "codex": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "freshCharacterActualGoalGate": true
+    }
+  ],
+  "fullMobileLoop": {
+    "productionWrites": 0,
+    "checks": [
+      "Real old-character Boss battle awards materials and advances cycle",
+      "Explicit batch disassembly creates materials; sale/undo and locked legendary remain safe",
+      "Forging, gold/material craft, real talent modifiers and selected skill order persisted",
+      "Three actual trial waves complete, main frontier unchanged, unique milestone reward claimed"
+    ],
+    "sizes": [
+      {
+        "width": 360,
+        "fivePages": true,
+        "noOverflow": true,
+        "text200": true,
+        "rotation": true
+      },
+      {
+        "width": 390,
+        "fivePages": true,
+        "noOverflow": true,
+        "text200": true,
+        "rotation": true
+      },
+      {
+        "width": 412,
+        "fivePages": true,
+        "noOverflow": true,
+        "text200": true,
+        "rotation": true
+      },
+      {
+        "width": 1440,
+        "fivePages": true,
+        "noOverflow": true,
+        "text200": true,
+        "rotation": true
+      }
+    ],
+    "video": "/workspace/endless-abyss/.local/v1-loop/video/page@16c36705afe8368ec0b782541ad60357.webm"
+  },
+  "phaserLifetime": {
+    "productionWrites": 0,
+    "scenario": "Four accelerated actual-engine event bursts, alternating original/new skills,60 seconds of combat events each; Phaser cleanup checked after each burst. Software renderer smoke, not hours of physical-device profiling.",
+    "before": {
+      "objects": 32,
+      "tweens": 0,
+      "timers": 0,
+      "pending": 0
+    },
+    "rounds": [
+      {
+        "objects": 32,
+        "tweens": 0,
+        "timers": 0,
+        "pending": 0
+      },
+      {
+        "objects": 32,
+        "tweens": 0,
+        "timers": 0,
+        "pending": 0
+      },
+      {
+        "objects": 32,
+        "tweens": 0,
+        "timers": 0,
+        "pending": 0
+      },
+      {
+        "objects": 32,
+        "tweens": 0,
+        "timers": 0,
+        "pending": 0
+      }
+    ],
+    "errors": []
+  },
+  "pwa": {
+    "productionWrites": 0,
+    "checks": [
+      "manifest/scope/192/512/maskable and fully activated SW",
+      "CacheStorage contains public static files only; private JSON never cached",
+      "Actual app window plus browser tab share one writer; secondary cannot sell/forge/settle offline",
+      "Actual network-offline cold browser/app launch with server disabled, Phaser art, old character and local victory persisted",
+      "Prompt later respected; modal/undo block activation; accepted update persists character and reloads release B",
+      "New version also cold-launches offline",
+      "Actual same-schema rollback B→A preserves character; activation removes outdated B code",
+      "Failed update with missing JS keeps original worker and offline play; no half-installed release"
+    ],
+    "standalone": "Real headed Chromium --app window (matchMedia standalone=true), no media spoofing. OS installation blocked by managed WebAppInstallByUserEnabled=false; physical Android installation remains manual.",
+    "cacheKeys": [
+      "http://127.0.0.1:4201/endless-abyss/index.html?__WB_REVISION__=0d6bb9869a0f73b1ebea5654f9acf9c8",
+      "http://127.0.0.1:4201/endless-abyss/manifest.webmanifest?__WB_REVISION__=047508b35603a288c41f9f3153ee5a3c",
+      "http://127.0.0.1:4201/endless-abyss/assets/index-r3ZpsANr.js",
+      "http://127.0.0.1:4201/endless-abyss/assets/index-Yrpx3lRM.css",
+      "http://127.0.0.1:4201/endless-abyss/art/v05/swordsman-magic.webp?__WB_REVISION__=7571285b7996c9003db5af034e1952cd",
+      "http://127.0.0.1:4201/endless-abyss/art/v05/swordsman-idle.webp?__WB_REVISION__=90724fa32b4e38e9482d8eac400ad886",
+      "http://127.0.0.1:4201/endless-abyss/art/v05/swordsman-attack.webp?__WB_REVISION__=36402ab4093e1e012228091fcddfe3b8",
+      "http://127.0.0.1:4201/endless-abyss/art/v05/starlit-ruins.webp?__WB_REVISION__=10887eb0274369cd7d2f6a9ab9700118",
+      "http://127.0.0.1:4201/endless-abyss/art/v05/skeleton-swordsman.webp?__WB_REVISION__=a9f39e98d1785d8fbe50049d4bf51463",
+      "http://127.0.0.1:4201/endless-abyss/art/v05/bone-knight.webp?__WB_REVISION__=f3f523e17c3d12cfc58f6798ee879cd7",
+      "http://127.0.0.1:4201/endless-abyss/art/v05/equipment-icons.svg?__WB_REVISION__=789642051a85602006af71ab61712fe9",
+      "http://127.0.0.1:4201/endless-abyss/icons/maskable-512.png?__WB_REVISION__=1f2c2b4e65e4a98ee547ccd3bb182e92",
+      "http://127.0.0.1:4201/endless-abyss/icons/icon-512.png?__WB_REVISION__=1f2c2b4e65e4a98ee547ccd3bb182e92",
+      "http://127.0.0.1:4201/endless-abyss/icons/icon-192.png?__WB_REVISION__=e7cf073b8a2ec2a4f44542afae2135a5"
+    ],
+    "rollback": "Only schema4-compatible releases tested. Never roll player data back to a schema3 client."
+  },
+  "firebase": {
+    "FirestoreSDKAndRulesTests": 5,
+    "authBrowser": "desktop + Android emulation passed including registration/verification/reset/provider links",
+    "standaloneSDK": {
+      "productionWrites": 0,
+      "mode": "Real Chromium app window, Android UA, 390 CSS px; local Firebase emulators. Not physical Android/Google OAuth.",
+      "checks": [
+        "Standalone email registration, verified-account gate, explicit first-save binding and real Firestore transaction revision1",
+        "Standalone reload retains Auth/UID/character; proven revision resumes without forced upload",
+        "A separate desktop device logs into same UID, explicitly loads same cloud save with local backup",
+        "Real competing-device CAS rejects stale revision; goal/material state is not overwritten or auto-merged",
+        "Offline local rewards remain saved; online reconnection rechecks unchanged cloud revision without forced selection",
+        "Popup prevented in standalone: real SDK error safely offers email login, preserving UID-bound character (exact SDK code recorded)",
+        "No password in localStorage/Firestore payload; no Auth/Firestore/private responses in CacheStorage"
+      ],
+      "popupError": "登入／登出失敗（auth/internal-error）。本機進度保留。 請檢查網路是否可存取 Google 登入服務後再重試。 請允許此網站彈出視窗後重試，或使用下方電子郵件／密碼登入（已明確連結的同一帳號沿用相同 UID）。安裝版也可返回原瀏覽器完成登入後再開啟；不同瀏覽器不保證共享登入狀態。亦可自行選擇整頁跳轉；GitHub Pages 上若瀏覽器阻擋跨網站儲存，跳轉登入可能無法完成，請改用允許 popup 的瀏覽器。",
+      "cacheKeys": [
+        "http://127.0.0.1:4202/endless-abyss/index.html?__WB_REVISION__=9222936b5b645d09f9cfd45c5b6498cd",
+        "http://127.0.0.1:4202/endless-abyss/manifest.webmanifest?__WB_REVISION__=047508b35603a288c41f9f3153ee5a3c",
+        "http://127.0.0.1:4202/endless-abyss/assets/index-Yrpx3lRM.css",
+        "http://127.0.0.1:4202/endless-abyss/assets/index-BMwKj_eb.js",
+        "http://127.0.0.1:4202/endless-abyss/art/v05/swordsman-magic.webp?__WB_REVISION__=7571285b7996c9003db5af034e1952cd",
+        "http://127.0.0.1:4202/endless-abyss/art/v05/swordsman-idle.webp?__WB_REVISION__=90724fa32b4e38e9482d8eac400ad886",
+        "http://127.0.0.1:4202/endless-abyss/art/v05/swordsman-attack.webp?__WB_REVISION__=36402ab4093e1e012228091fcddfe3b8",
+        "http://127.0.0.1:4202/endless-abyss/art/v05/starlit-ruins.webp?__WB_REVISION__=10887eb0274369cd7d2f6a9ab9700118",
+        "http://127.0.0.1:4202/endless-abyss/art/v05/skeleton-swordsman.webp?__WB_REVISION__=a9f39e98d1785d8fbe50049d4bf51463",
+        "http://127.0.0.1:4202/endless-abyss/art/v05/bone-knight.webp?__WB_REVISION__=f3f523e17c3d12cfc58f6798ee879cd7",
+        "http://127.0.0.1:4202/endless-abyss/art/v05/equipment-icons.svg?__WB_REVISION__=789642051a85602006af71ab61712fe9",
+        "http://127.0.0.1:4202/endless-abyss/icons/maskable-512.png?__WB_REVISION__=1f2c2b4e65e4a98ee547ccd3bb182e92",
+        "http://127.0.0.1:4202/endless-abyss/icons/icon-512.png?__WB_REVISION__=1f2c2b4e65e4a98ee547ccd3bb182e92",
+        "http://127.0.0.1:4202/endless-abyss/icons/icon-192.png?__WB_REVISION__=e7cf073b8a2ec2a4f44542afae2135a5"
+      ]
+    },
+    "productionWrites": 0
+  },
+  "simulations": {
+    "battleMatrixRows": 1680,
+    "fixedSeedFights": 5040,
+    "boundedCombatEnduranceEncounters": 20000,
+    "economyRuns": 24,
+    "journeys": "fresh Lv1 and old Lv170/C13, actual engine + resource operations"
+  },
+  "media": "media/rpg-loop-67s.mp4 (67.24 seconds actual unsped UI recording)",
+  "notes": [
+    "Final source fixes were followed by targeted cloud/continuity/PWA tests; no numerical balance changed after the matrix.",
+    "Root font-size 200% and viewport rotation are automated layout smoke checks, not physical Android system font scaling.",
+    "GitHub Actions runs on push; final remote result belongs to the exact commit/run shown on GitHub.",
+    "Physical S25 installation and production Google OAuth were not run. Native OS installation is forbidden by the managed Chromium policy; no policy modified."
+  ],
+  "lastFullyVerifiedRemote": {
+    "commit": "9730e2f",
+    "run": "https://github.com/damx2002/endless-abyss/actions/runs/40879585022",
+    "result": "success",
+    "duration": "11m51s"
+  },
+  "finalEventFixes": [
+    "Fortune really grants gold +12% for remaining victories; offline intentionally strips transient buffs.",
+    "Safe policy skips ungrantable capped rewards instead of selecting a dangerous alternate option.",
+    "Storm four-piece tooltip accurately names its thunder-specific bonus; no stat coefficient changed.",
+    "Auth test waits beyond original15-second cloud minimum; rate limit is unchanged."
+  ]
+}

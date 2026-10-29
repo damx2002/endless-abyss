@@ -39,7 +39,8 @@ try {
   assert.equal(await page.locator('.boss-fight').count(),1);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const before=await page.evaluate(()=>JSON.parse(localStorage.getItem("endless-abyss-v1")));
-  for(const field of ['version','gold','floor','battle','clears','kills','bag','gear','progress']) assert.deepEqual(before[field],fixture[field],field);
+  assert.equal(before.version,4); // Explicit schema migration, every pre-existing character field remains equal.
+  for(const field of ['gold','floor','battle','clears','kills','bag','gear','progress']) assert.deepEqual(before[field],fixture[field],field);
   await page.evaluate(()=>scrollTo(0,0));
   await page.screenshot({path:`${directory}/${name}-battle.png`});
   await page.screenshot({path:`${directory}/${name}-full.png`,fullPage:true});
@@ -82,7 +83,9 @@ try {
  }));
  await page.clock.install();
  async function poseShot(button, texture, file) {
-  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+50));
+  // Keep the target ahead of the cross-process RPC on slower CI runners.
+  // The attack itself is still checked after exactly runFor(140).
+  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+2000));
   await page.locator(button).click();
   await page.clock.runFor(140);
   assert.equal(await scene('return scene.hero.list[0].texture.key'),texture);
@@ -111,4 +114,9 @@ try {
  await context.close();
  await fs.writeFile(`${directory}/results.json`,JSON.stringify(report,null,2)+'\n');
  console.log(JSON.stringify(report,null,2));
+} catch(error) {
+ const detail=String(error?.stack||error);
+ await fs.writeFile(`${directory}/failure.txt`,detail+'\n');
+ console.error('::error title=Visual regression::'+detail.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));
+ throw error;
 } finally {await browser.close();server?.kill();}

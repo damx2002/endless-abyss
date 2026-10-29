@@ -10,7 +10,7 @@ function trace(c:Combat,ms:number,chunk=20){const events:{at:number;e:CombatEven
 test('skills unlock from existing level with meaningful rank/cooldown growth and no saved skill fields',()=>{
  assert.equal(rankFor(5,'dance'),0);assert.equal(rankFor(6,'dance'),1);assert.equal(rankFor(18,'thunder'),1);assert.equal(rankFor(29,'ward'),0);assert.equal(rankFor(30,'ward'),1);
  assert.ok(rankFor(170,'dance')>rankFor(30,'dance'));assert.ok(skillCooldown(250,'dance')<skillCooldown(30,'dance'));
- const s=fresh();s.level=170;assert.deepEqual(parseSave(JSON.stringify(s)),s);assert.equal(s.version,3);
+ const s=fresh();s.level=170;assert.deepEqual(parseSave(JSON.stringify(s)),s);assert.equal(s.version,4);
 });
 test('three dance hits have distinct timings, independent crit decisions and bonus shield erosion',()=>{
  let calls=0;const c=new Combat({...hero,crit:.5},170,()=>{calls++;return calls%2?0:1});
@@ -66,6 +66,8 @@ test('world scaling is gear independent; raw legacy level and equipment stats ar
 });
 test('new combat offline estimate uses sustainable ordinary fights and never changes pending bosses/cycles',()=>{
  const s={...fresh(),level:170,clears:12,floor:30,battle:5,progress:{floor:30,battle:5},savedAt:1};
+ s.rpg!.lastOfflineAt=1;
+ s.gear.武器={id:"offline-fit",slot:"武器",name:"離線測試劍",quality:2,level:30,affixes:[],stats:{hp:5000,atk:5000,def:1000,crit:0,critDmg:0}};
  assert.equal(capacity(offlineEncounter(s)).safe,true);
  const r=offline(s,8*3600000+1)!;assert.ok(r.fights>0);assert.equal(s.floor,30);assert.equal(s.battle,5);assert.equal(s.clears,12);assert.equal(s.kills,0);
  assert.equal(offline(s,8*3600000+1),null);

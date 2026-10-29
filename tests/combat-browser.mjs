@@ -19,7 +19,7 @@ try{
   await p.locator('#pause').click();await p.evaluate(()=>scrollTo(0,0));
   assert.equal(await p.locator('#rank-dance').textContent(),' Lv.5');assert.equal(await p.locator('#rank-thunder').textContent(),' Lv.4');assert.equal(await p.locator('#rank-ward').textContent(),' Lv.4');
   const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')));
-  assert.deepEqual(s.gear,fixture.gear);assert.equal(s.version,3);assert.equal(s.gold,fixture.gold);assert.equal(s.clears,12);
+  assert.deepEqual(s.gear,fixture.gear);assert.equal(s.version,4);assert.equal(s.gold,fixture.gold);assert.equal(s.clears,12);
   assert.equal(await p.evaluate(()=>localStorage.getItem('endless-abyss-v1-before-cloud')),'preserve-me');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:`${output}/${name}-battle.png`});
   assert.deepEqual(errors,[]);await c.close();
