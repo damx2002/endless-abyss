@@ -1,5 +1,5 @@
 import {autoDismantle,enrichDrop} from './rpg-economy';
-import {worldProfile,worldVictory,abandonTrial,encounterFloor} from './rpg-world';
+import {worldProfile,worldVictory,abandonTrial,encounterFloor,worldRewardGold} from './rpg-world';
 import {createRpg,validateRpg,type RpgState} from "./rpg-state";
 import {applyCharacterEffects} from "./rpg-effects";
 import {SETS,EQUIPMENT_EFFECTS,type SetId,type EquipmentEffectId} from "./rpg-content";
@@ -163,7 +163,7 @@ export function monster(s: State) {
   const enemy=s.rpg?worldProfile(s):enemyProfile(s);
   const scale=1+(encounterFloor(s)-1)*B.floorScale+s.clears*B.cycleScale;
   const reward=enemy.kind==="shield"||enemy.kind==="mage"?2:1;
-  return {...enemy,xp:Math.round((enemy.boss?B.bossXp:B.baseXp)*scale)*reward,gold:Math.round((enemy.boss?B.bossGold:B.baseGold)*scale)*reward};
+  return {...enemy,xp:Math.round((enemy.boss?B.bossXp:B.baseXp)*scale)*reward,gold:worldRewardGold(s,Math.round((enemy.boss?B.bossGold:B.baseGold)*scale)*reward)};
 }
 export function win(s: State, rng = Math.random) {
   if (storageBlocked(s) || s.deferredLoot) throw Error('戰利品待整理，探索已暫停');

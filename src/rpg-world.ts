@@ -3,6 +3,7 @@ import {addXp} from './game';
 import {enemyProfile,type EnemyProfile} from './combat-balance';
 import {REGIONS,ENEMIES,BOSSES,EXPLORATION_EVENTS,TRIALS,MATERIALS,type TrialId,type EventChoice} from './rpg-content';
 import {rpg,note,discover,COUNTER_CAP} from './rpg-state';
+export const worldRewardGold=(s:State,base:number)=>Math.round(base*(1+(s.rpg?.buff?.id==='fortune'?s.rpg.buff.power:0)));
 export const regionFor=(floor:number)=>Math.min(2,Math.max(0,Math.floor((floor-1)/10)));
 export const encounterFloor=(s:State)=>TRIALS.find(t=>t.id===s.rpg?.trial?.id)?.floor??s.floor;
 export const frontier=(s:State)=>s.clears>0?30:s.progress.floor;
@@ -38,7 +39,7 @@ export function tickExploration(s:State,rng:()=>number){
  const r=rpg(s);if(r.buff&&--r.buff.remaining<=0)delete r.buff;
  if(r.pendingEvent&&s.kills>=r.pendingEvent.untilKill){
   const e=EXPLORATION_EVENTS.find(e=>e.id===r.pendingEvent!.id)!,preferred=r.eventPolicy==='bold'?1:0;
-  const pick=canAfford(s,e.choices[preferred])?preferred:canAfford(s,e.choices[0])?0:canAfford(s,e.choices[1])?1:undefined;
+  const pick=canAfford(s,e.choices[preferred])?preferred:preferred===1&&canAfford(s,e.choices[0])?0:undefined;
   if(pick!==undefined)chooseEvent(s,r.pendingEvent.serial,pick as 0|1);
   else {r.resolvedEvent=r.pendingEvent.serial;delete r.pendingEvent;r.nextEventKill=s.kills+5;} // Full balances never block idling.
  }

@@ -31,6 +31,7 @@ export const BOSSES=[
  {id:'ember-crown',name:'焰星王・亞爾',region:2,mechanic:'eclipse',description:'半血後灼日領域與狂暴新星，需平衡輸出與生存'},
 ] as const;
 export type BuffId='attack'|'guard'|'fortune'|'danger'|'focus'|'renew'|'shred';
+export const BUFF_NAMES:Record<BuffId,string>={attack:'攻擊提升',guard:'防禦提升',fortune:'金幣加成',danger:'敵方攻擊提升',focus:'暴擊率提升',renew:'勝利回復',shred:'破甲加成'};
 export interface EventChoice {label:string;gold?:number;dust?:number;iron?:number;core?:number;xp?:number;buff?:BuffId;power?:number;duration?:number}
 export const EXPLORATION_EVENTS:{id:string;name:string;description:string;choices:[EventChoice,EventChoice]}[]=[
  {id:'sealed-cache',name:'封印寶匣',description:'財寶被殘存術式包圍。',choices:[{label:'取走散落金幣',gold:12},{label:'破開封印',gold:45,buff:'danger',power:.12,duration:5}]},
@@ -77,7 +78,7 @@ export const TALENTS=[
 ] as const;
 export const SETS=[
  {id:'blade',name:'流星劍舞',two:'劍舞傷害+6%',four:'劍舞破盾+25%，攻擊+3%'},
- {id:'storm',name:'月詠雷霆',two:'暴擊率+2%',four:'魔法傷害+8%，追擊威力+10%'},
+ {id:'storm',name:'月詠雷霆',two:'暴擊率+2%',four:'雷霆傷害+8%，追擊威力+10%'},
  {id:'guardian',name:'星光守望',two:'生命+6%',four:'所受傷害-6%，護盾吸收+10%'},
 ] as const;
 export type SetId=(typeof SETS)[number]['id'];

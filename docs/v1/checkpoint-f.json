@@ -1,6 +1,6 @@
 {
   "node": "22",
-  "unitTests": 129,
+  "unitTests": 131,
   "cleanInstallStrictEngine": "pass",
   "typeScriptViteBuild": "pass",
   "legacySuites": {
@@ -291,5 +291,17 @@
     "Root font-size 200% and viewport rotation are automated layout smoke checks, not physical Android system font scaling.",
     "GitHub Actions runs on push; final remote result belongs to the exact commit/run shown on GitHub.",
     "Physical S25 installation and production Google OAuth were not run. Native OS installation is forbidden by the managed Chromium policy; no policy modified."
+  ],
+  "lastFullyVerifiedRemote": {
+    "commit": "9730e2f",
+    "run": "https://github.com/damx2002/endless-abyss/actions/runs/40879585022",
+    "result": "success",
+    "duration": "11m51s"
+  },
+  "finalEventFixes": [
+    "Fortune really grants gold +12% for remaining victories; offline intentionally strips transient buffs.",
+    "Safe policy skips ungrantable capped rewards instead of selecting a dangerous alternate option.",
+    "Storm four-piece tooltip accurately names its thunder-specific bonus; no stat coefficient changed.",
+    "Auth test waits beyond original15-second cloud minimum; rate limit is unchanged."
   ]
 }
