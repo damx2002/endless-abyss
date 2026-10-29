@@ -106,6 +106,9 @@ jobs:
       - name: Permanent forging mobile workflow, save safety and presentation
         run: npm run test:forge-browser
 
+      - name: V1 world, events, trial return and schema migration
+        run: npm run test:world
+
       - name: Upload V0.5 screenshots and animation exhibit
         if: always()
         uses: actions/upload-artifact@v4
@@ -118,6 +121,7 @@ jobs:
             .local/v053-validation/
             .local/v054-validation/
             .local/v06-validation/
+            .local/v1-world/
             docs/v06/forge-simulation.json
             docs/v06/forge-simulation.csv
             .local/issue13-validation/

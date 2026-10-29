@@ -1,5 +1,5 @@
 import {rankFor,type Combat,type CombatEvent} from "./combat";
-const labels={dance:'三連劍舞',thunder:'雷霆魔劍',ward:'星光護盾'};
+const labels={dance:'三連劍舞',thunder:'雷霆魔劍',ward:'星光護盾',pierce:'破甲突刺',ember:'烈焰印記',renew:'回復劍印'};
 export const combatMarkup=`<div class="combat-mechanic"><span id="enemy-kind"></span><span id="combat-warning" role="status"></span></div><div id="ward-info" class="ward-info" hidden></div><div id="skill-hud" class="skill-hud">${Object.entries(labels).map(([id,label])=>`<div class="skill" id="skill-${id}"><strong>${label}<span id="rank-${id}"></span></strong><small id="cd-${id}"></small></div>`).join('')}</div><div id="skill-notice" class="skill-notice" role="status">技能隨等級解鎖，自動施放</div>`;
 export function paintCombat(combat:Combat,root:ParentNode=document){
  const get=(id:string)=>root.querySelector<HTMLElement>('#'+id)!;

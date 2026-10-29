@@ -1,0 +1,41 @@
+{
+  "unitTests": 109,
+  "build": "pass",
+  "worldBrowser": [
+    {
+      "width": 360,
+      "schema4": true,
+      "backup": true,
+      "trialReturn": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "schema4": true,
+      "backup": true,
+      "trialReturn": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 412,
+      "schema4": true,
+      "backup": true,
+      "trialReturn": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "schema4": true,
+      "backup": true,
+      "trialReturn": true,
+      "noOverflow": true,
+      "errors": []
+    }
+  ],
+  "gateACIRun": "https://github.com/damx2002/endless-abyss/actions/runs/40812754568",
+  "gateACIResult": "success",
+  "limits": "New enemies use existing original skeletal art as shared silhouettes; unique illustrated sprites remain future art work. Checkpoint C/D/E/F incomplete."
+}

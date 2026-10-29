@@ -156,7 +156,7 @@ try {
     const exported = JSON.parse(
       await fs.readFile(await download.path(), "utf8"),
     );
-    assert.equal(exported.version, 3);
+    assert.equal(exported.version, 4);
     assert.equal(exported.autoSell, 2);
     const v3 = {
       ...exported,

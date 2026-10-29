@@ -1,3 +1,7 @@
+import {worldProfile,worldVictory,abandonTrial,encounterFloor} from './rpg-world';
+import {createRpg,validateRpg,type RpgState} from "./rpg-state";
+import {applyCharacterEffects} from "./rpg-effects";
+import {SETS,EQUIPMENT_EFFECTS,type SetId,type EquipmentEffectId} from "./rpg-content";
 import {effectiveItemStats, forgeLevel} from "./forge";
 import {enemyProfile} from "./combat-balance";
 import {simulateCombat} from "./combat";
@@ -25,9 +29,12 @@ export interface Item {
   locked?: boolean;
   rolls?: { key: keyof Stats; value: number }[];
   cycle?: number;
+  setId?:SetId;
+  effectId?:EquipmentEffectId;
 }
 export interface State {
-  version: 3;
+  version: 3|4;
+  rpg?:RpgState;
   autoSell: 0 | 1 | 2;
   mode: "advance" | "farm";
   progress: { floor: number; battle: number };
@@ -57,8 +64,8 @@ export const emptyStats = (): Stats => ({
   crit: 0,
   critDmg: 0,
 });
-export const fresh = (): State => ({
-  version: 3,
+export const fresh = (): State => {const state:State={
+  version: 4,
   autoSell: 0,
   mode: "advance",
   progress: { floor: 1, battle: 1 },
@@ -73,7 +80,7 @@ export const fresh = (): State => ({
   bag: [],
   gear: {},
   savedAt: Date.now(),
-});
+};state.rpg=createRpg(state);return state;};
 export const xpNeeded = (level: number) => 40 + level * 25;
 export function stats(s: State): Stats {
   const v: Stats = {
@@ -88,7 +95,7 @@ export function stats(s: State): Stats {
     for (const k of Object.keys(v) as (keyof Stats)[]) v[k] += contribution[k];
   }
   v.crit = Math.min(0.75, v.crit);
-  return v;
+  return applyCharacterEffects(s,v);
 }
 export function addXp(s: State, amount: number) {
   s.xp += amount;
@@ -152,8 +159,8 @@ export function loot(floor: number, rng = Math.random, cycle = 1): Item {
   };
 }
 export function monster(s: State) {
-  const enemy=enemyProfile(s);
-  const scale=1+(s.floor-1)*B.floorScale+s.clears*B.cycleScale;
+  const enemy=s.rpg?worldProfile(s):enemyProfile(s);
+  const scale=1+(encounterFloor(s)-1)*B.floorScale+s.clears*B.cycleScale;
   const reward=enemy.kind==="shield"||enemy.kind==="mage"?2:1;
   return {...enemy,xp:Math.round((enemy.boss?B.bossXp:B.baseXp)*scale)*reward,gold:Math.round((enemy.boss?B.bossGold:B.baseGold)*scale)*reward};
 }
@@ -165,9 +172,10 @@ export function win(s: State, rng = Math.random) {
   s.kills++;
   let item: Item | undefined;
   if (m.boss || rng() < B.dropRate) {
-    item = loot(s.floor, rng, Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1));
+    item = loot(encounterFloor(s), rng, Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1));
     receiveItem(s, item);
   }
+  if(s.rpg&&worldVictory(s,m,rng))return item;
   if (s.mode === "farm") {
     s.battle = (s.battle % 5) + 1;
     return item;
@@ -188,7 +196,7 @@ export function win(s: State, rng = Math.random) {
 // either mode. Never repeat the saved encounter (which may be a Boss), nor win
 // battles or mutate frontier/cycle state. A pending Boss remains pending.
 export function offlineEncounter(s: State): State {
-  return { ...s, battle: 1 };
+  return { ...s, battle: 1, ...(s.rpg?{rpg:{...s.rpg,trial:undefined,buff:undefined}}:{}) };
 }
 export function offline(s: State, now = Date.now(), rng = Math.random) {
   const seconds = Math.max(0, Math.min(B.offlineMax, (now - s.savedAt) / 1000));
@@ -235,6 +243,7 @@ export function capacity(s: State) {
   return {safe:fight.result==="victory"&&fight.incoming<=Math.round(hero.hp*B.healOnWin),seconds:fight.seconds+1.5};
 }
 export function setMode(s: State, mode: State["mode"], floor = s.floor) {
+  if(s.rpg?.trial)throw Error("請先退出試煉，再切換探索模式");
   if (
     mode === "farm" &&
     (!Number.isInteger(floor) || floor < 1 || floor > s.progress.floor)
@@ -251,6 +260,7 @@ export function setMode(s: State, mode: State["mode"], floor = s.floor) {
   }
 }
 export function onDefeat(s: State) {
+  if(abandonTrial(s))return;
   if (!s.fallback) return;
   const frontier = s.progress.floor;
   let floor = 1;
@@ -266,7 +276,7 @@ export function parseSave(raw: string): State {
   if (raw.length > 2_000_000 || new TextEncoder().encode(raw).byteLength > LOOT.importMaxBytes) throw new Error("存檔過大");
   const s = JSON.parse(raw);
   if (
-    ![1, 2, 3].includes(s.version) ||
+    ![1, 2, 3, 4].includes(s.version) ||
     !Number.isInteger(s.level) ||
     s.level < 1 ||
     s.level > 100000 ||
@@ -358,6 +368,7 @@ export function parseSave(raw: string): State {
   )
     throw Error("探索進度無效");
   for (const i of all) {
+    if(i.setId!==undefined&&!SETS.some(t=>t.id===i.setId)||i.effectId!==undefined&&!EQUIPMENT_EFFECTS.some(t=>t.id===i.effectId))throw Error("套裝／特殊效果無效");
     if (i.cycle !== undefined && (!Number.isSafeInteger(i.cycle) || i.cycle < 1)) throw Error('裝備輪迴無效');
     if (i.locked !== undefined && typeof i.locked !== "boolean")
       throw Error("鎖定狀態無效");
@@ -376,6 +387,8 @@ export function parseSave(raw: string): State {
     )
       throw Error("詞綴無效");
   }
+  if(s.version<4){s.version=4;if(s.rpg===undefined)s.rpg=createRpg(s);}
+  validateRpg(s.rpg,s);
   return s;
 }
 // Legacy API for callers that intentionally need a new-game fallback; startup uses strict parsing.

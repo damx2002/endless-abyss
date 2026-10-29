@@ -8,7 +8,7 @@ import {simulateCombat} from '../src/combat';
 import {enemyProfile} from '../src/combat-balance';
 function fixture(){const s=fresh();s.gold=10000000;s.gear.武器={...loot(30,()=>.5,13),slot:'武器',stats:{hp:200,atk:100,def:50,crit:.1234567,critDmg:.3456789}};return s;}
 test('legacy JSON has no inserted forge; zero exactly preserves all five attributes and schema 1/2/3',()=>{
- for(const version of [1,2,3]){const s=fixture(),old={...s,version};if(version===1)delete (old as any).autoSell;const loaded=parseSave(JSON.stringify(old));assert.equal(loaded.version,3);assert.equal(Object.hasOwn(loaded,'forge'),false);assert.deepEqual(loaded.gear,s.gear);assert.equal(forgeLevel(loaded,'武器'),0);assert.deepEqual(stats(loaded),stats(s));assert.deepEqual(effectiveItemStats(s.gear.武器,0),s.gear.武器!.stats);}
+ for(const version of [1,2,3]){const s=fixture(),old={...s,version};if(version===1)delete (old as any).autoSell;const loaded=parseSave(JSON.stringify(old));assert.equal(loaded.version,4);assert.equal(Object.hasOwn(loaded,'forge'),false);assert.deepEqual(loaded.gear,s.gear);assert.equal(forgeLevel(loaded,'武器'),0);assert.deepEqual(stats(loaded),stats(s));assert.deepEqual(effectiveItemStats(s.gear.武器,0),s.gear.武器!.stats);}
 });
 test('all six slots +1..+10 only amplify equipped flat stats; items/rolls/IDs and natural growth unchanged',()=>{
  const s=fixture(),raw=JSON.stringify(s.gear),base=stats(s),item=s.gear.武器!;

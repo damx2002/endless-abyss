@@ -1,3 +1,4 @@
+import type {EnemyTrait} from './rpg-content';
 import {BALANCE} from "./balance";
 // World scaling is independent of the player's level/equipment: old floors stay farmable.
 export const COMBAT = {
@@ -28,6 +29,9 @@ export const COMBAT = {
   dance: { unlock: 6, cooldown: 7200, initial: 1800, hitGap: 210, multiplier: .58, rankBonus: .055, shieldMultiplier: 2.5 },
   thunder: { unlock: 18, cooldown: 9000, initial: 3400, windup: 450, multiplier: 1.9, rankBonus: .14, chase: .5 },
   ward: { unlock: 30, cooldown: 12500, duration: 4200, fraction: .18, rankBonus: .015 },
+  pierce: {unlock:10,cooldown:8200,initial:2400,multiplier:1.25,rankBonus:.07,windup:220},
+  ember: {unlock:22,cooldown:10500,initial:3000,multiplier:.8,rankBonus:.06,windup:350},
+  renew: {unlock:35,cooldown:15000,initial:0,multiplier:.8,rankBonus:.04,windup:180},
   rankEvery: 40,
   maxRank: 10,
 } as const;
@@ -35,6 +39,7 @@ export type EnemyKind = "normal" | "shield" | "mage" | "boss";
 export interface EnemyProfile {
   kind: EnemyKind; boss: boolean; name: string; hp: number; atk: number; def: number; shield: number;
   wardRegen: boolean; echo: boolean;
+  id?:string; region?:number; trait?:EnemyTrait; mechanic?:"aegis"|"mirror"|"eclipse"; trial?:"aegis"|"tempest"|"famine";
 }
 export function enemyProfile(s: {floor:number;battle:number;clears:number}, force?: EnemyKind): EnemyProfile {
   const boss = s.floor % 10 === 0 && s.battle === 5;

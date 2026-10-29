@@ -29,7 +29,7 @@ test('Pareto comparison uses same slot and all five attributes, never one power 
 });
 test('smart preview is read-only and protects rarity, locks, missing slots and future special metadata',()=>{
   const s=fresh();s.gear.武器={...item('gear'),stats:{hp:10,atk:50,def:10,crit:.1,critDmg:.2}};
-  s.bag=[item('weak'),item('epic',3),{...item('locked'),locked:true},item('missing',0,'鞋子'),{...item('potential'),stats:{...item('x').stats,crit:.2}},{...item('future'),setId:'future-set'} as Item];
+  s.bag=[item('weak'),item('epic',3),{...item('locked'),locked:true},item('missing',0,'鞋子'),{...item('potential'),stats:{...item('x').stats,crit:.2}},{...item('future'),setId:'future-set'} as unknown as Item];
   const before=JSON.stringify(s),plan=cleanPreview(s);
   assert.deepEqual(plan.ids,['weak']);assert.equal(plan.gold,10);assert.deepEqual(plan.counts,[1,0,0,0,0]);
   assert.equal(JSON.stringify(s),before);assert.equal(plan.retained['特殊用途'],1);assert.equal(plan.retained['史詩／傳說'],1);
@@ -49,7 +49,7 @@ test('new policies are opt-in; empty-slot candidates are kept; legacy policy rem
   s.lootPolicy='off';assert.equal(shouldAutoSell(s,a),false);
 });
 test('default bulk selection skips every high rarity, lock and special protection without modifying items',()=>{
-  const items=[item('common'),item('good',1),item('rare',2),item('epic',3),item('legendary',4),{...item('locked'),locked:true},{...item('special'),setId:'future'} as Item];
+  const items=[item('common'),item('good',1),item('rare',2),item('epic',3),item('legendary',4),{...item('locked'),locked:true},{...item('special'),setId:'future'} as unknown as Item];
   const raw=JSON.stringify(items);assert.deepEqual(defaultBulkSelection(items),['common','good','rare']);assert.equal(JSON.stringify(items),raw);
   assert.deepEqual(defaultBulkSelection(items.filter(i=>i.quality>=3)),[]);
   assert.deepEqual(defaultBulkSelection(items.map(i=>({...i,locked:true}))),[]);
@@ -69,7 +69,7 @@ test('empty slots compare all five attributes: upgrades, sidegrades and equal ca
     assert.equal(shouldAutoSell(s,item('dominated')),true);
     assert.equal(shouldAutoSell(s,item('rare-dominated',2)),policy==='smart');
     assert.equal(shouldAutoSell(s,{...item('locked'),locked:true}),false);
-    assert.equal(shouldAutoSell(s,{...item('special'),setId:'future'} as Item),false);
+    assert.equal(shouldAutoSell(s,{...item('special'),setId:'future'} as unknown as Item),false);
     for(const q of [3,4])assert.equal(shouldAutoSell(s,item('protected'+q,q)),false);
   }
 });
@@ -85,7 +85,7 @@ test('empty-slot comparison uses a real same-slot candidate from bag/stash and n
 });
 test('online and offline empty-slot loot preserve better/tradeoff candidates and sell only dominated drops',()=>{
   for(const policy of ['conservative','smart'] as const)for(const strongReference of [false,true]){
-    const base=fresh();base.level=170;base.mode='farm';base.lootPolicy=policy;
+    const base=fresh();base.level=170;base.mode='farm';base.lootPolicy=policy;base.rpg!.nextEventKill=1e9;
     base.bag=[{...item('existing'),stats:strongReference?{hp:999,atk:999,def:999,crit:.1,critDmg:.5}:{hp:0,atk:1,def:0,crit:0,critDmg:0}}];
     const direct=structuredClone(base),idle=structuredClone(base);
     for(let i=0;i<20;i++)win(direct,()=>0);
@@ -128,6 +128,7 @@ test('stash transfer and equipping pending never lose prior equipment or exceed 
 });
 test('offline overflow defers exact remaining count and source; reclaim cannot replay Boss/XP/rewards',()=>{
   const s=fresh();Object.assign(s,{level:170,clears:12,floor:30,battle:5,progress:{floor:30,battle:5}});
+  s.gear.武器={...item('offline-gear',4),stats:{hp:5000,atk:5000,def:1000,crit:0,critDmg:0}};
   s.bag=Array.from({length:120},(_,i)=>item('old'+i,4));s.stash=Array.from({length:40},(_,i)=>item('box'+i,4));
   const r=offline(s,s.savedAt+8*3600000,()=>.99)!;
   assert.equal(r.items,1);assert.equal(r.deferred,19);assert.equal(s.pendingLoot?.cycle,13);assert.equal(s.deferredLoot?.floor,30);

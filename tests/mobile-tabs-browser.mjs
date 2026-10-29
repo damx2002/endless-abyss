@@ -96,7 +96,7 @@ try{
   const rendered=await page.locator('canvas').screenshot();assert.ok(rendered.length>30_000,'restored stage is not black');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')));
   assert.ok(saved.gold>start.gold);assert.ok(saved.kills>start.kills);assert.ok(saved.bag.filter(i=>i.id.startsWith('retained-bag-')).length===12);
-  assert.equal(saved.version,3);assert.equal(saved.gear.武器.id,'retained-gear-id');assert.equal(saved.clears,2);assert.equal(saved.floor,2);
+  assert.equal(saved.version,4);assert.equal(saved.gear.武器.id,'retained-gear-id');assert.equal(saved.clears,2);assert.equal(saved.floor,2);
   assert.deepEqual(saved.progress,{floor:10,battle:5});assert.ok(saved.bag.some(i=>i.id==='retained-bag-0'&&i.locked));
   assert.equal(await page.evaluate(()=>localStorage.getItem('endless-abyss-v1-before-cloud')),'do-not-change-backup');
   assert.ok(await page.locator('#cloud-summary').textContent());

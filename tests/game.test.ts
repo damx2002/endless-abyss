@@ -81,7 +81,7 @@ test("v1 save migrates without losing progression or equipment", () => {
   s.gear.武器 = loot(5, () => 0);
   const old = { ...s, version: 1, autoSell: undefined };
   const migrated = parseSave(JSON.stringify(old));
-  assert.equal(migrated.version, 3);
+  assert.equal(migrated.version, 4);
   assert.equal(migrated.autoSell, 0);
   assert.deepEqual(migrated.bag, s.bag);
   assert.deepEqual(migrated.gear, s.gear);
