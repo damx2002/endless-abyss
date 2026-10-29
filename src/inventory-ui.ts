@@ -61,12 +61,12 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks){
   if(!ids.length)return say('請先選取裝備。');
   if(items.some(i=>!i||!canManuallySell(i)))return say('選取內容已變更或包含受保護物品，未出售。',true);
   if(!localAllowed()){permission(()=>requestSell(ids),snapshot,token);return;}
-  const high=items.filter((i):i is Item=>!!i&&i.quality>=3);
+  const high=items.filter((i):i is Item=>!!i&&(i.quality>=3||!!i.setId||!!i.effectId));
   // A sold row moves the next item under the same touch position. Ignore the
   // second tap rather than unexpectedly selling a different item as well.
   if(ids.length===1&&!high.length&&Date.now()-lastSale<300)return;
   if(!high.length){submit([...ids],snapshot,token);return;}
-  dialog(`<div class="high-quality-warning" role="alert"><strong>出售高品質裝備？</strong><p>史詩 ${high.filter(i=>i.quality===3).length} 件、傳說 ${high.filter(i=>i.quality===4).length} 件，連同其他手選物品共 ${items.length} 件。</p></div><p>取消會保留整份清單；確認後 30 秒內可嘗試安全撤銷。</p><details><summary>查看這次 ${items.length} 件物品</summary><div class="sale-preview-list">${items.map(i=>`<p>${escape(i!.name)} · ${qualities[i!.quality]}</p>`).join('')}</div></details>`,'確認出售高品質',()=>submit([...ids],snapshot,token));
+  dialog(`<div class="high-quality-warning" role="alert"><strong>出售高品質／套裝／特殊裝備？</strong><p>史詩 ${high.filter(i=>i.quality===3).length} 件、傳說 ${high.filter(i=>i.quality===4).length} 件，套裝／特殊效果需要明確確認。連同其他手選物品共 ${items.length} 件。</p></div><p>取消會保留整份清單；確認後 30 秒內可嘗試安全撤銷。</p><details><summary>查看這次 ${items.length} 件物品</summary><div class="sale-preview-list">${items.map(i=>`<p>${escape(i!.name)} · ${qualities[i!.quality]}</p>`).join('')}</div></details>`,'確認出售高品質',()=>submit([...ids],snapshot,token));
  }
  function showList(ids:string[]){const s=hooks.local(),items=ids.map(id=>allStored(s).find(i=>i.id===id)).filter((i):i is Item=>!!i);body.innerHTML=`<h2>選配清單 · ${items.length} 件</h2><p>金幣 +${items.reduce((n,i)=>n+saleValue(i),0)}；這不是必要步驟，關閉後可直接出售。</p><div class="sale-preview-list">${items.map(i=>`<p class="q${i.quality}">${escape(i.name)} · ${i.slot} · ${qualities[i.quality]}</p>`).join('')}</div>`;actions.innerHTML='<button id="cancel-sale">關閉清單</button>';document.getElementById('cancel-sale')!.onclick=()=>modal.close();if(!modal.open)modal.showModal();}
  function authorize(rules:CleanupRules){
@@ -124,5 +124,5 @@ export function mountInventoryUI(root:HTMLElement,hooks:Hooks){
  $('quality').onchange=()=>{quality=Number($<HTMLSelectElement>('quality').value);limit=20;render();};$('sort').onchange=()=>{sort=$<HTMLSelectElement>('sort').value as typeof sort;limit=20;render();};$('item-slot').onchange=()=>{slot=$<HTMLSelectElement>('item-slot').value as Slot;limit=20;render();};$('item-group').onchange=()=>{group=$<HTMLSelectElement>('item-group').value as ItemGroup;limit=20;render();};
  $('cleanup-mode').onchange=()=>authorize({...cleanupRules(hooks.local()),mode:$<HTMLSelectElement>('cleanup-mode').value as CleanupRules['mode']});$('cleanup-high').onchange=()=>authorize({...cleanupRules(hooks.local()),highQuality:$<HTMLInputElement>('cleanup-high').checked});
  $('auto-sell').onchange=()=>{const s=hooks.local(),value=$<HTMLSelectElement>('auto-sell').value;if(value==='1'||value==='2'){delete s.lootPolicy;s.autoSell=Number(value) as 1|2;}else{s.lootPolicy=value==='0'?'off':value as 'conservative'|'smart';s.autoSell=value==='0'?0:2;}hooks.save();render();};
- return {render,sell:requestSell,invalidate(){selected.clear();receipt=undefined;allowance=undefined;if(expiry)clearTimeout(expiry);if(arm)clearTimeout(arm);}};
+ return {render,sell:requestSell,selectedIds:()=>[...selected],hasPendingUndo:()=>!!receipt&&!receipt.used&&Date.now()<=receipt.expiresAt,invalidate(){selected.clear();receipt=undefined;allowance=undefined;if(expiry)clearTimeout(expiry);if(arm)clearTimeout(arm);}};
 }

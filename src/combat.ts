@@ -94,7 +94,7 @@ export class Combat {
     const due=this.pending.filter(p=>p.at<=this.now);this.pending=this.pending.filter(p=>p.at>this.now);
     for(const p of due) {
       const crit=this.rng()<this.hero.crit;
-      const raw=mitigatedDamage(this.hero.atk*p.mult*(this.enemyHP<this.enemy.hp*.25?1+(this.effects?.execute??0):1)*(crit?this.hero.critDmg:1),this.enemy.def*(this.now<this.armorUntil?.75:1)*(1-this.sunder)*(this.enemy.trait==="brittle"&&this.enemyShield===0?.65:1),p.magic);
+      const raw=mitigatedDamage(this.hero.atk*p.mult*(this.effects?.strategy==="burst"?1.05:1)*(this.enemyHP<this.enemy.hp*.25?1+(this.effects?.execute??0):1)*(crit?this.hero.critDmg:1),this.enemy.def*(this.now<this.armorUntil?.75:1)*(1-this.sunder)*(this.enemy.trait==="brittle"&&this.enemyShield===0?.65:1),p.magic);
       const blocked=Math.min(this.enemyShield,Math.round(raw*p.shieldMult));
       const wasShielded=this.enemyShield>0;
       this.enemyShield=Math.max(0,this.enemyShield-blocked);
@@ -145,7 +145,7 @@ export class Combat {
   }
   private enemyHit(mult:number,attack:"strike"|"arcane"|"nova"|"burn"|"poison"|"counter",events:CombatEvent[],index=1) {
     const enrage=this.enemy.trait==="enrage"&&this.enemyHP<this.enemy.hp*.5?1.25:1;
-    const raw=Math.max(1,Math.round(mitigatedDamage(this.enemy.atk*mult*enrage,this.hero.def,attack!=="strike"&&attack!=="counter")*(1-(this.effects?.reduction??0))));
+    const raw=Math.max(1,Math.round(mitigatedDamage(this.enemy.atk*mult*enrage,this.hero.def,attack!=="strike"&&attack!=="counter")*(1-(this.effects?.reduction??0))*(this.effects?.strategy==="burst"?1.05:1)));
     const absorbed=Math.min(this.heroShield,raw);this.heroShield-=absorbed;
     const damage=raw-absorbed;this.heroHP=Math.max(0,this.heroHP-damage);
     if(attack!=="poison"&&attack!=="burn"){if(this.enemy.trait==="drain")this.enemyHP=Math.min(this.enemy.hp,this.enemyHP+Math.round(damage*.3));if(this.enemy.trait==="venom"||this.enemy.trait==="burn"||this.enemy.mechanic==="eclipse"&&this.phase===2){this.poisonUntil=this.now+4200;this.poisonNext=this.now+1000;}}

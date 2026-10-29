@@ -22,7 +22,9 @@
     "simulate:forge": "tsx scripts/simulate-forge.ts",
     "test:forge-browser": "node tests/forge-browser.mjs",
     "test:cloud-sell-resume": "node tests/cloud-sell-resume-browser.mjs",
-    "test:world": "node tests/v1-world-browser.mjs"
+    "test:world": "node tests/v1-world-browser.mjs",
+    "simulate:v1": "tsx scripts/simulate-v1.ts",
+    "test:growth": "node --import tsx tests/v1-growth-browser.mjs"
   },
   "dependencies": {
     "firebase": "12.19.0",

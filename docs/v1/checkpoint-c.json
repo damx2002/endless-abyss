@@ -1,0 +1,56 @@
+{
+  "unitTests": 116,
+  "build": "pass",
+  "growthBrowser": [
+    {
+      "width": 360,
+      "talents": true,
+      "loadout": true,
+      "craftExactlyOnce": true,
+      "dismantle": true,
+      "highSetProtection": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "talents": true,
+      "loadout": true,
+      "craftExactlyOnce": true,
+      "dismantle": true,
+      "highSetProtection": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 412,
+      "talents": true,
+      "loadout": true,
+      "craftExactlyOnce": true,
+      "dismantle": true,
+      "highSetProtection": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "talents": true,
+      "loadout": true,
+      "craftExactlyOnce": true,
+      "dismantle": true,
+      "highSetProtection": true,
+      "reload": true,
+      "noOverflow": true
+    },
+    {
+      "sameOriginWriterLease": true,
+      "readOnlyTakeoverByReload": true
+    }
+  ],
+  "simulationRows": 1680,
+  "fixedSeedSimulations": 5040,
+  "limits": [
+    "PWA, goals and offline material/high-water integration are next checkpoints.",
+    "This checkpoint introduces a Web Locks lifetime writer lease; browsers without Web Locks fail closed."
+  ]
+}

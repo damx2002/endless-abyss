@@ -1,3 +1,4 @@
+import {autoDismantle,enrichDrop} from './rpg-economy';
 import {worldProfile,worldVictory,abandonTrial,encounterFloor} from './rpg-world';
 import {createRpg,validateRpg,type RpgState} from "./rpg-state";
 import {applyCharacterEffects} from "./rpg-effects";
@@ -173,6 +174,7 @@ export function win(s: State, rng = Math.random) {
   let item: Item | undefined;
   if (m.boss || rng() < B.dropRate) {
     item = loot(encounterFloor(s), rng, Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1));
+    if(s.rpg)enrichDrop(item,rng,m.kind);
     receiveItem(s, item);
   }
   if(s.rpg&&worldVictory(s,m,rng))return item;
@@ -401,6 +403,8 @@ export function load(raw: string | null): State {
   }
 }
 export function receiveItem(s: State, item: Item): boolean {
+  if(s.rpg&&autoDismantle(s,item))return false;
+  if(item.setId&&s.rpg&&!s.rpg.codex.includes('set:'+item.setId))s.rpg.codex.push('set:'+item.setId);
   return acceptLoot(s, item) !== 'sold';
 }
 export type SortOrder = "quality" | "level" | "acquired";

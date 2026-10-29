@@ -1,3 +1,5 @@
+import {mountGrowthUI,mountCraftUI,mountDismantleUI,itemEffects} from './rpg-growth-ui';
+import {acquireLocalWriter} from './local-writer';
 import {mountWorldUI,type RpgPort} from './rpg-ui';
 import {REGIONS} from './rpg-content';
 import {regionFor} from './rpg-world';
@@ -36,10 +38,11 @@ import {
   type Item,
   type Stats,
 } from "./game";
+const writer=await acquireLocalWriter();
 const KEY = "endless-abyss-v1";
 let state = fresh();
 let storageOK = true;
-let blocked = false;
+let blocked = !writer;
 let originalRaw: string | null = null;
 let lootBlocked = false;
 try {
@@ -57,7 +60,7 @@ try {
   blocked = true;
 }
 const resumeJournal=new ResumeJournal(state,{getItem:key=>localStorage.getItem(key),setItem:(key,raw)=>localStorage.setItem(key,raw)},!blocked);
-const reward = offline(state);
+const reward = blocked?null:offline(state);
 let paused = blocked;
 let heroHP = stats(state).hp;
 let foeHP = monster(state).hp;
@@ -163,6 +166,7 @@ function render() {
   bagUI.render();
   forgeUI.render();
   worldUI.render();
+  growthUI.render();craftUI?.render();dismantleUI?.render();
   if (focusId || focusSlot) {
     const node = Array.from(document.querySelectorAll<HTMLElement>(focusId ? "[data-item]" : "[data-slot]")).find(el => focusId ? el.dataset.item === focusId : el.dataset.slot === focusSlot);
     node?.focus({ preventScroll: true });
@@ -179,6 +183,10 @@ const rpgPort:RpgPort={local:()=>state,blocked:()=>blocked||!storageOK||!!cloudS
   void resumeJournal.track(state);render();
  }};
 const worldUI=mountWorldUI($('world-ui'),rpgPort);
+const growthRoot=document.createElement('div');$('character').append(growthRoot);const growthUI=mountGrowthUI(growthRoot,rpgPort);
+// Forge and inventory mount below; secondary modules attach after their existing roots.
+let craftUI:{render:()=>void},dismantleUI:ReturnType<typeof mountDismantleUI>;
+
 function updateBars() {
   const m = monster(state),
     v = stats(state);
@@ -208,14 +216,16 @@ function showItem(item: Item, equipped = false) {
         return `<div class="comparison-row"><span>${names[k]}</span><span>${format(k, old?.stats[k] ?? 0)} → ${format(k, item.stats[k])}</span>${!equipped ? `<strong class="${diff >= 0 ? "positive" : "negative"}">${diff >= 0 ? "+" : ""}${format(k, diff)}</strong>` : ""}</div>`;
       })
       .join("")}</div>`;
+  if(item.setId||item.effectId){const p=document.createElement('p');p.textContent=itemEffects(item);p.className='positive';$('modal-body').append(p);}
   const sigil=forgeLevel(state,item.slot);
   if(sigil>0){
     const before=effectiveItemStats(old,sigil),after=effectiveItemStats(item,sigil);
     $("modal-body").insertAdjacentHTML("beforeend",`<h3>此部位星紋 +${sigil} · 有效裝備屬性</h3><p class="tiny">上方保留原始裝備值；下方含永久星紋，與實際戰鬥一致。</p><div class="comparison">${(["hp","atk","def"] as const).map(k=>{const diff=after[k]-before[k];return `<div class="comparison-row"><span>${names[k]}</span><span>${format(k,before[k])} → ${format(k,after[k])}</span><strong class="${diff>=0?'positive':'negative'}">${diff>=0?'+':''}${format(k,diff)}</strong></div>`;}).join('')}</div>`);
   }
   $("modal-actions").innerHTML =
-    `${equipped ? "" : '<button id="equip" class="primary">裝備</button><button id="sell-item">出售</button>'}<button id="lock-item">${item.locked ? "解除鎖定" : "鎖定裝備"}</button><button id="close-modal">關閉</button>`;
+    `${equipped ? "" : '<button id="equip" class="primary">裝備</button><button id="sell-item">出售</button><button id="dismantle-item">分解</button>'}<button id="lock-item">${item.locked ? "解除鎖定" : "鎖定裝備"}</button><button id="close-modal">關閉</button>`;
   $("lock-item").onclick = () => {
+    if(blocked)return;
     item.locked = !item.locked;
     save();
     render();
@@ -223,9 +233,10 @@ function showItem(item: Item, equipped = false) {
     $("lock-item").focus();
   };
   if (!equipped) {
+    $("dismantle-item").onclick=()=>dismantleUI.request([item.id]);
     $<HTMLButtonElement>("sell-item").disabled = !canManuallySell(item);
     $("equip").onclick = () => {
-      if (!selected) return;
+      if (blocked||!selected) return;
       const item = selected;
       const prior = state.gear[item.slot];
       if (!equipStored(state, item.id)) return;
@@ -266,6 +277,9 @@ const forgeUI = mountForgeUI($("forge"), {
   local:()=>state, blocked:()=>blocked||!storageOK||!!cloudSync?.view.choice||cloudSync?.view.phase==="正在讀取雲端存檔",
   save, changed:()=>{combat.effects=battleEffects(state);combat.updateHero(stats(state),state.level);render();},
 });
+const craftRoot=document.createElement('div');$('forge').append(craftRoot);craftUI=mountCraftUI(craftRoot,rpgPort);
+const dismantleRoot=document.createElement('div');dismantleRoot.id='dismantle-tools';$('inventory-settings').append(dismantleRoot);dismantleUI=mountDismantleUI(dismantleRoot,rpgPort,()=>bagUI.selectedIds());
+const batchDismantle=document.createElement('button');batchDismantle.textContent='分解已選';batchDismantle.id='batch-dismantle';$('batch-tools').append(batchDismantle);batchDismantle.onclick=()=>dismantleUI.request(bagUI.selectedIds());
 $("gear").onclick = (e) => {
   const slot = (e.target as HTMLElement).closest<HTMLElement>("[data-slot]")
     ?.dataset.slot;
@@ -311,7 +325,7 @@ setInterval(() => {
     seenEncounter=encounter;combat.effects=battleEffects(state);combat.updateHero(stats(state),state.level);combat.heroHP=heroHP;combat.start(monster(state));presentEncounter();
     $("combat-warning").textContent="";
   }
-  if(paused||document.hidden||lootBlocked)return;
+  if(blocked||paused||document.hidden||lootBlocked)return;
   if(recovery){
     if(now>=recovery){
       recovery=0;heroHP=stats(state).hp;combat.effects=battleEffects(state);combat.updateHero(stats(state),state.level);combat.heroHP=heroHP;combat.rest(3500);combat.start(monster(state));foeHP=combat.enemyHP;presentEncounter();updateBars();
@@ -375,7 +389,7 @@ document.addEventListener("visibilitychange", () => {
   previousCombatTick=performance.now();
   if (document.hidden) save();
   else {
-    const r = offline(state);
+    const r = blocked?null:offline(state);
     if (r) {
       heroHP = stats(state).hp;
       log(`離線收益：經驗 +${r.xp}、金幣 +${r.gold}、裝備 +${r.items}`);
@@ -408,9 +422,10 @@ $("import").onclick = () => $<HTMLInputElement>("save-file").click();
 $("save-file").onchange = async () => {
   const input = $<HTMLInputElement>("save-file"),
     file = input.files?.[0];
-  if (!file) return;
+  if (!file||!writer) return;
   try {
     if (file.size > 6_000_000) throw new Error("檔案超過 6 MB");
+    if(!writer)throw Error("另一個遊戲視窗正在使用角色，請關閉後重新整理");
     const candidate = parseSave(await file.text());
     if (
       !window.confirm(
@@ -433,7 +448,7 @@ $("save-file").onchange = async () => {
     resetCombatSession();
     encounter++;
     closeModal();
-    const r = offline(state);
+    const r = blocked?null:offline(state);
     if (r) log(`匯入離線收益：經驗 +${r.xp}、金幣 +${r.gold}`);
     save();
     render();
@@ -447,7 +462,7 @@ $("save-file").onchange = async () => {
 };
 if (blocked) {
   $("save-message").textContent =
-    "原存檔無法安全讀取，已停止自動存檔以避免覆蓋。請先匯出備份。";
+    writer?"原存檔無法安全讀取，已停止自動存檔以避免覆蓋。請先匯出備份。":"此視窗為唯讀：請關閉另一個遊戲分頁／PWA，再重新整理。未取得安全寫入鎖時不結算收益、不修改角色。";
   save();
 }
 

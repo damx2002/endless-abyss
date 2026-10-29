@@ -8,7 +8,7 @@ export function specialUse(item: Item) {
   const known = ['id','slot','quality','name','stats','affixes','level','locked','rolls','cycle'];
   return Object.keys(item).some(k => !known.includes(k)) || Object.keys(item.stats).some(k => !statKeys.includes(k as keyof Stats));
 }
-export const canManuallySell = (item: Item) => !item.locked && !specialUse(item);
+export const canManuallySell = (item: Item) => !item.locked && (!specialUse(item)||Object.keys(item).every(k=>['id','slot','quality','name','stats','affixes','level','locked','rolls','cycle','setId','effectId'].includes(k))&&(!item.setId||['blade','storm','guardian'].includes(item.setId))&&(!item.effectId||['sunder','leech','aegis','ignite','echo','execute'].includes(item.effectId))&&Object.keys(item.stats).every(k=>statKeys.includes(k as keyof Stats)));
 export function protection(item: Item): string | undefined {
   if (item.locked) return '已鎖定';
   if (item.quality >= 3) return '史詩／傳說';

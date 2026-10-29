@@ -65,6 +65,9 @@ jobs:
       - name: Permanent forging economy and combat parity
         run: npm run simulate:forge
 
+      - name: V1 builds, materials and trial matrix
+        run: npm run simulate:v1
+
       - name: Production build
         run: npm run build
 
@@ -109,6 +112,9 @@ jobs:
       - name: V1 world, events, trial return and schema migration
         run: npm run test:world
 
+      - name: V1 talents, crafting, dismantling and same-origin writer safety
+        run: npm run test:growth
+
       - name: Upload V0.5 screenshots and animation exhibit
         if: always()
         uses: actions/upload-artifact@v4
@@ -122,6 +128,9 @@ jobs:
             .local/v054-validation/
             .local/v06-validation/
             .local/v1-world/
+            .local/v1-growth/
+            docs/v1/rpg-matrix.csv
+            docs/v1/rpg-matrix.json
             docs/v06/forge-simulation.json
             docs/v06/forge-simulation.csv
             .local/issue13-validation/
