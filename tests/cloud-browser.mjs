@@ -115,10 +115,15 @@ try {
   await status(desktop.p, "同步完成");
   assert.equal(remote.revision, 1);
   await phone.p.locator("#cloud-login").click();
-  await status(phone.p, "請選擇");
+  await phone.p.waitForFunction(()=>/請選擇|安全續接/.test(document.querySelector('#cloud-status').textContent));
   assert.equal(remote.revision, 1);
-  await phone.p.locator("#keep-cloud").click();
-  await status(phone.p, "已載入");
+  if(await phone.p.locator('#cloud-choice').isVisible()){
+    await phone.p.locator("#keep-cloud").click();await status(phone.p,"已載入");
+  }else{
+    await status(phone.p,"安全續接");
+    const equal=await phone.p.evaluate(()=>JSON.parse(localStorage.getItem('endless-abyss-v1')));
+    assert.deepEqual({...equal,savedAt:0},{...JSON.parse(remote.payload),savedAt:0});
+  }
   await importGold(desktop.p, 444);
   await desktop.p.clock.fastForward(16000);
   await desktop.p.locator("#cloud-sync").click();

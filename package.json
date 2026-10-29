@@ -18,7 +18,8 @@
     "simulate:combat": "tsx scripts/simulate-combat.ts",
     "simulate:loot": "tsx scripts/simulate-loot.ts",
     "test:inventory-browser": "node tests/inventory-browser.mjs",
-    "record:inventory-baseline": "node tests/record-inventory-baseline.mjs"
+    "record:inventory-baseline": "node tests/record-inventory-baseline.mjs",
+    "test:cloud-sell-resume": "node tests/cloud-sell-resume-browser.mjs"
   },
   "dependencies": {
     "firebase": "12.19.0",
