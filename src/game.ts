@@ -201,7 +201,9 @@ export function offlineEncounter(s: State): State {
   return { ...s, battle: 1, ...(s.rpg?{rpg:{...s.rpg,trial:undefined,buff:undefined}}:{}) };
 }
 export function offline(s: State, now = Date.now(), rng = Math.random) {
-  const seconds = Math.max(0, Math.min(B.offlineMax, (now - s.savedAt) / 1000));
+  if(!Number.isSafeInteger(now)||now<0)throw Error("離線時間無效");
+  const highWater=Math.max(s.savedAt,s.rpg?.lastOfflineAt??0);
+  const seconds = Math.max(0, Math.min(B.offlineMax, (now - highWater) / 1000));
   if (seconds < 60) return null;
   const target = offlineEncounter(s);
   const capability = capacity(target),
@@ -219,13 +221,16 @@ export function offline(s: State, now = Date.now(), rng = Math.random) {
   let items = 0;
   const drops = Math.min(B.offlineLootCap, Math.floor(fights * B.dropRate));
   for (let i = 0; i < drops; i++) {
-    if (receiveItem(s, loot(s.floor, rng, Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1)))) items++;
+    const item=loot(s.floor,rng,Math.min(Number.MAX_SAFE_INTEGER,s.clears+1));
+    if(s.rpg)enrichDrop(item,rng,'normal');
+    if (receiveItem(s,item)) items++;
     if (storageBlocked(s)) {
       if (drops - i - 1 > 0) s.deferredLoot = { floor:s.floor, cycle:Math.min(Number.MAX_SAFE_INTEGER, s.clears + 1), count:drops-i-1 };
       break;
     }
   }
-  s.savedAt = now;
+  if(s.rpg){s.rpg.lastOfflineAt=Math.max(highWater,now);s.rpg.materials.dust=Math.min(1_000_000,s.rpg.materials.dust+fights);}
+  s.savedAt = Math.max(highWater,now);
   return { seconds, fights, xp, gold: s.gold - initialGold, items, pending:!!s.pendingLoot, deferred:s.deferredLoot?.count ?? 0, blocked:storageBlocked(s) };
 }
 // Resolve existing pending loot before rolling deferred offline items; no rerolls,
@@ -235,6 +240,7 @@ export function claimLoot(s: State, rng = Math.random) {
   while (!storageBlocked(s) && s.deferredLoot) {
     const queue = s.deferredLoot;
     const item = loot(queue.floor, rng, queue.cycle);
+    if(s.rpg)enrichDrop(item,rng,'normal');
     receiveItem(s, item);
     if (--queue.count === 0) delete s.deferredLoot;
   }

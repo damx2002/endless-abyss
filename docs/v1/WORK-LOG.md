@@ -20,3 +20,11 @@ Completed three branches/twelve talent ranks, paid respec, three selectable new 
 Same-origin tabs/PWA windows use one lifetime Web Lock. A second window is read-only and cannot claim offline rewards or mutate/save/upload. Closing the first then reloading the second safely acquires ownership.
 
 116 unit tests, production build, four viewport growth/craft/dismantle/reload workflows and real same-context writer/takeover checks passed. 1,680 matrix rows / 5,040 fixed-seed simulations. Synthetic Lv170/C13 standard baseline final Boss mean 20.82s, sword-build18.47s, thunder20.59s, guardian24.21s; all won3/3, guardian incoming2141 vs baseline2608. Not player-save measurements. C/D/E/F further regression remains in progress.
+
+## Checkpoint D
+
+Six milestone claims (+one talent each), six repeatable accumulated-work contracts, eighteen achievements and36 discoverable entries now have actual progress, unique claims, resource grants and persisted records. Adventure next-goal guidance and an expedition goal/codex sub-menu are playable. Contracts count new V1 activity; old players may explicitly claim historical level/cycle achievements once, never auto-granted on login. Material/gold caps preflight entire claim. New resources and claims pass the original CAS conflict test.
+
+Offline remains normal-only, conservative sustained capability,8h cap, no frontier/Boss/trial/event/goal advancement. Normal victories grant star dust; new offline loot uses the same opt-in dismantling/protection path. A persisted high-water timestamp prevents normal refresh and clock-rewind repeat settlement; save timestamps no longer move backwards. This is not a server anti-cheat claim against manually restoring an old JSON.
+
+122 unit tests, build, four viewport goals/contracts/codex/reload workflows, fresh-character claim gates and the original mobile/desktop game-save browser suite passed. The initial B remote CI failed at an old multiline schema3 expectation; the legacy browser now explicitly removes RPG fields when constructing genuine pre-V1 fixtures and expects schema4 plus the V1 raw backup. Safety checks are retained.

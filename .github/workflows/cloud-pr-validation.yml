@@ -115,6 +115,9 @@ jobs:
       - name: V1 talents, crafting, dismantling and same-origin writer safety
         run: npm run test:growth
 
+      - name: V1 goals, reward idempotency and codex mobile workflow
+        run: npm run test:goals
+
       - name: Upload V0.5 screenshots and animation exhibit
         if: always()
         uses: actions/upload-artifact@v4
@@ -129,6 +132,7 @@ jobs:
             .local/v06-validation/
             .local/v1-world/
             .local/v1-growth/
+            .local/v1-goals/
             docs/v1/rpg-matrix.csv
             docs/v1/rpg-matrix.json
             docs/v06/forge-simulation.json

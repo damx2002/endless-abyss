@@ -1,3 +1,4 @@
+import {mountGoalsUI} from './rpg-goals-ui';
 import {mountGrowthUI,mountCraftUI,mountDismantleUI,itemEffects} from './rpg-growth-ui';
 import {acquireLocalWriter} from './local-writer';
 import {mountWorldUI,type RpgPort} from './rpg-ui';
@@ -83,7 +84,7 @@ const escape = (s: string) =>
       ]!,
   );
 $("app").innerHTML =
-  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">V1.0 <b>異界遠征</b></span></header><main><div class="topline"><div><h1>以星光為刃，向未知啟程。</h1><p>星輝遺跡 · 魔法劍士的異世界旅途</p></div><span class="status" id="save-status"><span class="dot"></span>本機自動儲存</span><a id="cloud-summary" class="cloud-summary" href="#cloud-account">雲端：未登入</a></div><div class="layout"><section class="panel battle-panel" id="adventure" data-mobile-tab="adventure"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="scene-heading"><div><span class="section-eyebrow">CHAPTER I · ASTRAL SANCTUM</span><h2>星輝古代遺跡</h2></div><span class="scene-tag">魔法劍士 · 自動探索</span></div><div class="stage-wrap"><div id="stage-loading" class="stage-loading" role="status">正在開啟星輝遺跡…</div><div id="stage" role="img" aria-label="銀髮魔法劍士在星輝古代遺跡自動戰鬥"></div><div id="rare-drop" role="status" hidden></div></div><div class="battle-info"><div><strong id="hero-name">流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div>${combatMarkup}<p id="loot-alert" role="status" hidden>戰利品容量待整理，探索已安全暫停。<a href="#inventory">前往背包領取／整理</a></p><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div id="world-ui"></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character" id="character" data-mobile-tab="character"><div class="portrait"><div class="avatar"><picture><source srcset="${import.meta.env.BASE_URL}art/v05/swordsman-idle.webp" type="image/webp"><img src="${import.meta.env.BASE_URL}art/v05/swordsman-idle.png" alt="銀髮魔法劍士"></picture></div><div><h2><span id="player-name">流浪騎士</span> <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory" id="inventory" data-mobile-tab="inventory"></section><section class="panel forge-panel" id="forge" data-mobile-tab="forge"></section><section class="panel save-tools" id="save-backup" data-mobile-tab="settings"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">備份與還原 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
+  `<header><div class="brand"><span class="sigil">✦</span>無盡深淵<small>THE ENDLESS ABYSS</small></div><span class="label">V1.0 <b>異界遠征</b></span></header><main><div class="topline"><div><h1>以星光為刃，向未知啟程。</h1><p>星輝遺跡 · 魔法劍士的異世界旅途</p></div><span class="status" id="save-status"><span class="dot"></span>本機自動儲存</span><a id="cloud-summary" class="cloud-summary" href="#cloud-account">雲端：未登入</a></div><div class="layout"><section class="panel battle-panel" id="adventure" data-mobile-tab="adventure"><div class="panel-head"><span id="floor"></span><span class="label" id="progress"></span></div><div class="scene-heading"><div><span class="section-eyebrow">CHAPTER I · ASTRAL SANCTUM</span><h2>星輝古代遺跡</h2></div><span class="scene-tag">魔法劍士 · 自動探索</span></div><div class="stage-wrap"><div id="stage-loading" class="stage-loading" role="status">正在開啟星輝遺跡…</div><div id="stage" role="img" aria-label="銀髮魔法劍士在星輝古代遺跡自動戰鬥"></div><div id="rare-drop" role="status" hidden></div></div><div class="battle-info"><div><strong id="hero-name">流浪騎士</strong> <span class="tiny" id="hero-hp"></span><div class="bar"><i id="hero-bar"></i></div></div><div class="enemy"><strong id="enemy-name"></strong> <span class="tiny" id="enemy-hp"></span><div class="bar"><i id="enemy-bar"></i></div></div></div>${combatMarkup}<p id="loot-alert" role="status" hidden>戰利品容量待整理，探索已安全暫停。<a href="#inventory">前往背包領取／整理</a></p><div class="controls"><span class="tiny" id="combat-status">⚔ 自動戰鬥中</span><button id="pause">暫停探索</button></div><div class="bag-tools exploration"><label>探索模式<select id="mode"><option value="advance">自動推進</option><option value="farm">指定樓層刷裝</option></select></label><label>已解鎖樓層<select id="farm-floor"></select></label><label>挑戰失敗後<select id="fallback"><option value="stay">留在原地重試</option><option value="farm">回安全樓層刷裝</option></select></label><p id="explore-info" class="tiny"></p></div><div id="goals-ui"></div><div id="world-ui"></div><div class="journal" id="journal" aria-live="polite"></div></section><aside class="panel character" id="character" data-mobile-tab="character"><div class="portrait"><div class="avatar"><picture><source srcset="${import.meta.env.BASE_URL}art/v05/swordsman-idle.webp" type="image/webp"><img src="${import.meta.env.BASE_URL}art/v05/swordsman-idle.png" alt="銀髮魔法劍士"></picture></div><div><h2><span id="player-name">流浪騎士</span> <span class="gold" id="level"></span></h2><p>深淵行者 · <span id="kills"></span> 次勝利</p></div></div><div class="tiny" id="xp"></div><div class="bar"><i id="xp-bar" style="background:#b49bce"></i></div><div class="statgrid" id="stats"></div><div class="panel-head" style="padding:0 0 12px"><span>冒險裝備</span><span class="gold" id="gold"></span></div><div class="equipment" id="gear" style="margin-top:12px"></div><p class="toast" id="hint">輕觸裝備查看屬性，背包中可比較與替換。</p></aside></div><section class="panel inventory" id="inventory" data-mobile-tab="inventory"></section><section class="panel forge-panel" id="forge" data-mobile-tab="forge"></section><section class="panel save-tools" id="save-backup" data-mobile-tab="settings"><button id="export">匯出存檔</button><button id="import">匯入存檔</button><input id="save-file" type="file" accept=".json,application/json" hidden><p id="save-message" role="status">備份與還原 · 匯入前會驗證並要求確認；覆蓋前自動備份。</p></section><footer>離線探索最多累積 8 小時 · 進度保存在此瀏覽器 · 擊敗第 30 層後開啟更強的新輪迴</footer></main><dialog id="modal"><div id="modal-body"></div><div class="actions" id="modal-actions"></div></dialog>`;
 const notifyRareDrop = createRareDropNotice($("rare-drop"));
 function log(message: string) {
   const row = document.createElement("div");
@@ -96,7 +97,7 @@ function save() {
     $("save-status").textContent = "⚠ 原存檔受保護，請先匯出備份";
     return false;
   }
-  state.savedAt = Date.now();
+  state.savedAt = Math.max(state.savedAt,state.rpg?.lastOfflineAt??0,Date.now());
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
     storageOK = true;
@@ -165,7 +166,7 @@ function render() {
     .join("");
   bagUI.render();
   forgeUI.render();
-  worldUI.render();
+  worldUI.render();goalsUI.render();
   growthUI.render();craftUI?.render();dismantleUI?.render();
   if (focusId || focusSlot) {
     const node = Array.from(document.querySelectorAll<HTMLElement>(focusId ? "[data-item]" : "[data-slot]")).find(el => focusId ? el.dataset.item === focusId : el.dataset.slot === focusSlot);
@@ -176,13 +177,14 @@ function render() {
 const rpgPort:RpgPort={local:()=>state,blocked:()=>blocked||!storageOK||!!cloudSync?.view.choice||cloudSync?.view.phase==="正在讀取雲端存檔",log,
  transact(change,combatReset=false){
   if(this.blocked())throw Error('請先處理雲端選檔或存檔保護，未更動資料');
-  const candidate=parseSave(JSON.stringify(state));change(candidate);parseSave(JSON.stringify(candidate));candidate.savedAt=Date.now();
+  const candidate=parseSave(JSON.stringify(state));change(candidate);parseSave(JSON.stringify(candidate));candidate.savedAt=Math.max(state.savedAt,candidate.rpg?.lastOfflineAt??0,Date.now());
   localStorage.setItem(KEY+'-before-rpg',JSON.stringify(state));localStorage.setItem(KEY,JSON.stringify(candidate));
   for(const key of Object.keys(state))if(!Object.hasOwn(candidate,key))delete (state as any)[key];Object.assign(state,candidate);
   if(combatReset){encounter++;heroHP=stats(state).hp;recovery=0;}
   void resumeJournal.track(state);render();
  }};
 const worldUI=mountWorldUI($('world-ui'),rpgPort);
+const goalsUI=mountGoalsUI($('goals-ui'),rpgPort);
 const growthRoot=document.createElement('div');$('character').append(growthRoot);const growthUI=mountGrowthUI(growthRoot,rpgPort);
 // Forge and inventory mount below; secondary modules attach after their existing roots.
 let craftUI:{render:()=>void},dismantleUI:ReturnType<typeof mountDismantleUI>;
@@ -333,7 +335,9 @@ setInterval(() => {
     return;
   }
   combat.effects=battleEffects(state);combat.updateHero(stats(state),state.level);combat.heroHP=heroHP;
-  const events=combat.advance(Math.min(1000,Math.max(0,elapsed)));
+  const delta=Math.min(1000,Math.max(0,elapsed));
+  if(state.rpg)state.rpg.playMs=Math.min(1e12,state.rpg.playMs+Math.floor(delta));
+  const events=combat.advance(delta);
   heroHP=combat.heroHP;foeHP=combat.enemyHP;
   for(const event of events){
     reportCombat(event);
@@ -347,7 +351,7 @@ setInterval(() => {
     heroHP=Math.min(stats(state).hp,heroHP+Math.round(stats(state).hp*(m.trial==='famine'?0:B.healOnWin+battleEffects(state).heal)));
     if(state.level>oldLevel){heroHP=stats(state).hp;log(`升級！現在是 Lv.${state.level}，技能能力依等級成長。`);}
     if(item){notifyRareDrop(item);try{if(canPresent())stage?.rareDrop(item.quality);}catch{}}
-    if(item)log(`擊敗${m.name}，發現【${qualities[item.quality]}】${item.name}${state.pendingLoot?.id===item.id?'（安全待領，請整理）':(state.stash??[]).some(i=>i.id===item.id)?'（已存暫存箱）':state.bag.some(i=>i.id===item.id)?'':'（已自動出售）'}`);
+    if(item)log(`擊敗${m.name}，發現【${qualities[item.quality]}】${item.name}${state.pendingLoot?.id===item.id?'（安全待領，請整理）':(state.stash??[]).some(i=>i.id===item.id)?'（已存暫存箱）':state.bag.some(i=>i.id===item.id)?'':'（依規則自動處理）'}`);
     else log(`擊敗${m.name}，經驗 +${m.xp} / 金幣 +${m.gold}`);
     if(state.floor!==oldFloor)log(state.floor===1?'永夜魔王倒下了！開啟新的深淵輪迴。':`向下深入，抵達地下 ${state.floor} 層。`);
     combat.effects=battleEffects(state);combat.updateHero(stats(state),state.level);combat.heroHP=heroHP;combat.start(monster(state));foeHP=combat.enemyHP;presentEncounter();save();render();
@@ -506,7 +510,7 @@ cloudSync = mountCloudUI(
     if (blocked) throw Error("cloud/local-save-protected");
     // Both writes must succeed before changing the running character. Never skip backup.
     const copy = parseSave(JSON.stringify(candidate));
-    copy.savedAt = Date.now();
+    copy.savedAt = Math.max(copy.savedAt,copy.rpg?.lastOfflineAt??0,Date.now());
     localStorage.setItem(KEY + "-before-cloud", JSON.stringify(state));
     localStorage.setItem(KEY, JSON.stringify(copy));
     state = copy;

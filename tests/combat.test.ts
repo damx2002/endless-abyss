@@ -66,6 +66,7 @@ test('world scaling is gear independent; raw legacy level and equipment stats ar
 });
 test('new combat offline estimate uses sustainable ordinary fights and never changes pending bosses/cycles',()=>{
  const s={...fresh(),level:170,clears:12,floor:30,battle:5,progress:{floor:30,battle:5},savedAt:1};
+ s.rpg!.lastOfflineAt=1;
  s.gear.武器={id:"offline-fit",slot:"武器",name:"離線測試劍",quality:2,level:30,affixes:[],stats:{hp:5000,atk:5000,def:1000,crit:0,critDmg:0}};
  assert.equal(capacity(offlineEncounter(s)).safe,true);
  const r=offline(s,8*3600000+1)!;assert.ok(r.fights>0);assert.equal(s.floor,30);assert.equal(s.battle,5);assert.equal(s.clears,12);assert.equal(s.kills,0);

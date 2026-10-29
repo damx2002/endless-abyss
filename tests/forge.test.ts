@@ -50,5 +50,5 @@ test('forge payload changes participate in CAS; conflicting device rejected, oth
 });
 
 test('forging and offline settlement preserve pending Boss/frontier; repeated claim has no rewards',()=>{
- const s=fixture();s.level=170;s.clears=12;s.floor=30;s.battle=5;s.progress={floor:30,battle:5};s.forge={武器:10};const now=100000000;s.savedAt=now-28800000;const prior=structuredClone(s);const reward=offline(s,now,()=>0);assert.ok(reward);assert.equal(s.floor,prior.floor);assert.equal(s.battle,5);assert.deepEqual(s.progress,prior.progress);assert.equal(s.clears,12);assert.deepEqual(s.gear,prior.gear);assert.deepEqual(s.forge,prior.forge);const after=JSON.stringify(s);assert.equal(offline(s,now,()=>0),null);assert.equal(JSON.stringify(s),after);
+ const s=fixture();s.level=170;s.clears=12;s.floor=30;s.battle=5;s.progress={floor:30,battle:5};s.forge={武器:10};const now=100000000;s.savedAt=now-28800000;s.rpg!.lastOfflineAt=s.savedAt;const prior=structuredClone(s);const reward=offline(s,now,()=>0);assert.ok(reward);assert.equal(s.floor,prior.floor);assert.equal(s.battle,5);assert.deepEqual(s.progress,prior.progress);assert.equal(s.clears,12);assert.deepEqual(s.gear,prior.gear);assert.deepEqual(s.forge,prior.forge);const after=JSON.stringify(s);assert.equal(offline(s,now,()=>0),null);assert.equal(JSON.stringify(s),after);
 });

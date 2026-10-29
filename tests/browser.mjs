@@ -59,6 +59,7 @@ try {
         },
       ];
       s.version = 2;
+      delete s.rpg; // Genuine pre-V1 payload, not a schema-4 save with a rewritten header.
       delete s.mode;
       delete s.progress;
       delete s.fallback;
@@ -70,12 +71,12 @@ try {
       await page.evaluate(
         () => JSON.parse(localStorage.getItem("endless-abyss-v1")).version,
       ),
-      3,
+      4,
     );
     assert.equal(
       await page.evaluate(
         () =>
-          JSON.parse(localStorage.getItem("endless-abyss-v1-before-v03"))
+          JSON.parse(localStorage.getItem("endless-abyss-v1-before-v1"))
             .version,
       ),
       2,
