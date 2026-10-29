@@ -39,3 +39,5 @@ test('new loot alone gets set/effect metadata; 1000 boss rolls preserve raw stat
 });
 
 test('duplicate incoming IDs and blocked pending loot can never mint automatic dismantling materials',()=>{const s=fresh();s.rpg!.autoDismantle='surplus';s.gear.武器=item('gear',100);s.bag=[item('duplicate',1)];const raw=JSON.stringify(s);assert.throws(()=>receiveItem(s,s.bag[0]));assert.equal(JSON.stringify(s),raw);s.pendingLoot=item('pending',20);const before=JSON.stringify(s);assert.throws(()=>receiveItem(s,item('new',1)));assert.equal(JSON.stringify(s),before);});
+
+test('future special stats are retained by manual and automatic disassembly even with confirmation',()=>{const s=fresh(),i=item('future-stat');(i.stats as any).attackSpeed=.1;s.bag=[i];s.rpg!.autoDismantle='surplus';s.gear.武器=item('gear',100);const raw=JSON.stringify(s);assert.equal(shouldDismantle(s,i),false);assert.throws(()=>dismantle(s,[i.id],0,true));assert.equal(JSON.stringify(s),raw);});

@@ -1,7 +1,7 @@
 import {loot,slots,type State,type Item} from './game';
 import {rpg,spentPoints,talentPoints,note,discover,COUNTER_CAP} from './rpg-state';
 import {SETS,EQUIPMENT_EFFECTS,RECIPES,TALENTS,RPG_SKILLS,MATERIALS,type RpgSkillId} from './rpg-content';
-import {allStored,dominated,protection,storageBlocked,stash} from './inventory';
+import {allStored,canManuallySell,dominated,protection,storageBlocked,stash} from './inventory';
 import {BALANCE} from './balance';import {LOOT} from './loot-balance';import {grant,regionFor} from './rpg-world';
 export function expectAction(s:State,nonce:number){if(rpg(s).nonce!==nonce||nonce>=COUNTER_CAP)throw Error('操作已執行或角色已變更，請重新查看');}
 export const respecCost=(s:State)=>Math.max(100,100+Math.floor(s.level/10)*20);
@@ -26,8 +26,7 @@ export function dismantle(s:State,ids:string[],nonce:number,confirmProtected=fal
  expectAction(s,nonce);if(!ids.length||new Set(ids).size!==ids.length)throw Error('請選取不同的未穿戴裝備');
  const items=ids.map(id=>allStored(s).find(i=>i.id===id));
  if(items.some(i=>!i||i.locked||Object.values(s.gear).some(g=>g?.id===i.id)))throw Error('包含鎖定、穿戴或已不存在的裝備，未分解');
- const allowed=['id','slot','quality','name','stats','affixes','level','locked','rolls','cycle','setId','effectId'];
- if(items.some(i=>Object.keys(i!).some(k=>!allowed.includes(k))))throw Error('未知特殊用途裝備不允許分解');
+ if(items.some(i=>!canManuallySell(i!)))throw Error('未知特殊用途裝備不允許分解');
  if(!confirmProtected&&items.some(i=>i!.quality>=3||i!.setId||i!.effectId))throw Error('高品質／套裝／特殊效果裝備需要明確確認');
  const total=items.reduce((a,i)=>{const y=dismantleYield(i!);a.dust+=y.dust;a.iron+=y.iron;return a;},{dust:0,iron:0,core:0});
  grant(s,total);const chosen=new Set(ids);s.bag=s.bag.filter(i=>!chosen.has(i.id));if(s.stash)s.stash=s.stash.filter(i=>!chosen.has(i.id));if(s.pendingLoot&&chosen.has(s.pendingLoot.id))delete s.pendingLoot;

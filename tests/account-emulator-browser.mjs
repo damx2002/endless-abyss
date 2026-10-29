@@ -126,6 +126,7 @@ try {
     await page.goto(
       base + "?mode=verifyEmail&oobCode=" + encodeURIComponent(verify),
     );
+    await page.locator("#account-action").waitFor({state:"visible"});
     assert.equal(new URL(page.url()).searchParams.has("oobCode"), false);
     await page.locator("#action-verify").click();
     await page

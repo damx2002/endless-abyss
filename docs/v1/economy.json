@@ -1,0 +1,829 @@
+{
+  "notes": [
+    "Fixed seeds333/444, persistent combat HP/cooldowns and actual win(), auto cleanup, leveling, events/materials; no clock/calendar rewards or player data.",
+    "Player explicitly opts into smart sales and surplus dismantling. No actual character settings are changed.",
+    "Rows stop on storage protection/three defeats; partial rows must not be multiplied into unlimited hourly income. First/repeat trials are measured separately by the battle matrix.",
+    "This is gross production with no forge/craft/quest purchases or goal rewards; recipes compete with permanent forging for gold. Full actual spend loop is gameplay-loops.json."
+  ],
+  "forgeCosts": [
+    120,
+    300,
+    750,
+    1875,
+    4688,
+    11719,
+    29297,
+    73242,
+    183105,
+    457764
+  ],
+  "allSixMaxGold": 4577160,
+  "recipes": [
+    {
+      "id": "traveler-sword",
+      "name": "旅人魔劍",
+      "slot": "武器",
+      "quality": 1,
+      "gold": 80,
+      "dust": 6,
+      "iron": 2,
+      "core": 0,
+      "level": 1
+    },
+    {
+      "id": "meteor-boots",
+      "name": "流星步履",
+      "slot": "鞋子",
+      "quality": 2,
+      "setId": "blade",
+      "effectId": "leech",
+      "gold": 350,
+      "dust": 18,
+      "iron": 8,
+      "core": 0,
+      "level": 6
+    },
+    {
+      "id": "meteor-gloves",
+      "name": "追星護手",
+      "slot": "手套",
+      "quality": 2,
+      "setId": "blade",
+      "effectId": "sunder",
+      "gold": 500,
+      "dust": 20,
+      "iron": 10,
+      "core": 0,
+      "level": 10
+    },
+    {
+      "id": "moon-ring",
+      "name": "月詠指環",
+      "slot": "戒指",
+      "quality": 3,
+      "setId": "storm",
+      "effectId": "echo",
+      "gold": 1800,
+      "dust": 40,
+      "iron": 15,
+      "core": 1,
+      "level": 18
+    },
+    {
+      "id": "moon-crown",
+      "name": "雷紋冠冕",
+      "slot": "頭盔",
+      "quality": 3,
+      "setId": "storm",
+      "effectId": "ignite",
+      "gold": 2200,
+      "dust": 45,
+      "iron": 20,
+      "core": 1,
+      "level": 22
+    },
+    {
+      "id": "watcher-armor",
+      "name": "守望星鎧",
+      "slot": "盔甲",
+      "quality": 3,
+      "setId": "guardian",
+      "effectId": "aegis",
+      "gold": 2400,
+      "dust": 50,
+      "iron": 20,
+      "core": 1,
+      "level": 30
+    },
+    {
+      "id": "comet-blade",
+      "name": "彗星終焉",
+      "slot": "武器",
+      "quality": 4,
+      "setId": "blade",
+      "effectId": "execute",
+      "gold": 8000,
+      "dust": 100,
+      "iron": 40,
+      "core": 5,
+      "level": 50
+    },
+    {
+      "id": "dawn-ring",
+      "name": "晨曦誓約",
+      "slot": "戒指",
+      "quality": 4,
+      "setId": "guardian",
+      "effectId": "leech",
+      "gold": 8500,
+      "dust": 110,
+      "iron": 45,
+      "core": 5,
+      "level": 60
+    }
+  ],
+  "rows": [
+    {
+      "level": 30,
+      "cycle": 1,
+      "floor": 10,
+      "strength": "weak",
+      "build": "legacy",
+      "seconds": 1695,
+      "wins": 1160,
+      "deaths": 0,
+      "reason": "storage requires player cleanup",
+      "finalLevel": 79,
+      "goldEarned": 103802,
+      "materials": {
+        "dust": 2028,
+        "iron": 1196,
+        "core": 232
+      },
+      "backpack": 120,
+      "stash": 40,
+      "pending": true,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 30,
+      "cycle": 1,
+      "floor": 10,
+      "strength": "standard",
+      "build": "legacy",
+      "seconds": 1464.38,
+      "wins": 1160,
+      "deaths": 0,
+      "reason": "storage requires player cleanup",
+      "finalLevel": 79,
+      "goldEarned": 103802,
+      "materials": {
+        "dust": 2028,
+        "iron": 1196,
+        "core": 232
+      },
+      "backpack": 120,
+      "stash": 40,
+      "pending": true,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 30,
+      "cycle": 1,
+      "floor": 10,
+      "strength": "strong",
+      "build": "legacy",
+      "seconds": 1368.14,
+      "wins": 1160,
+      "deaths": 0,
+      "reason": "storage requires player cleanup",
+      "finalLevel": 79,
+      "goldEarned": 103032,
+      "materials": {
+        "dust": 2105,
+        "iron": 1196,
+        "core": 232
+      },
+      "backpack": 120,
+      "stash": 40,
+      "pending": true,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 80,
+      "cycle": 5,
+      "floor": 20,
+      "strength": "weak",
+      "build": "legacy",
+      "seconds": 3603.72,
+      "wins": 673,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 115,
+      "goldEarned": 129336,
+      "materials": {
+        "dust": 1185,
+        "iron": 689,
+        "core": 134
+      },
+      "backpack": 92,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 80,
+      "cycle": 5,
+      "floor": 20,
+      "strength": "standard",
+      "build": "legacy",
+      "seconds": 3605.62,
+      "wins": 895,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 125,
+      "goldEarned": 172424,
+      "materials": {
+        "dust": 1568,
+        "iron": 925,
+        "core": 179
+      },
+      "backpack": 120,
+      "stash": 6,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 80,
+      "cycle": 5,
+      "floor": 20,
+      "strength": "strong",
+      "build": "legacy",
+      "seconds": 3607.84,
+      "wins": 1135,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 134,
+      "goldEarned": 218704,
+      "materials": {
+        "dust": 1988,
+        "iron": 1168,
+        "core": 227
+      },
+      "backpack": 120,
+      "stash": 36,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 170,
+      "cycle": 13,
+      "floor": 30,
+      "strength": "weak",
+      "build": "legacy",
+      "seconds": 102.58,
+      "wins": 4,
+      "deaths": 3,
+      "reason": "three defeats: no fabricated sustainable income",
+      "finalLevel": 170,
+      "goldEarned": 708,
+      "materials": {
+        "dust": 4,
+        "iron": 2,
+        "core": 0
+      },
+      "backpack": 1,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": []
+    },
+    {
+      "level": 170,
+      "cycle": 13,
+      "floor": 30,
+      "strength": "standard",
+      "build": "legacy",
+      "seconds": 414.58,
+      "wins": 49,
+      "deaths": 3,
+      "reason": "three defeats: no fabricated sustainable income",
+      "finalLevel": 172,
+      "goldEarned": 16166,
+      "materials": {
+        "dust": 87,
+        "iron": 50,
+        "core": 9
+      },
+      "backpack": 4,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor"
+      ]
+    },
+    {
+      "level": 170,
+      "cycle": 13,
+      "floor": 30,
+      "strength": "strong",
+      "build": "legacy",
+      "seconds": 3611.18,
+      "wins": 670,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 203,
+      "goldEarned": 229338,
+      "materials": {
+        "dust": 1324,
+        "iron": 700,
+        "core": 134
+      },
+      "backpack": 92,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 250,
+      "cycle": 20,
+      "floor": 30,
+      "strength": "weak",
+      "build": "legacy",
+      "seconds": 107.38,
+      "wins": 4,
+      "deaths": 3,
+      "reason": "three defeats: no fabricated sustainable income",
+      "finalLevel": 250,
+      "goldEarned": 882,
+      "materials": {
+        "dust": 4,
+        "iron": 2,
+        "core": 0
+      },
+      "backpack": 1,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": []
+    },
+    {
+      "level": 250,
+      "cycle": 20,
+      "floor": 30,
+      "strength": "standard",
+      "build": "legacy",
+      "seconds": 357.2,
+      "wins": 34,
+      "deaths": 3,
+      "reason": "three defeats: no fabricated sustainable income",
+      "finalLevel": 251,
+      "goldEarned": 13688,
+      "materials": {
+        "dust": 63,
+        "iron": 32,
+        "core": 6
+      },
+      "backpack": 4,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor"
+      ]
+    },
+    {
+      "level": 250,
+      "cycle": 20,
+      "floor": 30,
+      "strength": "strong",
+      "build": "legacy",
+      "seconds": 3600.26,
+      "wins": 534,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 273,
+      "goldEarned": 226736,
+      "materials": {
+        "dust": 1058,
+        "iron": 551,
+        "core": 106
+      },
+      "backpack": 72,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 170,
+      "cycle": 13,
+      "floor": 29,
+      "strength": "weak",
+      "build": "legacy",
+      "seconds": 3603.06,
+      "wins": 734,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 196,
+      "goldEarned": 122380,
+      "materials": {
+        "dust": 855,
+        "iron": 321,
+        "core": 0
+      },
+      "backpack": 90,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves"
+      ]
+    },
+    {
+      "level": 170,
+      "cycle": 13,
+      "floor": 29,
+      "strength": "standard",
+      "build": "legacy",
+      "seconds": 3600.8,
+      "wins": 1019,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 205,
+      "goldEarned": 170170,
+      "materials": {
+        "dust": 1175,
+        "iron": 450,
+        "core": 0
+      },
+      "backpack": 120,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves"
+      ]
+    },
+    {
+      "level": 170,
+      "cycle": 13,
+      "floor": 29,
+      "strength": "strong",
+      "build": "legacy",
+      "seconds": 3409.22,
+      "wins": 1309,
+      "deaths": 0,
+      "reason": "storage requires player cleanup",
+      "finalLevel": 214,
+      "goldEarned": 216406,
+      "materials": {
+        "dust": 1725,
+        "iron": 587,
+        "core": 0
+      },
+      "backpack": 120,
+      "stash": 40,
+      "pending": true,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves"
+      ]
+    },
+    {
+      "level": 250,
+      "cycle": 20,
+      "floor": 29,
+      "strength": "weak",
+      "build": "legacy",
+      "seconds": 3607.82,
+      "wins": 659,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 270,
+      "goldEarned": 137520,
+      "materials": {
+        "dust": 773,
+        "iron": 285,
+        "core": 0
+      },
+      "backpack": 85,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves"
+      ]
+    },
+    {
+      "level": 250,
+      "cycle": 20,
+      "floor": 29,
+      "strength": "standard",
+      "build": "legacy",
+      "seconds": 3601.72,
+      "wins": 884,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 277,
+      "goldEarned": 184666,
+      "materials": {
+        "dust": 1016,
+        "iron": 381,
+        "core": 0
+      },
+      "backpack": 109,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves"
+      ]
+    },
+    {
+      "level": 250,
+      "cycle": 20,
+      "floor": 29,
+      "strength": "strong",
+      "build": "legacy",
+      "seconds": 3601.74,
+      "wins": 1100,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 283,
+      "goldEarned": 228338,
+      "materials": {
+        "dust": 1439,
+        "iron": 493,
+        "core": 0
+      },
+      "backpack": 120,
+      "stash": 15,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves"
+      ]
+    },
+    {
+      "level": 170,
+      "cycle": 13,
+      "floor": 30,
+      "strength": "weak",
+      "build": "guardian",
+      "seconds": 137.34,
+      "wins": 4,
+      "deaths": 3,
+      "reason": "three defeats: no fabricated sustainable income",
+      "finalLevel": 170,
+      "goldEarned": 708,
+      "materials": {
+        "dust": 4,
+        "iron": 2,
+        "core": 0
+      },
+      "backpack": 1,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": []
+    },
+    {
+      "level": 170,
+      "cycle": 13,
+      "floor": 30,
+      "strength": "standard",
+      "build": "guardian",
+      "seconds": 3608.08,
+      "wins": 418,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 191,
+      "goldEarned": 143312,
+      "materials": {
+        "dust": 737,
+        "iron": 425,
+        "core": 83
+      },
+      "backpack": 55,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 170,
+      "cycle": 13,
+      "floor": 30,
+      "strength": "strong",
+      "build": "guardian",
+      "seconds": 3606.48,
+      "wins": 565,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 198,
+      "goldEarned": 193436,
+      "materials": {
+        "dust": 1118,
+        "iron": 587,
+        "core": 113
+      },
+      "backpack": 76,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 250,
+      "cycle": 20,
+      "floor": 30,
+      "strength": "weak",
+      "build": "guardian",
+      "seconds": 275.58,
+      "wins": 14,
+      "deaths": 3,
+      "reason": "three defeats: no fabricated sustainable income",
+      "finalLevel": 250,
+      "goldEarned": 5154,
+      "materials": {
+        "dust": 24,
+        "iron": 12,
+        "core": 2
+      },
+      "backpack": 2,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves"
+      ]
+    },
+    {
+      "level": 250,
+      "cycle": 20,
+      "floor": 30,
+      "strength": "standard",
+      "build": "guardian",
+      "seconds": 3628.18,
+      "wins": 355,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 266,
+      "goldEarned": 151981,
+      "materials": {
+        "dust": 634,
+        "iron": 364,
+        "core": 71
+      },
+      "backpack": 43,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    },
+    {
+      "level": 250,
+      "cycle": 20,
+      "floor": 30,
+      "strength": "strong",
+      "build": "guardian",
+      "seconds": 3601.86,
+      "wins": 454,
+      "deaths": 0,
+      "reason": "one simulated hour completed",
+      "finalLevel": 270,
+      "goldEarned": 192588,
+      "materials": {
+        "dust": 899,
+        "iron": 470,
+        "core": 90
+      },
+      "backpack": 60,
+      "stash": 0,
+      "pending": false,
+      "firstForgeAffordable": true,
+      "availableRecipes": [
+        "traveler-sword",
+        "meteor-boots",
+        "meteor-gloves",
+        "moon-ring",
+        "moon-crown",
+        "watcher-armor",
+        "comet-blade",
+        "dawn-ring"
+      ]
+    }
+  ]
+}

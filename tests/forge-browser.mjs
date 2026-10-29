@@ -39,13 +39,14 @@ try{
  }
  // Empty/max/insufficient state and storage failures never charge.
  for(const scenario of ['empty','max','poor','quota']){
-  const s=structuredClone(seed);if(scenario==='empty')delete s.gear.武器;if(scenario==='max')s.forge={武器:10};if(scenario==='poor')s.gold=119;
+  const s=structuredClone(seed);s.floor=30;s.battle=5; // Isolate purchase boundaries from a one-hit farming kill racing the pause.
+  if(scenario==='empty')delete s.gear.武器;if(scenario==='max')s.forge={武器:10};if(scenario==='poor')s.gold=119;
   const {p,c}=await create({width:390,height:844},false,s);await openTab(p,'forge');
   const before=await saved(p);
   if(scenario==='quota'){
    await p.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='endless-abyss-v1')throw new DOMException('quota','QuotaExceededError');return original.call(this,k,v);}});
    await p.locator('#forge-upgrade').click();assert.ok((await p.locator('#forge-feedback').textContent()).includes('未扣款'));assert.equal((await saved(p)).gold,before.gold);assert.equal((await saved(p)).forge,undefined);assert.ok((await p.locator('#forge-gold').textContent()).includes(before.gold.toLocaleString()));
-  }else assert.equal(await p.locator('#forge-upgrade').isDisabled(),true);
+  }else assert.equal(await p.locator('#forge-upgrade').isDisabled(),true,scenario+' gold='+before.gold);
   await c.close();
  }
  if(!process.env.SKIP_FORGE_VIDEO){

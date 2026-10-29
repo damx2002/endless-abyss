@@ -42,3 +42,14 @@ C養成：3流派12天賦＋3可選技能、3套裝6特效、8配方、分解和
 D目標：6里程碑6委託18成就24圖鑑，條件／claim／獎勵／下一目標與離線材料。
 EPWA：manifest/原創icons/SW/冷啟/安全更新/standalone Auth mock與Emulator。實機Google登入另列人工gate。
 F整合：完整循環、新／舊角色、多配置模擬、360/390/412/desktop、錄影與真實CI證據。
+
+## 已實作檔案與一致性邊界
+
+- rpg-content：固定內容ID；rpg-state：schema4子資料、限額、嚴格驗證；rpg-effects：只讀角色與裝備的效果解析。
+- rpg-world：區域profile、事件序號與成本預檢、三波試煉及主線返回；combat維持唯一20ms時鐘，狀態與DoT不使用JS計時器。
+- rpg-economy：nonce、天賦、配方、分解；rpg-goals：條件、重複門檻與唯一claim；UI模組只透過RpgPort提交。
+- RpgPort先複製最新角色、同步完成操作、parse驗證、備份、落盤後才更新活體；儲存或預檢失敗不扣款。既有出售／undo／forge沿用原模組的回復與備份。UI內沒有等待伺服器後直接回寫舊快照的資源交易。
+- local-writer的Web Lock覆蓋同源角色生命週期；pagehide先讓原保存handler完成，再撤銷權限。歷史快取pageshow須reload重新取得鎖，還原的舊頁不能恢復成另一位寫入者。沒有Web Locks時保守唯讀。
+- 雲端選檔狀態的observer同時更新既有forge/inventory及新增RPG按鈕；暫停遊戲也能在完成選檔後立即使用資源操作，不需等下一場戰鬥。
+- 新增材料／目標／裝備metadata都在原State payload裡，原750KB驗證、UID、路徑、revision transaction與ResumeJournal不變。沒有新增管理員憑證或正式Rules變更。
+- SW僅靜態預快取，更新需保存、無undo/modal/cloud choice/busy且有寫入權；真正OS安裝受環境政策限制，證據只宣稱實際執行範圍。

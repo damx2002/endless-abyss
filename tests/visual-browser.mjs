@@ -39,7 +39,8 @@ try {
   assert.equal(await page.locator('.boss-fight').count(),1);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const before=await page.evaluate(()=>JSON.parse(localStorage.getItem("endless-abyss-v1")));
-  for(const field of ['version','gold','floor','battle','clears','kills','bag','gear','progress']) assert.deepEqual(before[field],fixture[field],field);
+  assert.equal(before.version,4); // Explicit schema migration, every pre-existing character field remains equal.
+  for(const field of ['gold','floor','battle','clears','kills','bag','gear','progress']) assert.deepEqual(before[field],fixture[field],field);
   await page.evaluate(()=>scrollTo(0,0));
   await page.screenshot({path:`${directory}/${name}-battle.png`});
   await page.screenshot({path:`${directory}/${name}-full.png`,fullPage:true});

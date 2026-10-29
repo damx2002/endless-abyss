@@ -71,6 +71,9 @@ jobs:
       - name: Connected new-character and legacy RPG journey
         run: npm run simulate:v1-loop
 
+      - name: V1 sustained farming, resource caps and actual economy
+        run: npm run simulate:v1-economy
+
       - name: Production build
         run: npm run build
 
@@ -121,6 +124,12 @@ jobs:
       - name: V1 goals, reward idempotency and codex mobile workflow
         run: npm run test:goals
 
+      - name: V1 complete RPG mobile loop and four viewport recording
+        run: npm run test:v1-loop
+
+      - name: V1 new skills and Phaser lifetime
+        run: npm run test:v1-lifetime
+
       - name: PWA standalone window, offline cold launch and safe updates
         run: xvfb-run -a npm run test:pwa
 
@@ -139,6 +148,11 @@ jobs:
             .local/v1-world/
             .local/v1-growth/
             .local/v1-goals/
+            .local/v1-loop/*.json
+            .local/v1-loop/*.png
+            .local/v1-loop/video/*.webm
+            .local/v1-lifetime/
+            docs/v1/economy.json
             .local/v1-pwa/*.json
             .local/v1-pwa/*.png
             docs/v1/gameplay-loops.json

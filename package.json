@@ -29,7 +29,10 @@
     "test:pwa": "node --import tsx tests/pwa-browser.mjs",
     "test:pwa-auth": "node --import tsx tests/pwa-auth-emulator.mjs",
     "simulate:v1-loop": "tsx scripts/play-v1-loop.ts",
-    "icons:pwa": "node scripts/render-pwa-icons.mjs"
+    "icons:pwa": "node scripts/render-pwa-icons.mjs",
+    "test:v1-loop": "node tests/v1-loop-browser.mjs",
+    "test:v1-lifetime": "node tests/v1-lifetime-browser.mjs",
+    "simulate:v1-economy": "tsx scripts/simulate-v1-economy.ts"
   },
   "dependencies": {
     "firebase": "12.19.0",

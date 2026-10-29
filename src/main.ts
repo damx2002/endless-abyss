@@ -41,7 +41,7 @@ import {
   type Item,
   type Stats,
 } from "./game";
-const writer=await acquireLocalWriter();
+const writer=await acquireLocalWriter(()=>{blocked=true;paused=true;});
 const KEY = "endless-abyss-v1";
 let state = fresh();
 let storageOK = true;
@@ -537,7 +537,7 @@ cloudSync = mountCloudUI(
   resumeJournal,
 );
 
-new MutationObserver(()=>{forgeUI.render();bagUI.render();}).observe(cloudRoot,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+new MutationObserver(()=>{forgeUI.render();bagUI.render();worldUI.render();goalsUI.render();growthUI.render();craftUI.render();dismantleUI.render();}).observe(cloudRoot,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
 mountCloudSummary();
 const pwaRoot=document.createElement('section');pwaRoot.id='pwa-settings';pwaRoot.className='panel';pwaRoot.dataset.mobileTab='settings';document.querySelector('main')!.insertBefore(pwaRoot,document.querySelector('footer'));
 mountPwaUI(pwaRoot,{
