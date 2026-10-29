@@ -91,6 +91,9 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/endless-abyss-preview.log 2>&1 &
           echo $! > /tmp/endless-abyss-preview.pid
 
+      - name: V1 complete RPG mobile loop and four viewport recording
+        run: npm run test:v1-loop
+
       - name: V0.3 game and save compatibility (mobile and desktop)
         run: npm run test:browser
 
@@ -123,9 +126,6 @@ jobs:
 
       - name: V1 goals, reward idempotency and codex mobile workflow
         run: npm run test:goals
-
-      - name: V1 complete RPG mobile loop and four viewport recording
-        run: npm run test:v1-loop
 
       - name: V1 new skills and Phaser lifetime
         run: npm run test:v1-lifetime
