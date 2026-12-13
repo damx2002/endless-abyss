@@ -25,8 +25,18 @@ try{
   await openTab(p,'forge');assert.equal(await p.locator('[data-forge-slot]').count(),6);assert.equal(await p.locator('body').getAttribute('data-active-tab'),'forge');
   if(viewport.width<760){assert.equal(await p.locator('#character').isVisible(),false);assert.equal(await p.locator('#inventory').isVisible(),false);const b=await p.locator('#forge-upgrade').boundingBox(),nav=await p.locator('.rpg-nav').boundingBox();assert.ok(b.y+b.height<=nav.y,'preview and upgrade within first screen');}
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));const quoteText=await p.locator('#forge-preview').textContent();assert.ok(quoteText.includes('+1.1'));
+  const feedback=p.locator('#forge-feedback');
+  assert.equal(await feedback.boundingBox(),null,'empty feedback takes no space');
+  if(viewport.width<760){
+    const button=await p.locator('#forge-upgrade').boundingBox();
+    const goal=await p.locator('#forge-goal').boundingBox();
+    const gap=goal.y-button.y-button.height;
+    assert.ok(gap>=0 && gap<=12,'goal stays close to button');
+    await p.screenshot({path:`${output}/${name}-forge-idle.png`});
+  }
   const unchanged=await saved(p);assert.equal(unchanged.gold,before.gold);assert.equal(unchanged.forge,undefined);
   const enemyBefore=await p.locator('#enemy-hp').textContent();await p.locator('#forge-upgrade').dblclick();assert.equal(await p.locator('#enemy-hp').textContent(),enemyBefore,'forging never resets enemy HP');const upgraded=await saved(p);assert.equal(await p.evaluate(()=>window.__forgeCanvas===document.querySelector('canvas')),true);assert.equal(upgraded.forge.武器,1);assert.equal(upgraded.gold,before.gold-120);assert.equal(JSON.stringify(upgraded.gear),rawGear);assert.equal(upgraded.kills,before.kills);assert.equal(upgraded.floor,before.floor);assert.deepEqual(upgraded.progress,before.progress);assert.equal(upgraded.savedAt>=before.savedAt,true);assert.ok((await p.locator('#forge-feedback').textContent()).includes('換裝仍保留'));
+  assert.ok(await feedback.isVisible());
   await p.screenshot({path:`${output}/${name}-forge.png`});
   await openTab(p,'inventory');await p.locator('[data-item="upgrade-weapon"]').click();assert.ok((await p.locator('#modal-body').textContent()).includes('有效裝備屬性'));assert.equal(await p.locator('.comparison-row').count(),8);await p.locator('#equip').click();assert.equal((await saved(p)).forge.武器,1);assert.equal((await saved(p)).gear.武器.id,'upgrade-weapon');
   await openTab(p,'character');assert.ok((await p.locator('[data-slot="武器"]').textContent()).includes('星紋 +1'));await p.screenshot({path:`${output}/${name}-character.png`});
