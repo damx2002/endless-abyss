@@ -1,3 +1,4 @@
+import {validateRail,type Journey} from './rail';
 import {autoDismantle,enrichDrop} from './rpg-economy';
 import {worldProfile,worldVictory,abandonTrial,encounterFloor,worldRewardGold} from './rpg-world';
 import {createRpg,validateRpg,type RpgState} from "./rpg-state";
@@ -36,6 +37,7 @@ export interface Item {
 export interface State {
   version: 3|4;
   rpg?:RpgState;
+  rail?: Journey;
   autoSell: 0 | 1 | 2;
   mode: "advance" | "farm";
   progress: { floor: number; battle: number };
@@ -397,6 +399,7 @@ export function parseSave(raw: string): State {
   }
   if(s.version<4){s.version=4;if(s.rpg===undefined)s.rpg=createRpg(s);}
   validateRpg(s.rpg,s);
+  if(s.rail!==undefined)validateRail(s.rail);
   return s;
 }
 // Legacy API for callers that intentionally need a new-game fallback; startup uses strict parsing.
