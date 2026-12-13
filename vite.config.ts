@@ -1,8 +1,9 @@
+import {version} from './package.json';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 export default defineConfig({
  base:'/endless-abyss/',build:{target:'es2022'},
- define:{__BUILD_ID__:JSON.stringify(process.env.VITE_BUILD_ID||'v1.0.0-prototype')},
+ define:{__BUILD_ID__:JSON.stringify(process.env.VITE_BUILD_ID||'v'+version)},
  plugins:[VitePWA({
   strategies:'injectManifest',srcDir:'src',filename:'sw.ts',injectRegister:false,registerType:'prompt',
   includeManifestIcons:false,

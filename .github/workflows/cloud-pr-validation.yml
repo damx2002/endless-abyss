@@ -32,7 +32,7 @@ concurrency:
 jobs:
   validate:
     name: Build and test (no production writes)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Check out PR code
@@ -77,8 +77,8 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Install test Chromium and system dependencies
-        run: npx playwright install --with-deps chromium
+      - name: Install test Chromium on the browser-ready runner
+        run: npx playwright install chromium
 
       - name: Configure Playwright Chromium
         shell: bash
