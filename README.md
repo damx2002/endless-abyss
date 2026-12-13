@@ -2,7 +2,7 @@
 
 Vite + TypeScript + Phaser 原創像素放置 RPG，手機直式與桌機皆可玩。本機遊玩不需登入，選用雲端存檔時使用 Firebase。
 
-V1.0.1 異界遠征 · [正式遊戲](https://damx2002.github.io/endless-abyss/) · [交接](PROJECT_STATUS.md) · [版本紀錄](CHANGELOG.md) · [設計](docs/v1/GAME-DESIGN.md) · [開發規範](AGENTS.md)
+V2.0 末班星軌 · [正式遊戲](https://damx2002.github.io/endless-abyss/) · [交接](PROJECT_STATUS.md) · [版本紀錄](CHANGELOG.md) · [設計](docs/v1/GAME-DESIGN.md) · [開發規範](AGENTS.md)
 
 ## 本機開發
 

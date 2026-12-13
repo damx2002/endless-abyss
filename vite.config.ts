@@ -7,7 +7,7 @@ export default defineConfig({
  plugins:[VitePWA({
   strategies:'injectManifest',srcDir:'src',filename:'sw.ts',injectRegister:false,registerType:'prompt',
   includeManifestIcons:false,
-  manifest:{id:'/endless-abyss/',name:'無盡深淵',short_name:'無盡深淵',description:'異界遠征・魔法劍士放置 RPG',lang:'zh-TW',display:'standalone',orientation:'portrait-primary',start_url:'/endless-abyss/',scope:'/endless-abyss/',theme_color:'#122039',background_color:'#10131b',icons:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'icons/maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]},
+  manifest:{id:'/endless-abyss/',name:'無盡深淵',short_name:'無盡深淵',description:'末班星軌・劇情戰役與放置 RPG',lang:'zh-TW',display:'standalone',orientation:'portrait-primary',start_url:'/endless-abyss/',scope:'/endless-abyss/',theme_color:'#122039',background_color:'#10131b',icons:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'icons/maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]},
   injectManifest:{globPatterns:['index.html','manifest.webmanifest','assets/**/*.{js,css,woff2}','art/v05/*.webp','art/v05/*.svg','icons/*.png'],maximumFileSizeToCacheInBytes:6*1024*1024},
   devOptions:{enabled:false},
  })],
