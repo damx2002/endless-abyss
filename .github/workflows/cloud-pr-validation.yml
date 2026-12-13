@@ -91,6 +91,9 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/endless-abyss-preview.log 2>&1 &
           echo $! > /tmp/endless-abyss-preview.pid
 
+      - name: Last Train story, recovery and multi-forge
+        run: node tests/rail-browser.mjs
+
       - name: V1 complete RPG mobile loop and four viewport recording
         run: npm run test:v1-loop
 
@@ -148,6 +151,7 @@ jobs:
             .local/v1-world/
             .local/v1-growth/
             .local/v1-goals/
+            .local/rail/*.png
             .local/v1-loop/*.json
             .local/v1-loop/*.png
             .local/v1-loop/video/*.webm

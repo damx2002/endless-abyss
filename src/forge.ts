@@ -13,24 +13,29 @@ export function effectiveItemStats(item:Item|undefined,level:number):Stats {
  for(const key of ['hp','atk','def'] as const)v[key]=+(v[key]*(1+FORGE.bonusPerLevel*level)).toFixed(4);
  return v;
 }
-export function forgeQuote(s:State,slot:Slot) {
- const level=forgeLevel(s,slot),item=s.gear[slot],cost=forgeCost(level);
- const before=effectiveItemStats(item,level),after=effectiveItemStats(item,Math.min(FORGE.maxLevel,level+1));
+export function forgeQuote(s:State,slot:Slot,steps=1) {
+ const level=forgeLevel(s,slot),item=s.gear[slot];
+ if(!Number.isInteger(steps)||steps<1||steps>10)throw Error('連續鍛造次數無效');
+ const target=Math.min(FORGE.maxLevel,level+steps);
+ let cost=forgeCost(level);
+ if(cost!==null)for(let i=level+1;i<target;i++)cost+=forgeCost(i)!;
+ const before=effectiveItemStats(item,level),after=effectiveItemStats(item,target);
  const delta={hp:+(after.hp-before.hp).toFixed(4),atk:+(after.atk-before.atk).toFixed(4),def:+(after.def-before.def).toFixed(4)};
- return {level,cost,before,after,delta,itemId:item?.id};
+ return {level,target,cost,before,after,delta,itemId:item?.id};
 }
 // Quote is an optimistic local purchase token. A repeated event with the same
 // level/item cannot charge twice, even when the player can afford another level.
-export function forgeSlot(s:State,slot:Slot,expected:{level:number;itemId:string|undefined},blocked=false) {
+export function forgeSlot(s:State,slot:Slot,expected:{level:number;itemId:string|undefined;target?:number},blocked=false) {
  if(blocked)throw Error('請先處理雲端選檔／衝突或存檔保護，未扣款');
  if(!['武器','頭盔','盔甲','手套','鞋子','戒指'].includes(slot))throw Error('部位無效');
- const quote=forgeQuote(s,slot);
+ const quote=forgeQuote(s,slot,expected.target===undefined?1:Math.max(1,expected.target-expected.level));
+ if(expected.target!==undefined&&quote.target!==expected.target)throw Error('鍛造預覽已過期，未扣款');
  if(quote.level!==expected.level||quote.itemId!==expected.itemId)throw Error('裝備或星紋已變更，請重新查看費用；未扣款');
  if(!quote.itemId)throw Error('請先穿戴此部位的裝備，未扣款');
  if(quote.cost===null)throw Error('此部位星紋已達 +10');
  if(!Number.isSafeInteger(s.gold)||s.gold<quote.cost)throw Error('金幣不足或超過安全範圍，未扣款');
  const nextGold=s.gold-quote.cost;
  if(!Number.isSafeInteger(nextGold)||nextGold<0)throw Error('金幣無效，未扣款');
- s.forge={...s.forge,[slot]:quote.level+1};s.gold=nextGold;
+ s.forge={...s.forge,[slot]:quote.target};s.gold=nextGold;
  return quote;
 }

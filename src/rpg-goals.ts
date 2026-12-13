@@ -19,3 +19,17 @@ export function claimGoal(s:State,kind:GoalKind,id:string,nonce:number){
  return view;
 }
 export function nextGoal(s:State){const next=MILESTONES.map(g=>goalView(s,'milestone',g.id)).find(g=>!g.claimed);return next?`${next.ready?'可領獎':'下一目標'}：${next.name} · ${Math.min(next.value,next.target)}／${next.target}${next.ready?'（遠征目標領取）':''}`:'長期目標：重複試煉、完成委託，打造套裝與星紋共鳴。';}
+
+// Each repeatable contract contributes at most one payment per press. Run
+// against the transaction draft, so a full material store cancels the batch.
+export function readyGoals(s:State){
+ return ([['milestone',MILESTONES],['contract',CONTRACTS],['achievement',ACHIEVEMENTS]] as const)
+  .flatMap(([kind,table])=>table.filter(g=>goalView(s,kind,g.id).ready).map(({id})=>({kind,id})));
+}
+export function claimReady(s:State,nonce:number){
+ expectAction(s,nonce);
+ const goals=readyGoals(s);
+ if(!goals.length)throw Error('沒有可領取的獎勵');
+ for(const g of goals)claimGoal(s,g.kind,g.id,rpg(s).nonce);
+ return goals.length;
+}
