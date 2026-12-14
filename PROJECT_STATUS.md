@@ -1,4 +1,15 @@
-# 《無盡深淵》交接｜V2.0 末班星軌
+# 《無盡深淵》交接｜V3.0 鯨落救援
+
+2026-12-14 · [工作規範](AGENTS.md) · [版本紀錄](CHANGELOG.md) · [設計](docs/v1/GAME-DESIGN.md)
+
+從正式 V2.0 fb8e18a 開始。核對 [work/tide 的 PR](https://github.com/damx2002/endless-abyss/pulls?q=is%3Apr+head%3Awork%2Ftide) 和 [Pages](https://github.com/damx2002/endless-abyss/actions/workflows/deploy.yml) 的 main SHA、站上入口與資源後才視為發布。
+
+- src/entry.ts 動態載入 src/tide/play.ts 或舊 main.ts。美術在 public/tide，音樂由 audio.ts 合成。#classic 開啟舊旅程，設定返回 #tide。勿將新玩法的航海誌併入舊角色或舊版的雲端與 JSON。
+- src/tide/game.ts 以獨立 abyss-tide-1 v1 種子與指令列重播，保存本趟及可選的前次航跡。後續改規則需保留舊紀錄解碼。沿用單寫入鎖，寫入前比對原值，無法讀寫時保留原資料。未變更 Security Rules 或舊版 v4。
+- 本機單元 142 項通過，包含 256 個種子 × 兩種人員配置的保底搜救路線。手機 Chromium 以種子 1790993683 實走 39 步救 6 人帶回 2 段錄音，改裝改選氧氣艙，42 步全收集。六尺寸、離線重載、雙分頁、毀損檔唯讀、切回舊旅程都通過。截圖由 npm run test:tide 產生，CI 隨 test:browser 上傳到 v05-visual-validation。
+- 維護優先序為存檔與 PWA、首輪回聲可讀性、航線變化。無真人留存或裝置效能數據。維持合併一次發布，勿將每次微調交給玩家驗收。
+
+## 歷史交接｜V2.0 末班星軌
 
 2026-12-13 · [工作規範](AGENTS.md) · [版本紀錄](CHANGELOG.md) · [設計](docs/v1/GAME-DESIGN.md) · [架構](docs/v1/ARCHITECTURE.md)
 

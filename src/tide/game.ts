@@ -33,7 +33,7 @@ export type Voyage={
  tanks:number[]; upgrades:number[]; note:string; steps:number; hits:number;
 };
 export type Run={seed:number;mode:Mode; moves:number[]};
-export type Book={v:1; run:Run|null; best:number; found:number; wins:number; sound:boolean};
+export type Book={v:1; run:Run|null; trace?:Run; best:number; found:number; wins:number; sound:boolean};
 export const empty=():Book=>({v:1,run:null,best:0,found:0,wins:0,sound:false});
 export const xy=(n:number)=>[n%5,Math.floor(n/5)];
 export function distance(a:number,b:number){
@@ -139,15 +139,15 @@ export function advance(s:Voyage,m:number){
  if(s.hull&&map.people.includes(s.at)&&!s.crew.includes(id)){
   s.crew.push(id);
   if(s.mode==='pilot'){s.hull=Math.min(capacity(s),s.hull+1);s.air++;}
-  messages.push(cast[id][0]+' 已上船'+(s.mode==='pilot'?' · 耐久與氧氣各 +1':''));
+  messages.push(cast[id][0]+' 已上船'+(s.mode==='pilot'?' · 補氧 1、修復 1（有上限）':''));
  }
- if(s.at===map.disc&&!s.records.includes(s.zone)){s.records.push(s.zone);messages.push(tapes[s.zone]);}
- if(s.at===map.tank&&!s.tanks.includes(s.at)){s.tanks.push(s.at);s.air+=3;messages.push('補給完成 · 氧氣 +3');}
+ if(s.hull&&s.at===map.disc&&!s.records.includes(s.zone)){s.records.push(s.zone);messages.push(tapes[s.zone]);}
+ if(s.hull&&s.at===map.tank&&!s.tanks.includes(s.at)){s.tanks.push(s.at);s.air+=3;messages.push('補給完成 · 氧氣 +3');}
  const canRecall=s.echo&&rewind(s)===dock&&s.at!==dock&&rescued(s);
  if(!s.hull||(!s.air&&!(s.at===dock&&rescued(s))&&!canRecall))s.phase='lost';
  s.note=messages.join('。')||(s.at===dock&&rescued(s)?'可以靠港了。離開後無法返回這片海域。':
-  !rescued(s)?'接到至少一位乘客，再帶他回到金色母船。':
-  '已救到 '+rescued(s)+' 人。回母船，或再去找另一個訊號。');
+  !rescued(s)?'接到乘客，再回金色母船。':
+  rescued(s)===2?(s.records.includes(s.zone)?'這裡已搜救完畢。帶大家回母船吧。':'兩人都已上船。回母船，或帶回鯨歌。'):'已救到 1 人。回母船，或尋找另一個訊號。');
 }
 export function replay(r:Run){
  if(!Number.isInteger(r.seed)||r.seed<0||r.seed>4294967295||!['pilot','jet'].includes(r.mode)||!Array.isArray(r.moves)||r.moves.length>90)throw Error('航程無效');
@@ -158,6 +158,10 @@ export function readBook(raw:string):Book{
  const b=JSON.parse(raw);
  if(!b||b.v!==1||typeof b.sound!=='boolean'||![b.best,b.wins,b.found].every(v=>Number.isSafeInteger(v)&&v>=0)||b.found>63)throw Error('航海誌無效');
  if(b.run!==null)replay(b.run);
+ if(b.trace!==undefined){
+  const prev=replay(b.trace);
+  if(!['won','lost'].includes(prev.phase)||prev.seed!==b.run?.seed)throw Error('舊航跡無效');
+ }
  return b;
 }
 export function play(b:Book,m:number){
@@ -166,6 +170,17 @@ export function play(b:Book,m:number){
  if(m===61)for(const i of s.crew)b.found|=1<<i;
  if(s.phase==='won'){b.best=Math.max(b.best,score(s));b.wins++;}
  return s;
+}
+// Split at echo, which rewinds along the path instead of crossing reefs.
+export function trail(r:Run,zone:number){
+ const s=start(r.seed,r.mode),paths:number[][]=[];
+ for(const m of r.moves){
+  if(s.zone===zone&&m===60)paths.push(s.path);
+  advance(s,m);
+  if(s.zone===zone&&m===61){paths.push(s.path);return paths;}
+ }
+ if(s.zone===zone)paths.push(s.path);
+ return paths;
 }
 export function ending(s:Voyage){
  if(s.phase==='lost')return !s.hull?['燈光熄滅','最後一次電擊穿透了船殼。留意紅色落點，必要時停一拍，讓水母游過去。']:['最後一口氣','你將求救浮標放上海面。下次可以把回聲留到折返，用剛走過的路換回幾口氧氣。'];

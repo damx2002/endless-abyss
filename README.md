@@ -1,8 +1,8 @@
 # 無盡深淵 The Endless Abyss
 
-Vite + TypeScript + Phaser 原創像素放置 RPG，手機直式與桌機皆可玩。本機遊玩不需登入，選用雲端存檔時使用 Firebase。
+駕著小艇進入沉城。每潛救一人就能走，但最後一段錄音和第二名乘客都還在深處。用觸控、滑鼠或方向鍵駕駛，每一步都會改變回航路線。
 
-V2.0 末班星軌 · [正式遊戲](https://damx2002.github.io/endless-abyss/) · [交接](PROJECT_STATUS.md) · [版本紀錄](CHANGELOG.md) · [設計](docs/v1/GAME-DESIGN.md) · [開發規範](AGENTS.md)
+V3.0 鯨落救援 · [正式遊戲](https://damx2002.github.io/endless-abyss/) · [交接](PROJECT_STATUS.md) · [版本紀錄](CHANGELOG.md) · [設計](docs/v1/GAME-DESIGN.md) · [開發規範](AGENTS.md)
 
 ## 本機開發
 
@@ -16,9 +16,15 @@ npm run build
 npm run preview
 ```
 
-開發與預覽路徑為 `/endless-abyss/`。瀏覽器自動儲存在 localStorage；清除網站資料會失去進度。訪客存檔依裝置獨立，登入後可依明確選檔與 revision 衝突保護同步雲端。
+開發與預覽路徑為 `/endless-abyss/`。瀏覽器自動儲存在 localStorage；清除網站資料會失去進度。新航程只存在本機 abyss-tide-1。舊角色的 Firebase 同步、備份與匯入只在舊旅程中使用。
 
-## 玩法
+## 鯨落救援
+
+每區至少救一人並回到金色母船靠港。回聲可保留乘客及補給，沿最近航跡免費折返一次。水母的下一格會亮紅色警告。靠港改裝只對本趟生效。通關與失敗都能對照自己上次的金色航跡重走。音效可從右上角開啟。
+
+先建置後執行 `npm run test:tide`。測試使用獨立本機靜態服務，實際觸控兩次通關、斷線續玩、舊版切換、失敗與唯讀保護。
+
+## 舊旅程（航海誌內進入，設定頁可返回）
 
 騎士自動攻擊並推進 30 層，每層五戰；第 10、20、30 層第五戰為 Boss。擊敗最終 Boss 開啟更強輪迴。倒下後營火恢復，重新挑戰目前戰鬥。升級恢復生命，每次勝利恢復 12% 生命。點擊背包可比較、裝備或出售；替換的裝備回到背包。
 
@@ -67,7 +73,7 @@ CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 
 存檔沿用 `endless-abyss-v1` key，version 1／2 升級為 3，保留角色、裝備、金幣、目前樓層場次與輪迴。新設定預設自動推進、失敗留原地；本輪解鎖上限取舊存檔當前樓層。第一次升級另保留 `endless-abyss-v1-before-v03` 原始備份，匯入前備份及 JSON 匯入匯出照常保留。未知／損壞資料停止自動覆寫。升級後不應直接回退 V0.2（舊版不識別 version 3）；回退前先下載備份。
 
-本版本是獨立內容 PR，需人工審核，不包含自動合併或 Pages 流程修改。
+正式發布依 AGENTS.md，歷史版本記錄以 CHANGELOG.md 為準。
 
 ## 跨裝置雲端存檔（公開設定已套用，待線上驗收）
 

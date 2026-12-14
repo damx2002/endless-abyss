@@ -20,7 +20,8 @@ export function audio(on:boolean){
  },720);
 }
 export function chime(kind:string){
- if(kind==='hurt'){tone(130,.65,.13,0,39);tone(98,.6,.1,.08,41);}
+ if(kind==='surface'){[293.66,392,440,587.33,493.88,392,293.66,220,293.66].forEach((n,i)=>{tone(n,2.3,.062,i*.35);tone(n/2,2.8,.04,i*.35);});tone(85,4,.06,0,195);}
+ else if(kind==='hurt'){tone(130,.65,.13,0,39);tone(98,.6,.1,.08,41);}
  else if(kind==='echo')tone(160,1.3,.09,0,780);
  else if(kind==='found') [392,493.88,587.33,784].forEach((n,i)=>tone(n,1.6,.06,i*.13));
  else {tone(440,.32,.035,0,392);tone(880,.51,.012,.12);}

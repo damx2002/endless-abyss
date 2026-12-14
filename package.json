@@ -1,6 +1,6 @@
 {
   "name": "endless-abyss",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "tsx --test tests/*.test.ts",
-    "test:browser": "node tests/browser.mjs",
+    "test:browser": "node tests/browser.mjs && npm run test:tide",
+    "test:tide": "node tests/tide-browser.mjs",
     "test:firestore": "node --import tsx --test tests/firestore.emulator.mjs",
     "test:cloud-browser": "node tests/cloud-browser.mjs",
     "test:account-browser": "node tests/account-emulator-browser.mjs",
