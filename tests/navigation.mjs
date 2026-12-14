@@ -4,6 +4,8 @@ export async function openTab(page, tab) {
   await page.locator(`.rpg-nav a[href="#${target}"]`).click();
 }
 export async function blockProduction(context) {
+  // These regressions cover the classic adventure selected in the voyage menu.
+  await context.addInitScript(()=>sessionStorage.setItem("abyss-mode","classic"));
   await context.route('**/*', route => {
     const host = new URL(route.request().url()).hostname;
     return ['127.0.0.1', 'localhost', '[::1]'].includes(host) ? route.continue() : route.abort();

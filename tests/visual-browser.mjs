@@ -20,6 +20,7 @@ try {
  for(const [name,viewport] of [["mobile",{width:390,height:844}],["desktop",{width:1440,height:1000}]]){
   const context=await browser.newContext({viewport,isMobile:name==="mobile",hasTouch:name==="mobile"});
   // Deny all external networking. No test may reach production Firebase or real players.
+  await context.addInitScript(()=>sessionStorage.setItem("abyss-mode","classic"));
   await context.route("**/*",route=>new URL(route.request().url()).hostname==="127.0.0.1" ? route.continue() : route.abort());
   await context.addInitScript(s=>{
     if(sessionStorage.getItem("v05-seeded"))return;
